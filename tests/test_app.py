@@ -15,6 +15,20 @@ def main():
     assert not at.exception, f"Initial render exceptions: {[e.value for e in at.exception]}"
     assert len(at.tabs) == 4, f"Expected 4 tabs, got {len(at.tabs)}"
     assert len(at.dataframe) >= 3, f"Expected dataframes across tabs, got {len(at.dataframe)}"
+    # 투수·타자 검색 하이라이트(차트·순위표·상세 리포트 자동 선택) 동작 확인
+    at.text_input(key="p_search").set_value("Richardson, Velasquez").run()
+    assert not at.exception, f"Pitcher search highlight exceptions: {[e.value for e in at.exception]}"
+    assert any("Lyon Richardson" in s.value for s in at.success), "Expected Richardson highlight banner"
+    assert at.selectbox(key="p_sel").value in ("Lyon Richardson", "Vince Velasquez")
+    at.text_input(key="p_search").set_value("elvin rodriguez").run()
+    assert not at.exception, f"Accent-insensitive pitcher search exceptions: {[e.value for e in at.exception]}"
+    assert any("Elvin Rodríguez" in s.value for s in at.success), "Expected accent-insensitive Rodriguez match"
+    at.text_input(key="p_search").set_value("").run()
+    at.text_input(key="b_search").set_value("Severino").run()
+    assert not at.exception, f"Batter search highlight exceptions: {[e.value for e in at.exception]}"
+    assert any("Yunior Severino" in s.value for s in at.success), "Expected Severino highlight banner"
+    assert at.selectbox(key="b_sel").value == "Yunior Severino"
+    at.text_input(key="b_search").set_value("").run()
     # 투수 로스터·구종·나이 필터 조정 후 재실행 확인
     at.multiselect(key="p_tier").select("MLB 40인 로스터").run()
     assert not at.exception, f"After pitcher tier toggle exceptions: {[e.value for e in at.exception]}"

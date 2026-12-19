@@ -6,6 +6,7 @@ KBO 외국인 선수 스카우팅 & 리그 전환 대시보드 (Streamlit)
 """
 import html
 import os
+import unicodedata
 
 import pandas as pd
 import plotly.express as px
@@ -260,6 +261,35 @@ def load_data(cache_key):
     return out
 
 
+def _norm_txt(val):
+    s = unicodedata.normalize("NFKD", str(val or ""))
+    return "".join(ch for ch in s if not unicodedata.combining(ch)).lower()
+
+
+def _match_search_ids(df_sub, query):
+    tokens = [_norm_txt(t).strip() for t in str(query or "").split(",") if t.strip()]
+    if not tokens or len(df_sub) == 0:
+        return set()
+    names_norm = df_sub["name_en"].map(_norm_txt)
+    hit = pd.Series(False, index=df_sub.index)
+    for tok in tokens:
+        hit = hit | names_norm.str.contains(tok, regex=False)
+    return set(df_sub.loc[hit, "mlbam_id"].astype(int).tolist())
+
+
+def _style_highlight_table(df_disp, hit_mask):
+    if not any(hit_mask):
+        return df_disp
+    mask_list = list(hit_mask)
+    return df_disp.style.apply(
+        lambda row: [
+            "background-color: #FEF3C7; color: #92400E; font-weight: 700;" if mask_list[row.name] else ""
+            for _ in row
+        ],
+        axis=1,
+    )
+
+
 def _scout_box_html(cls_name, title, text):
     items = [html.escape(p.strip()) for p in str(text or "").split(" · ") if p.strip()]
     lis = "".join(f"<li>{it}</li>" for it in items) if items else "<li>-</li>"
@@ -362,6 +392,12 @@ with tab1:
     sel_hand_p = f3.multiselect("투구 손", sorted(df["hand_ko"].dropna().unique()), default=sorted(df["hand_ko"].dropna().unique()), key="p_hand")
     min_velo = f4.slider("최소 직구 구속 (km/h)", 135.0, 156.0, 135.0, 0.5, key="p_velo")
 
+    q_p = st.text_input(
+        "🔎 투수 검색 (예상 KBO FIP- 차트 · 순위표 하이라이트)",
+        placeholder="예: Richardson, Davis Daniel, Velasquez (쉼표로 여러 명 동시 비교 가능)",
+        key="p_search",
+    ).strip()
+
     avail_pi90_p = sorted(df["pi90_signal"].dropna().unique()) if "pi90_signal" in df.columns else []
     with st.expander("⚙️ 세부 조건 필터 (90% 구간 확률·이탈 신호 · 미국 IP/GS · 직구 RPM · 나이 · K%/BB% · 보유 구종)", expanded=False):
         s1, s2, s3 = st.columns(3)
@@ -416,8 +452,33 @@ with tab1:
     )
     k4.metric("평균 예상 KBO FIP-", f"{f['pred_kbo_fip_minus'].mean():.1f}" if len(f) else "-", "낮을수록 우수 (100=평균)")
 
+    hit_ids_p = _match_search_ids(f, q_p)
+    if q_p:
+        all_hit_p = _match_search_ids(df, q_p)
+        if hit_ids_p:
+            matched_p = f[f["mlbam_id"].isin(hit_ids_p)]
+            preview = ", ".join(f"{r['name_en']}(#{int(r['rank'])}, FIP- {r['pred_kbo_fip_minus']:.1f})" for _, r in matched_p.head(5).iterrows())
+            extra_out = len(all_hit_p - hit_ids_p)
+            extra_txt = f" · 현재 필터 밖 {extra_out}명 별도 존재" if extra_out > 0 else ""
+            st.success(f"⭐ 검색 하이라이트 {len(hit_ids_p)}명: {preview}{extra_txt} — 차트와 순위표 최상단에 강조 표시했습니다.")
+        elif all_hit_p:
+            out_df = df[df["mlbam_id"].isin(all_hit_p)]
+            out_txt = ", ".join(f"{r['name_en']}({r['roster_tier']} · {r.get('stamina_grade', '-')})" for _, r in out_df.head(5).iterrows())
+            st.warning(f"현재 필터 조건에서는 '{q_p}' 검색 결과가 없지만, 전체 풀({len(df)}명)에 {len(all_hit_p)}명이 있습니다: {out_txt} (상단 로스터·체력 필터를 넓히면 표시됩니다.)")
+        else:
+            st.info(f"'{q_p}'에 해당하는 투수가 전체 {len(df)}명 후보 풀에 없습니다.")
+
     if len(f) > 0:
         top = f.head(15).copy()
+        if hit_ids_p:
+            hits_chart = f[f["mlbam_id"].isin(hit_ids_p)].head(10)
+            top = (
+                pd.concat([top, hits_chart], ignore_index=True)
+                .drop_duplicates(subset=["mlbam_id"], keep="first")
+                .sort_values("pred_kbo_fip_minus", ascending=True)
+                .reset_index(drop=True)
+            )
+        top["_hit"] = top["mlbam_id"].isin(hit_ids_p)
         top["fb_hover"] = [
             f"{v:.1f} km/h"
             + (f" · {r:.0f} RPM" if pd.notna(r) else "")
@@ -429,20 +490,24 @@ with tab1:
             f"평균 {ip:.2f}이닝/선발" if pd.notna(ip) else str(sg)
             for ip, sg in zip(top["ip_per_start"], top["stamina_grade"])
         ]
+        cat_y_p = top["name_en"].tolist()[::-1]
         fig = go.Figure()
+        dim_alpha = 0.38 if hit_ids_p else 1.0
         for tier_name in TIER_ORDER:
-            sub = top[top["roster_tier"] == tier_name]
+            sub = top[(top["roster_tier"] == tier_name) & (~top["_hit"])]
             if len(sub) == 0:
                 continue
             fig.add_trace(go.Scatter(
                 x=sub["pred_kbo_fip_minus"], y=sub["name_en"],
                 mode="markers",
+                opacity=dim_alpha,
                 marker=dict(size=10, color=TIER_COLORS.get(tier_name, "#1d4ed8"), line=dict(width=1.5, color="#FFFFFF")),
                 error_x=dict(
                     type="data", symmetric=False,
                     array=sub["fip_minus_hi90"] - sub["pred_kbo_fip_minus"],
                     arrayminus=sub["pred_kbo_fip_minus"] - sub["fip_minus_lo90"],
-                    color="rgba(148,163,184,0.65)", thickness=2,
+                    color="rgba(148,163,184,0.45)" if hit_ids_p else "rgba(148,163,184,0.65)",
+                    thickness=2,
                 ),
                 customdata=sub[["hand_ko", "fb_hover", "ip_hover", "current_org", "prob_kbo_above_avg", "pi90_signal"]].to_numpy(),
                 hovertemplate=(
@@ -455,34 +520,76 @@ with tab1:
                 ),
                 name=tier_name,
             ))
+        sub_hit = top[top["_hit"]]
+        if len(sub_hit) > 0:
+            for nm in sub_hit["name_en"]:
+                idx_y = cat_y_p.index(nm)
+                fig.add_hrect(
+                    y0=idx_y - 0.44, y1=idx_y + 0.44,
+                    fillcolor="rgba(254, 243, 199, 0.65)", line_color="rgba(217, 119, 6, 0.35)",
+                    line_width=1, layer="below",
+                )
+            fig.add_trace(go.Scatter(
+                x=sub_hit["pred_kbo_fip_minus"], y=sub_hit["name_en"],
+                mode="markers+text",
+                text=[f"  ★ #{int(rk)} ({fp:.1f})" for rk, fp in zip(sub_hit["rank"], sub_hit["pred_kbo_fip_minus"])],
+                textposition="top center",
+                textfont=dict(size=11, color="#92400E"),
+                marker=dict(symbol="star", size=16, color="#F59E0B", line=dict(width=2, color="#92400E")),
+                error_x=dict(
+                    type="data", symmetric=False,
+                    array=sub_hit["fip_minus_hi90"] - sub_hit["pred_kbo_fip_minus"],
+                    arrayminus=sub_hit["pred_kbo_fip_minus"] - sub_hit["fip_minus_lo90"],
+                    color="#D97706", thickness=3.5,
+                ),
+                customdata=sub_hit[["hand_ko", "fb_hover", "ip_hover", "current_org", "prob_kbo_above_avg", "pi90_signal", "roster_tier"]].to_numpy(),
+                hovertemplate=(
+                    "<b>⭐ %{y}</b> (%{customdata[0]})<br>"
+                    "예상 KBO FIP-: %{x:.1f} (평균 이상 확률 %{customdata[4]:.0f}%)<br>"
+                    "90% 구간 신호: %{customdata[5]}<br>"
+                    "직구: %{customdata[1]}<br>"
+                    "미국 선발 체력: %{customdata[2]}<br>"
+                    "소속: %{customdata[3]}<extra>⭐ 검색 · %{customdata[6]}</extra>"
+                ),
+                name="⭐ 검색 하이라이트",
+            ))
         fig.add_vline(x=100, line_dash="dash", line_color="#64748b", annotation_text="KBO 평균(100)")
         fig.update_layout(
-            title="상위 15명 예상 KBO FIP- [90% 구간]",
-            yaxis=dict(categoryorder="array", categoryarray=top["name_en"].tolist()[::-1]),
+            title="상위 15명 + 검색 하이라이트 예상 KBO FIP- [90% 구간]" if len(sub_hit) > 0 else "상위 15명 예상 KBO FIP- [90% 구간]",
+            yaxis=dict(categoryorder="array", categoryarray=cat_y_p),
             xaxis_title="예상 KBO FIP- (낮을수록 우수)",
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
         )
-        st.plotly_chart(_style_plotly(fig, height=430), width="stretch")
+        chart_h = max(430, 27 * len(top) + 85) if len(sub_hit) > 0 else 430
+        st.plotly_chart(_style_plotly(fig, height=chart_h), width="stretch")
 
         tbl_p = f.copy()
+        tbl_p["_hit"] = tbl_p["mlbam_id"].isin(hit_ids_p)
+        if hit_ids_p:
+            tbl_p = tbl_p.sort_values(["_hit", "rank"], ascending=[False, True]).reset_index(drop=True)
+            tbl_p["name_disp"] = [f"⭐ {nm}" if h else nm for nm, h in zip(tbl_p["name_en"], tbl_p["_hit"])]
+        else:
+            tbl_p = tbl_p.reset_index(drop=True)
+            tbl_p["name_disp"] = tbl_p["name_en"]
         tbl_p["fip_range"] = [
             f"{p:.1f}  [{lo:.0f}~{hi:.0f}]"
             for p, lo, hi in zip(tbl_p["pred_kbo_fip_minus"], tbl_p["fip_minus_lo90"], tbl_p["fip_minus_hi90"])
         ]
         show_cols = [
-            "rank", "name_en", "hand_ko", "debut_age", "roster_tier",
+            "rank", "name_disp", "hand_ko", "debut_age", "roster_tier",
             "fip_range", "prob_kbo_above_avg", "pi90_signal",
             "fb_velo_kmh", "fb_spin_rpm", "fb_ivb_in",
             "ip_per_start", "stamina_grade", "current_org",
         ]
+        disp_p = tbl_p[show_cols].rename(columns={
+            "rank": "순위", "name_disp": "선수", "hand_ko": "투구", "debut_age": "나이",
+            "roster_tier": "로스터 상태", "fip_range": "예상 FIP- [90%]",
+            "prob_kbo_above_avg": "평균↑ 확률", "pi90_signal": "90% 구간 신호",
+            "fb_velo_kmh": "직구(km/h)", "fb_spin_rpm": "직구 RPM", "fb_ivb_in": "직구 IVB(in)",
+            "ip_per_start": "미국 IP/GS", "stamina_grade": "선발 체력·역할", "current_org": "현 소속",
+        })
         st.dataframe(
-            tbl_p[show_cols].rename(columns={
-                "rank": "순위", "name_en": "선수", "hand_ko": "투구", "debut_age": "나이",
-                "roster_tier": "로스터 상태", "fip_range": "예상 FIP- [90%]",
-                "prob_kbo_above_avg": "평균↑ 확률", "pi90_signal": "90% 구간 신호",
-                "fb_velo_kmh": "직구(km/h)", "fb_spin_rpm": "직구 RPM", "fb_ivb_in": "직구 IVB(in)",
-                "ip_per_start": "미국 IP/GS", "stamina_grade": "선발 체력·역할", "current_org": "현 소속",
-            }),
+            _style_highlight_table(disp_p, tbl_p["_hit"]),
             hide_index=True,
             width="stretch",
             column_config={
@@ -504,7 +611,12 @@ with tab1:
         )
 
         st.markdown("### 🔎 투수 상세 스카우팅 리포트 (구위 · 무브먼트 · 선발 체력)")
-        sel_p = st.selectbox("상세 리포트를 볼 투수 선택", f["name_en"].tolist(), key="p_sel", label_visibility="collapsed")
+        p_opts = tbl_p["name_en"].tolist()
+        if st.session_state.get("_prev_p_search") != q_p:
+            st.session_state["_prev_p_search"] = q_p
+            if hit_ids_p and p_opts:
+                st.session_state["p_sel"] = p_opts[0]
+        sel_p = st.selectbox("상세 리포트를 볼 투수 선택", p_opts, key="p_sel", label_visibility="collapsed")
         row = f[f["name_en"] == sel_p].iloc[0]
         age_str = f"{int(round(row['debut_age']))}세" if pd.notna(row["debut_age"]) else "-"
         meta_p = f"{row['hand_ko']} · {age_str} · {row['archetype']} · {row.get('stamina_grade', '-')} · 현 소속: {row['current_org']}"
@@ -673,6 +785,12 @@ with tab2:
     sel_hand_b = b3.multiselect("타석", sorted(dfb["hand_ko"].dropna().unique()), default=sorted(dfb["hand_ko"].dropna().unique()), key="b_hand")
     b_min_ops = b4.slider("최소 미국 보정 OPS+", 55, 140, 100, 5, key="b_ops")
 
+    q_b = st.text_input(
+        "🔎 타자 검색 (컨택/타구속도 차트 · 순위표 하이라이트)",
+        placeholder="예: Hilliard, Severino, Castro (쉼표로 여러 명 동시 비교 가능)",
+        key="b_search",
+    ).strip()
+
     avail_pi90_b = sorted(dfb["pi90_signal"].dropna().unique()) if "pi90_signal" in dfb.columns else []
     with st.expander("⚙️ 세부 조건 필터 (90% 구간 신호 · 가능 포지션 · 타구속도 EV · 타구방향 · 나이 · K%/BB%)", expanded=False):
         s1, s2, s3 = st.columns(3)
@@ -725,9 +843,30 @@ with tab2:
     )
     bk4.metric("평균 예상 KBO K%", f"{fb['pred_kbo_k_pct'].mean():.1f}%" if len(fb) else "-", "낮을수록 컨택 우수")
 
+    hit_ids_b = _match_search_ids(fb, q_b)
+    if q_b:
+        all_hit_b = _match_search_ids(dfb, q_b)
+        if hit_ids_b:
+            matched_b = fb[fb["mlbam_id"].isin(hit_ids_b)]
+            preview_b = ", ".join(f"{r['name_en']}(#{int(r['rank_us_ops_plus'])}, K% {r['pred_kbo_k_pct']:.1f}%)" for _, r in matched_b.head(5).iterrows())
+            extra_out_b = len(all_hit_b - hit_ids_b)
+            extra_txt_b = f" · 현재 필터 밖 {extra_out_b}명 별도 존재" if extra_out_b > 0 else ""
+            st.success(f"⭐ 검색 하이라이트 {len(hit_ids_b)}명: {preview_b}{extra_txt_b} — 차트와 순위표 최상단에 강조 표시했습니다.")
+        elif all_hit_b:
+            out_dfb = dfb[dfb["mlbam_id"].isin(all_hit_b)]
+            out_txt_b = ", ".join(f"{r['name_en']}({r['roster_tier']} · OPS+ {r['pre_ops_plus']:.0f})" for _, r in out_dfb.head(5).iterrows())
+            st.warning(f"현재 필터 조건에서는 '{q_b}' 검색 결과가 없지만, 전체 풀({len(dfb)}명)에 {len(all_hit_b)}명이 있습니다: {out_txt_b} (상단 로스터·OPS+ 필터를 넓히면 표시됩니다.)")
+        else:
+            st.info(f"'{q_b}'에 해당하는 타자가 전체 {len(dfb)}명 후보 풀에 없습니다.")
+
     if len(fb) > 0:
+        plot_b = fb.head(60).copy()
+        if hit_ids_b:
+            hits_b_chart = fb[fb["mlbam_id"].isin(hit_ids_b)].head(15)
+            plot_b = pd.concat([plot_b, hits_b_chart], ignore_index=True).drop_duplicates(subset=["mlbam_id"], keep="first")
+        base_b = plot_b[~plot_b["mlbam_id"].isin(hit_ids_b)] if hit_ids_b else plot_b
         fig_b = px.scatter(
-            fb.head(60), x="pred_kbo_k_pct", y="avg_ev_kmh",
+            base_b if len(base_b) > 0 else plot_b, x="pred_kbo_k_pct", y="avg_ev_kmh",
             size="pre_ops_plus", color="pos_group",
             hover_name="name_en",
             hover_data=["primary_pos", "hand_ko", "debut_age", "roster_tier", "pre_ops_plus", "prob_k_under22", "pi90_signal", "hard_hit_pct", "pull_pct", "current_org"],
@@ -738,12 +877,43 @@ with tab2:
                 "prob_k_under22": "K%≤22% 확률(%)",
                 "pi90_signal": "90% 구간 신호",
             },
-            title="상위 60명 컨택(K%) vs 타구속도(EV) 분포 (색상 = 수비 포지션 · 원 크기 = 미국 보정 OPS+)",
+            title=(
+                "상위 60명 + 검색 하이라이트 컨택(K%) vs 타구속도(EV) 분포"
+                if hit_ids_b else
+                "상위 60명 컨택(K%) vs 타구속도(EV) 분포 (색상 = 수비 포지션 · 원 크기 = 미국 보정 OPS+)"
+            ),
         )
+        if hit_ids_b:
+            fig_b.update_traces(opacity=0.30)
+            sub_hb = plot_b[plot_b["mlbam_id"].isin(hit_ids_b)]
+            fig_b.add_trace(go.Scatter(
+                x=sub_hb["pred_kbo_k_pct"], y=sub_hb["avg_ev_kmh"],
+                mode="markers+text",
+                text=[f"★ {nm} (#{int(rk)})" for nm, rk in zip(sub_hb["name_en"], sub_hb["rank_us_ops_plus"])],
+                textposition="top center",
+                textfont=dict(size=11, color="#92400E"),
+                marker=dict(symbol="star", size=18, color="#F59E0B", line=dict(width=2, color="#92400E")),
+                customdata=sub_hb[["primary_pos", "pre_ops_plus", "prob_k_under22", "pi90_signal", "current_org"]].to_numpy(),
+                hovertemplate=(
+                    "<b>⭐ %{text}</b><br>"
+                    "예상 KBO K%: %{x:.1f}% (K≤22% 확률 %{customdata[2]:.0f}%)<br>"
+                    "평균 EV: %{y:.1f} km/h · 미국 보정 OPS+ %{customdata[1]:.1f}<br>"
+                    "90% 구간 신호: %{customdata[3]}<br>"
+                    "포지션: %{customdata[0]} · 소속: %{customdata[4]}<extra>⭐ 검색 하이라이트</extra>"
+                ),
+                name="⭐ 검색 하이라이트",
+            ))
         fig_b.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1))
         st.plotly_chart(_style_plotly(fig_b, height=410), width="stretch")
 
         tbl_b = fb.copy()
+        tbl_b["_hit"] = tbl_b["mlbam_id"].isin(hit_ids_b)
+        if hit_ids_b:
+            tbl_b = tbl_b.sort_values(["_hit", "rank_us_ops_plus"], ascending=[False, True]).reset_index(drop=True)
+            tbl_b["name_disp"] = [f"⭐ {nm}" if h else nm for nm, h in zip(tbl_b["name_en"], tbl_b["_hit"])]
+        else:
+            tbl_b = tbl_b.reset_index(drop=True)
+            tbl_b["name_disp"] = tbl_b["name_en"]
         tbl_b["k_range"] = [
             f"{k:.1f}% [{lo:.0f}~{hi:.0f}]"
             for k, lo, hi in zip(tbl_b["pred_kbo_k_pct"], tbl_b["k_pct_lo90"], tbl_b["k_pct_hi90"])
@@ -757,19 +927,20 @@ with tab2:
             for p, c, o in zip(tbl_b["pull_pct"], tbl_b["cent_pct"], tbl_b["oppo_pct"])
         ]
         show_b = [
-            "rank_us_ops_plus", "name_en", "primary_pos", "hand_ko", "debut_age", "roster_tier",
+            "rank_us_ops_plus", "name_disp", "primary_pos", "hand_ko", "debut_age", "roster_tier",
             "pre_ops_plus", "k_range", "bb_range", "prob_k_under22", "pi90_signal",
             "avg_ev_kmh", "hard_hit_pct", "spray_str", "current_org",
         ]
+        disp_b = tbl_b[show_b].rename(columns={
+            "rank_us_ops_plus": "순위", "name_disp": "선수", "primary_pos": "포지션",
+            "hand_ko": "타석", "debut_age": "나이", "roster_tier": "로스터 상태",
+            "pre_ops_plus": "보정OPS+", "k_range": "예상 K% [90%]", "bb_range": "예상 BB% [90%]",
+            "prob_k_under22": "K≤22% 확률", "pi90_signal": "90% 구간 신호",
+            "avg_ev_kmh": "평균EV(km/h)", "hard_hit_pct": "HardHit%",
+            "spray_str": "Pull/Cent/Oppo", "current_org": "현 소속",
+        })
         st.dataframe(
-            tbl_b[show_b].rename(columns={
-                "rank_us_ops_plus": "순위", "name_en": "선수", "primary_pos": "포지션",
-                "hand_ko": "타석", "debut_age": "나이", "roster_tier": "로스터 상태",
-                "pre_ops_plus": "보정OPS+", "k_range": "예상 K% [90%]", "bb_range": "예상 BB% [90%]",
-                "prob_k_under22": "K≤22% 확률", "pi90_signal": "90% 구간 신호",
-                "avg_ev_kmh": "평균EV(km/h)", "hard_hit_pct": "HardHit%",
-                "spray_str": "Pull/Cent/Oppo", "current_org": "현 소속",
-            }),
+            _style_highlight_table(disp_b, tbl_b["_hit"]),
             hide_index=True,
             width="stretch",
             column_config={
@@ -791,7 +962,12 @@ with tab2:
         )
 
         st.markdown("### 🔎 타자 상세 스카우팅 리포트 (타구속도 · 타구방향 · 수비 포지션)")
-        sel_b = st.selectbox("상세 리포트를 볼 타자 선택", fb["name_en"].tolist(), key="b_sel", label_visibility="collapsed")
+        b_opts = tbl_b["name_en"].tolist()
+        if st.session_state.get("_prev_b_search") != q_b:
+            st.session_state["_prev_b_search"] = q_b
+            if hit_ids_b and b_opts:
+                st.session_state["b_sel"] = b_opts[0]
+        sel_b = st.selectbox("상세 리포트를 볼 타자 선택", b_opts, key="b_sel", label_visibility="collapsed")
         rb = fb[fb["name_en"] == sel_b].iloc[0]
         b_age_str = f"{int(round(rb['debut_age']))}세" if pd.notna(rb["debut_age"]) else "-"
         meta_b = (

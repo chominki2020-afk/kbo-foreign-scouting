@@ -1,0 +1,12 @@
+# Raw fetched data & local SQLite DB (reproducible via pipeline.py)
+data/*.csv
+data/*.db
+data/*.json
+*.pkl
+
+# Python cache & environment
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db

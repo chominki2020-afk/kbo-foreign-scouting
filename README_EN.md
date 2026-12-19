@@ -17,6 +17,7 @@
 | Can we reliably rank incoming batters by projected KBO `OPS+`? | **No.** Because KBO clubs already pre-select top Triple-A/MLB bats (**range restriction**), neither direct `OPS+` regression nor 2-stage reassembly beats the prior mean (expanding RMSE `28.5`). The batter board therefore centers on **validated K% & BB% projections + PCL-adjusted OPS+** |
 | Can pre-KBO stats predict mid-season release / low-volume failure? | **No.** Batter AUC `0.450`, pitcher AUC `0.376` (below chance). Injuries, cultural/zone adaptation, and club patience aren't predictable from box scores → **exit-risk classifier discarded** |
 | Does adding partial MLB Statcast (`EV`, barrel%, velo) improve accuracy? | Most 4A candidates have little or no MLB sample; adding Statcast did not reduce out-of-sample error → kept out of the core model |
+| **How did the frozen model perform on the real 2026 KBO season (zero-leakage blind)?** | Frozen 2015–2025 model → 2026 KBO foreign rookies: **Pitcher 2-stage `FIP-` RMSE `18.7` (vs. `20.3` baseline) · `r = +0.483` · `BB% r = +0.563` (100% 90% PI)**; **Batter `K% r = +0.436` · `BB% r = +0.494` (100% PI) · PCL-adj `OPS+` rank `ρ = +0.690`** (board `#23` Sam Hilliard `.967 OPS` · `#36` Harold Castro `.928 OPS`, `validate_kbo_2026.py`) |
 
 Full diagnostic write-ups—including rejected hypotheses—are documented in [Case Studies (4 Deep Dives)](docs/CASE_STUDY_EN.md).
 

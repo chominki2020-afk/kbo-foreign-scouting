@@ -61,6 +61,13 @@ def test_exports_and_results():
     # 타자 K% 전환 상관 > 0.5 확인
     bk_r = float(vs[(vs["role"] == "B") & (vs["target"] == "kbo_k_pct")]["r"].iloc[0])
     assert bk_r > 0.5, f"Unexpected batter K% correlation: {bk_r}"
+    # 2026 완전 블라인드 검증 산출물 및 2019~2025 OOF 스킬 컬럼 확인
+    vp26 = pd.read_csv(os.path.join("exports", "val_2026_blind_pitchers.csv"))
+    vb26 = pd.read_csv(os.path.join("exports", "val_2026_blind_batters.csv"))
+    assert len(vp26[vp26["ip"] >= 40]) >= 10 and len(vb26[vb26["pa"] >= 100]) >= 7
+    hp = pd.read_csv(os.path.join("exports", "historical_foreign_pitchers.csv"))
+    hb = pd.read_csv(os.path.join("exports", "historical_foreign_batters.csv"))
+    assert hp["oof_pred_k_pct"].notna().sum() >= 50 and hb["oof_pred_k_pct"].notna().sum() >= 30
 
 
 if __name__ == "__main__":

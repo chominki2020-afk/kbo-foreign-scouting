@@ -383,15 +383,16 @@ def summarize_pitchers(p_all, con, pids):
             rec["late_velo_delta_mph"] = rec["late_velo_delta_kmh"] = np.nan
             rec["n_late_starts"] = 0
 
-        # KBO 선발 체력 등급
+        # KBO 선발 체력·역할 등급 (미국 IP/GS 기준)
         ip_s = rec["ip_per_start"]
         pc_s = rec["pitches_per_start"]
-        if pd.notna(ip_s) and ip_s >= 5.3 and (pd.isna(pc_s) or pc_s >= 82):
-            rec["stamina_grade"] = "이닝이터형 (5.3이닝+)"
-        elif pd.notna(ip_s) and ip_s >= 4.6:
-            rec["stamina_grade"] = "표준 선발형 (4.6~5.3이닝)"
+        ip25 = rec["ip_2025"]
+        if pd.notna(ip_s) and ip_s >= 5.0 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip25) and ip25 >= 115)):
+            rec["stamina_grade"] = "이닝이터 (미국 5.0+)"
+        elif pd.notna(ip_s) and ip_s >= 4.3:
+            rec["stamina_grade"] = "선발 적합 (미국 4.3~5.0)"
         elif pd.notna(ip_s):
-            rec["stamina_grade"] = "이닝 제한형 (4.6이닝↓)"
+            rec["stamina_grade"] = "선발 전환·스윙맨 (미국 4.3↓)"
         else:
             rec["stamina_grade"] = "미확인"
 

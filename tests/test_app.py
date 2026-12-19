@@ -38,6 +38,19 @@ def main():
     at.run()
     assert not at.exception, f"Empty pitcher filter exceptions: {[e.value for e in at.exception]}"
     assert any("조건을 만족하는 투수 후보가 없습니다" in i.value for i in at.info), "Expected empty-state info banner"
+    # Tab 4: 2026 블라인드 검증 / 2019~2025 역대·현역 대조 / 모델 비교 전환 확인
+    at.checkbox(key="v26_small").set_value(True).run()
+    assert not at.exception, f"2026 small-sample toggle exceptions: {[e.value for e in at.exception]}"
+    at.segmented_control(key="val_view").set_value("🔎 2019~2025 역대·현역 대조").run()
+    assert not at.exception, f"Historical pitcher OOF exceptions: {[e.value for e in at.exception]}"
+    at.text_input(key="hist_q").set_value("치리노스").run()
+    assert not at.exception, f"Historical pitcher search exceptions: {[e.value for e in at.exception]}"
+    at.radio(key="hist_role").set_value("타자 (PA ≥ 100)").run()
+    assert not at.exception, f"Historical batter OOF exceptions: {[e.value for e in at.exception]}"
+    at.text_input(key="hist_q").set_value("케이브").run()
+    assert not at.exception, f"Historical batter search exceptions: {[e.value for e in at.exception]}"
+    at.segmented_control(key="val_view").set_value("📐 모델 비교 & 기각 가설").run()
+    assert not at.exception, f"Model comparison tab exceptions: {[e.value for e in at.exception]}"
     print("APP_TEST_OK", "tabs=", len(at.tabs), "dfs=", len(at.dataframe))
 
 

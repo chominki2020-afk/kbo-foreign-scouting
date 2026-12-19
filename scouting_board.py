@@ -118,9 +118,9 @@ def _pit_scouting_notes(r):
         pros.append(f"강한 암사이드 무브(싱커 HB +{fb_hb:.1f}in, 땅볼 유도 특화)")
     if sec_name and pd.notna(sec_whiff) and sec_whiff >= 36.0:
         pros.append(f"결정구 구위 우수({sec_name} 헛스윙률 {sec_whiff:.1f}%)")
-    if pd.notna(ip_gs) and ip_gs >= 5.1:
+    if pd.notna(ip_gs) and ip_gs >= 5.0:
         pc_s = f" · 평균 {pc_gs:.0f}구" if pd.notna(pc_gs) else ""
-        pros.append(f"선발 이닝 소화력 양호(선발당 {ip_gs:.2f}이닝{pc_s})")
+        pros.append(f"선발 이닝 소화력 우수(미국 {ip_gs:.2f}이닝/선발{pc_s})")
     if pd.notna(late_dv) and late_dv >= -0.2:
         pros.append(f"후반 구속 유지력 우수(70구+ Δ{late_dv:+.1f}km/h)")
     if eff_cnt >= 4:
@@ -139,13 +139,13 @@ def _pit_scouting_notes(r):
         cons.append(f"계약 장벽: MLB 40인 로스터 소속({org})")
     elif tier == "마이너 유망주(25세↓)":
         cons.append(f"계약 장벽: 저연차 유망주({age}세, 구단 이적 허용 불투명)")
-    if pd.notna(ip_gs) and ip_gs < 4.4:
+    if pd.notna(ip_gs) and ip_gs < 4.3:
         pc_s = f", 평균 {pc_gs:.0f}구" if pd.notna(pc_gs) else ""
-        cons.append(f"선발 체력·이닝 소화 우려(선발당 {ip_gs:.2f}이닝{pc_s})")
-        tips.append("KBO 선발 로테이션(6이닝·100구 기준) 적응을 위한 캠프 단계적 투구수 빌드업 필수")
+        cons.append(f"선발 전환·이닝 리스크(미국 {ip_gs:.2f}이닝/선발{pc_s} · 대체선발/스윙맨)")
+        tips.append("KBO 1·2선발(6이닝·100구 기준) 전환을 위한 캠프 단계적 투구수 빌드업 및 후반 구위 검증 필수")
     elif pd.notna(gs) and gs < 0.65:
-        cons.append(f"선발 전환 내구성 주의(선발 비중 {gs * 100:.0f}%)")
-        tips.append("스프링캠프 투구수 빌드업 및 5이닝 이후 구위 유지 점검")
+        cons.append(f"스윙맨·불펜 겸업 이력(선발 비중 {gs * 100:.0f}%)")
+        tips.append("선발 고정 시 투구수 빌드업 및 5이닝 이후 구위 유지 점검")
     if pd.notna(late_dv) and late_dv <= -1.5:
         cons.append(f"후반 구속 저하 뚜렷(70구+ 직구 {late_dv:+.1f}km/h)")
         tips.append("경기 후반 구속 저하 시 변화구 비중 확대 및 투구 폼 하체 밸런스 유지 보강")
@@ -357,11 +357,11 @@ def main():
             pc_s = row["pitches_per_start"]
             ip25 = row["ip_2025"]
             if pd.notna(ip_s) and ip_s >= 5.0 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip25) and ip25 >= 115)):
-                return "이닝이터형 (5.0이닝+)"
+                return "이닝이터 (미국 5.0+)"
             if pd.notna(ip_s) and ip_s >= 4.3:
-                return "표준 선발형 (4.3~5.0이닝)"
+                return "선발 적합 (미국 4.3~5.0)"
             if pd.notna(ip_s):
-                return "이닝 제한형 (4.3이닝↓)"
+                return "선발 전환·스윙맨 (미국 4.3↓)"
             return "미확인"
 
         stam_df["stamina_grade"] = stam_df.apply(_grade, axis=1)
@@ -441,13 +441,40 @@ def main():
     cand_b = cand_b.sort_values(["pre_ops_plus", "discipline_index"], ascending=[False, False]).reset_index(drop=True)
     cand_b.insert(0, "rank_us_ops_plus", np.arange(1, len(cand_b) + 1))
 
-    # 3) 과거 외국인 패널 + OOF 예측 병합 (Tableau 검증 대시보드용)
+    # 3) 과거 외국인 패널 + OOF 예측 병합 (Tableau 검증 대시보드 & 앱 대조용)
+    def _oof_skill_df(panel_df, feats, target, vol_col, min_vol, pfx):
+        sub = panel_df[panel_df[vol_col] >= min_vol].copy()
+        chunks = []
+        for yr in sorted(sub["debut_season"].unique()):
+            if yr < 2019:
+                continue
+            tr = sub[sub["debut_season"] < yr]
+            te = sub[sub["debut_season"] == yr].copy()
+            if len(tr) < 10 or len(te) == 0:
+                continue
+            pred, sd, _ = T.fit_predict_bayes(tr, te, feats, target, vol_col)
+            chunks.append(pd.DataFrame({
+                "kbo_player_id": te["kbo_player_id"].values,
+                f"oof_pred_{pfx}": np.round(pred * 100, 1),
+                f"oof_{pfx}_lo90": np.round((pred - 1.645 * sd) * 100, 1),
+                f"oof_{pfx}_hi90": np.round((pred + 1.645 * sd) * 100, 1),
+            }))
+        return pd.concat(chunks, ignore_index=True) if chunks else pd.DataFrame(columns=["kbo_player_id"])
+
     oof_b = pd.read_csv(os.path.join(RESULTS_DIR, "oof_batters.csv"))[["kbo_player_id", "pred", "lo90", "hi90"]].rename(
         columns={"pred": "oof_pred_ops_plus", "lo90": "oof_lo90", "hi90": "oof_hi90"})
     oof_p = pd.read_csv(os.path.join(RESULTS_DIR, "oof_pitchers.csv"))[["kbo_player_id", "pred", "lo90", "hi90"]].rename(
         columns={"pred": "oof_pred_fip_minus", "lo90": "oof_lo90", "hi90": "oof_hi90"})
-    hist_b_exp = hist_b.merge(oof_b, on="kbo_player_id", how="left")
-    hist_p_exp = hist_p.merge(oof_p, on="kbo_player_id", how="left")
+    hist_b_exp = (
+        hist_b.merge(oof_b, on="kbo_player_id", how="left")
+        .merge(_oof_skill_df(hist_b, T.SKILL_COLS_BAT["kbo_k_pct"], "kbo_k_pct", "kbo_pa", 100, "k_pct"), on="kbo_player_id", how="left")
+        .merge(_oof_skill_df(hist_b, T.SKILL_COLS_BAT["kbo_bb_pct"], "kbo_bb_pct", "kbo_pa", 100, "bb_pct"), on="kbo_player_id", how="left")
+    )
+    hist_p_exp = (
+        hist_p.merge(oof_p, on="kbo_player_id", how="left")
+        .merge(_oof_skill_df(hist_p, T.SKILL_COLS_PIT["kbo_k_pct"], "kbo_k_pct", "kbo_ip", 40.0, "k_pct"), on="kbo_player_id", how="left")
+        .merge(_oof_skill_df(hist_p, T.SKILL_COLS_PIT["kbo_bb_pct"], "kbo_bb_pct", "kbo_ip", 40.0, "bb_pct"), on="kbo_player_id", how="left")
+    )
 
     # 4) 저장 (UTF-8-SIG: Excel·Tableau 한글 호환)
     cand_p.to_csv(os.path.join(EXPORTS_DIR, "board_2026_pitchers.csv"), index=False, encoding="utf-8-sig")

@@ -35,7 +35,8 @@ TIER_BADGE = {
     "마이너 유망주(25세↓)": ("#FEF3C7", "#92400E"),
     "MLB 40인 로스터": ("#F1F5F9", "#475569"),
 }
-STAMINA_ORDER = ["이닝이터형 (5.0이닝+)", "표준 선발형 (4.3~5.0이닝)", "이닝 제한형 (4.3이닝↓)", "미확인"]
+STAMINA_ORDER = ["이닝이터 (미국 5.0+)", "선발 적합 (미국 4.3~5.0)", "선발 전환·스윙맨 (미국 4.3↓)", "미확인"]
+DEFAULT_STAMINA = ["이닝이터 (미국 5.0+)", "선발 적합 (미국 4.3~5.0)"]
 POS_GROUP_ORDER = ["중견수 (CF)", "코너 외야 (LF/RF)", "3루수 (3B)", "센터 내야 (2B/SS)", "1루수 (1B)", "포수 (C)", "1B/DH 전담"]
 PITCH_PALETTE = {
     "FF": "#DC2626", "FA": "#DC2626", "SI": "#EA580C", "FT": "#EA580C", "FC": "#B45309",
@@ -217,19 +218,35 @@ button[data-baseweb="tab"] {
 """
 
 
+DATA_FILES = {
+    "cand_p": ("exports", "board_2026_pitchers.csv"),
+    "cand_b": ("exports", "board_2026_batters.csv"),
+    "ars_p": ("exports", "pitcher_arsenal_2026.csv"),
+    "hist_p": ("exports", "historical_foreign_pitchers.csv"),
+    "hist_b": ("exports", "historical_foreign_batters.csv"),
+    "env_b": ("exports", "league_env_batting.csv"),
+    "env_p": ("exports", "league_env_pitching.csv"),
+    "val_m": ("results", "val_translation_summary.csv"),
+    "val_s": ("results", "val_skill_translation.csv"),
+    "val26_p": ("exports", "val_2026_blind_pitchers.csv"),
+    "val26_b": ("exports", "val_2026_blind_batters.csv"),
+}
+
+
+def _data_mtime_key():
+    return tuple(
+        (k, os.path.getmtime(os.path.join(ROOT, *parts)) if os.path.exists(os.path.join(ROOT, *parts)) else 0.0)
+        for k, parts in DATA_FILES.items()
+    )
+
+
 @st.cache_data
-def load_data():
-    return {
-        "cand_p": pd.read_csv(os.path.join(ROOT, "exports", "board_2026_pitchers.csv")),
-        "cand_b": pd.read_csv(os.path.join(ROOT, "exports", "board_2026_batters.csv")),
-        "ars_p": pd.read_csv(os.path.join(ROOT, "exports", "pitcher_arsenal_2026.csv")),
-        "hist_p": pd.read_csv(os.path.join(ROOT, "exports", "historical_foreign_pitchers.csv")),
-        "hist_b": pd.read_csv(os.path.join(ROOT, "exports", "historical_foreign_batters.csv")),
-        "env_b": pd.read_csv(os.path.join(ROOT, "exports", "league_env_batting.csv")),
-        "env_p": pd.read_csv(os.path.join(ROOT, "exports", "league_env_pitching.csv")),
-        "val_m": pd.read_csv(os.path.join(ROOT, "results", "val_translation_summary.csv")),
-        "val_s": pd.read_csv(os.path.join(ROOT, "results", "val_skill_translation.csv")),
-    }
+def load_data(cache_key):
+    out = {}
+    for k, parts in DATA_FILES.items():
+        p = os.path.join(ROOT, *parts)
+        out[k] = pd.read_csv(p) if os.path.exists(p) else pd.DataFrame()
+    return out
 
 
 def _scout_box_html(cls_name, title, text):
@@ -268,7 +285,7 @@ def _style_plotly(fig, height=400):
 
 
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
-D = load_data()
+D = load_data(_data_mtime_key())
 
 st.markdown(
     """
@@ -289,7 +306,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
     "🎯 2026 투수 영입 보드",
     "🏏 2026 타자 영입 보드",
     "📊 PCL·IL & KBO 리그 환경",
-    "🔬 시간 순서 검증 근거",
+    "🔬 검증 & 현역 대조 (2026 블라인드)",
 ])
 
 # ------------------------------------------------------------------ Tab 1: 투수 보드
@@ -299,9 +316,10 @@ with tab1:
 
     st.markdown(
         '<div class="section-note">'
-        '<b>선발 8경기+ 후보 144명</b> 중 기본값으로 <b>MLB 40인 로스터와 25세 이하 유망주를 제외</b>해 '
-        '현실적인 KBO 영입 후보(FA·방출·4A 마이너)를 우선 표시합니다. '
-        '구종별 <b>RPM · 수직/수평 무브먼트(IVB/HB) · 헛스윙률</b>과 KBO 선발 핵심 조건인 <b>선발당 이닝(IP/GS) · 투구수 · 후반 구속 유지력</b>을 함께 점검할 수 있습니다.'
+        '<b>선발 8경기+ 후보 144명</b> 중 기본값으로 <b>MLB 40인 로스터 · 25세↓ 유망주</b>와 '
+        '<b>선발 전환·스윙맨(미국 4.3이닝↓)</b>을 제외해 KBO 1·2선발로 즉시 투입 가능한 검증 선발을 우선 표시합니다. '
+        '(미국 AAA/MLB는 80~85구 제한으로 미국 4.3~5.0이닝 순수 선발이 KBO에서 5.5~6이닝급으로 확장: 페디 4.68→6.01, 하트 4.96→6.04. '
+        '대체선발·스윙맨 출신 업사이드 후보를 함께 보려면 아래 <b>선발 체력·역할</b> 필터에 <code>선발 전환·스윙맨</code>을 추가하세요.)'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -309,6 +327,7 @@ with tab1:
     avail_tiers_p = [t for t in TIER_ORDER if t in set(df["roster_tier"])]
     default_tiers_p = [t for t in DEFAULT_TIERS if t in avail_tiers_p] or avail_tiers_p
     avail_stamina = [s for s in STAMINA_ORDER if "stamina_grade" in df.columns and s in set(df["stamina_grade"].dropna())]
+    default_stamina = [s for s in DEFAULT_STAMINA if s in avail_stamina] or avail_stamina
     all_pitch_tags = sorted({
         tok.strip()
         for s in df["pitch_types"].dropna()
@@ -316,21 +335,30 @@ with tab1:
         if tok.strip()
     })
 
-    # 핵심 필터 3개 전면 배치
-    f1, f2, f3 = st.columns([2.3, 1.0, 1.3])
+    # 핵심 필터 4개 전면 배치 (로스터 · 선발 체력/역할 · 투구 손 · 직구 구속)
+    f1, f2, f3, f4 = st.columns([2.0, 2.2, 0.85, 1.15])
     sel_tiers_p = f1.multiselect("로스터·계약 상태 (영입 현실성)", avail_tiers_p, default=default_tiers_p, key="p_tier")
-    sel_hand_p = f2.multiselect("투구 손", sorted(df["hand_ko"].dropna().unique()), default=sorted(df["hand_ko"].dropna().unique()), key="p_hand")
-    min_velo = f3.slider("최소 주력 직구 구속 (km/h)", 135.0, 156.0, 140.0, 0.5, key="p_velo")
+    sel_stamina = (
+        f2.multiselect(
+            "선발 체력·역할 (미국 IP/GS 기준)",
+            avail_stamina,
+            default=default_stamina,
+            key="p_stam",
+            help="미국 4.3~5.0이닝 순수 선발은 KBO 5.5~6이닝급(페디·하트·반즈 구간). 스윙맨·대체선발 출신은 '선발 전환·스윙맨'을 추가해 확인하세요.",
+        )
+        if avail_stamina else []
+    )
+    sel_hand_p = f3.multiselect("투구 손", sorted(df["hand_ko"].dropna().unique()), default=sorted(df["hand_ko"].dropna().unique()), key="p_hand")
+    min_velo = f4.slider("최소 직구 구속 (km/h)", 135.0, 156.0, 140.0, 0.5, key="p_velo")
 
-    with st.expander("⚙️ 세부 조건 필터 (선발 체력·IP/GS · 직구 RPM · 나이 · K%/BB% · 보유 구종)", expanded=False):
+    with st.expander("⚙️ 세부 조건 필터 (미국 IP/GS · 직구 RPM · 나이 · K%/BB% · 보유 구종)", expanded=False):
         s1, s2, s3 = st.columns(3)
-        sel_stamina = s1.multiselect("선발 체력 등급", avail_stamina, default=avail_stamina, key="p_stam") if avail_stamina else []
-        min_ip_gs = s2.slider("최소 선발당 이닝 (IP/GS)", 2.5, 6.0, 2.5, 0.1, key="p_ipgs")
-        min_rpm = s3.slider("최소 주력 직구 RPM", 1800, 2500, 1800, 50, key="p_rpm")
-        c1, c2, c3 = st.columns(3)
-        max_age = c1.slider("최대 나이", 24, 34, 34, key="p_age")
-        min_k = c2.slider("최소 예상 KBO K% (%)", 14.0, 28.0, 20.0, 0.5, key="p_k")
-        max_bb = c3.slider("최대 예상 KBO BB% (%)", 6.0, 12.0, 9.5, 0.5, key="p_bb")
+        min_ip_gs = s1.slider("최소 미국 선발당 이닝 (IP/GS)", 2.5, 6.0, 2.5, 0.1, key="p_ipgs")
+        min_rpm = s2.slider("최소 주력 직구 RPM", 1800, 2500, 1800, 50, key="p_rpm")
+        max_age = s3.slider("최대 나이", 24, 34, 34, key="p_age")
+        c1, c2 = st.columns(2)
+        min_k = c1.slider("최소 예상 KBO K% (%)", 14.0, 28.0, 20.0, 0.5, key="p_k")
+        max_bb = c2.slider("최대 예상 KBO BB% (%)", 6.0, 12.0, 9.5, 0.5, key="p_bb")
         c4, c5 = st.columns(2)
         req_pitches = c4.multiselect("보유 구종 포함 (5%↑)", all_pitch_tags, default=[], key="p_pitch")
         arch_p = c5.multiselect("투수 유형", sorted(df["archetype"].unique()), default=sorted(df["archetype"].unique()), key="p_arch")
@@ -355,10 +383,10 @@ with tab1:
     f = df[mask].copy()
 
     n_fa = int((f["roster_tier"] == "FA·방출·비MLB").sum())
-    n_ie = int((f["stamina_grade"] == "이닝이터형 (5.0이닝+)").sum()) if "stamina_grade" in f.columns else 0
+    n_ie = int((f["stamina_grade"] == "이닝이터 (미국 5.0+)").sum()) if "stamina_grade" in f.columns else 0
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("조건 충족 후보", f"{len(f)}명", f"전체 {len(df)}명 중 · FA/방출 {n_fa}명")
-    k2.metric("이닝이터형 (5.0이닝+)", f"{n_ie}명", f"평균 IP/GS {f['ip_per_start'].mean():.2f}" if len(f) and "ip_per_start" in f.columns else "-")
+    k2.metric("이닝이터 (미국 5.0+)", f"{n_ie}명", f"평균 미국 IP/GS {f['ip_per_start'].mean():.2f}" if len(f) and "ip_per_start" in f.columns else "-")
     k3.metric("평균 직구 구속 · RPM", f"{f['fb_velo_kmh'].mean():.1f} km/h" if len(f) else "-", f"{f['fb_spin_rpm'].mean():.0f} RPM" if len(f) and "fb_spin_rpm" in f.columns else "-")
     k4.metric("평균 예상 KBO FIP-", f"{f['pred_kbo_fip_minus'].mean():.1f}" if len(f) else "-", "낮을수록 우수 (100=평균)")
 
@@ -384,7 +412,7 @@ with tab1:
                     "<b>%{y}</b> (%{customdata[0]})<br>"
                     "예상 KBO FIP-: %{x:.1f}<br>"
                     "직구: %{customdata[1]:.1f} km/h · %{customdata[2]:.0f} RPM · IVB %{customdata[3]:+.1f}in<br>"
-                    "선발 체력: 평균 %{customdata[4]:.2f}이닝/선발<br>"
+                    "미국 선발 체력: 평균 %{customdata[4]:.2f}이닝/선발<br>"
                     "소속: %{customdata[5]}<extra>" + tier_name + "</extra>"
                 ),
                 name=tier_name,
@@ -413,8 +441,8 @@ with tab1:
                 "rank": "순위", "name_en": "선수", "hand_ko": "투구", "debut_age": "나이",
                 "roster_tier": "로스터 상태", "fip_range": "예상 FIP- [90%]",
                 "fb_velo_kmh": "직구(km/h)", "fb_spin_rpm": "직구 RPM", "fb_ivb_in": "직구 IVB(in)",
-                "ip_per_start": "선발 IP/GS", "pitches_per_start": "투구/선발",
-                "stamina_grade": "선발 체력", "current_org": "현 소속",
+                "ip_per_start": "미국 IP/GS", "pitches_per_start": "투구/선발",
+                "stamina_grade": "선발 체력·역할", "current_org": "현 소속",
             }),
             hide_index=True,
             width="stretch",
@@ -424,7 +452,7 @@ with tab1:
                 "직구(km/h)": st.column_config.NumberColumn(format="%.1f"),
                 "직구 RPM": st.column_config.NumberColumn(format="%.0f"),
                 "직구 IVB(in)": st.column_config.NumberColumn(format="%+.1f"),
-                "선발 IP/GS": st.column_config.NumberColumn(format="%.2f"),
+                "미국 IP/GS": st.column_config.NumberColumn(format="%.2f"),
                 "투구/선발": st.column_config.NumberColumn(format="%.0f구"),
             },
         )
@@ -456,7 +484,7 @@ with tab1:
             f"평균 {row['pitches_per_start']:.0f}구 (최대 {int(row['max_pitches_start'])}구)"
             if pd.notna(row.get("pitches_per_start")) else "-"
         )
-        m4.metric("선발 체력 (IP/GS)", ip_main, pc_sub)
+        m4.metric("미국 선발 체력 (IP/GS)", ip_main, pc_sub)
 
         left, right = st.columns([1.15, 1.25], gap="large")
         with left:
@@ -784,39 +812,322 @@ with tab3:
                          labels={"season": "시즌", "lg_era": "리그 평균 ERA", "league_group": "리그"})
         st.plotly_chart(_style_plotly(fig_ep, height=390), width="stretch")
 
-# ------------------------------------------------------------------ Tab 4: 검증 근거
+# ------------------------------------------------------------------ Tab 4: 검증 & 현역 대조
 with tab4:
-    st.markdown(
-        '<div class="section-note">'
-        '모든 모델은 <b>2019~2025 확장 윈도우</b>(매 시즌 t마다 t 미만 시즌만 학습)와 '
-        '<b>2023~2025 블라인드 홀드아웃</b>으로 검증했습니다.'
-        '</div>',
-        unsafe_allow_html=True,
-    )
-    vs = D["val_s"].copy()
-    vs["label"] = vs["role"].map({"B": "타자", "P": "투수"}) + " " + vs["target"]
-    fig_sk = px.bar(
-        vs, x="label", y="r",
-        error_y=vs["r_hi"] - vs["r"], error_y_minus=vs["r"] - vs["r_lo"],
-        color="role", color_discrete_map={"B": "#2563EB", "P": "#0F172A"},
-        title="스킬 지표별 미국 → KBO 전환 상관 (95% 부트스트랩 구간)",
-        labels={"label": "지표", "r": "예측-실제 상관계수 (r)", "role": "구분"},
-    )
-    fig_sk.add_hline(y=0, line_color="#64748b")
-    st.plotly_chart(_style_plotly(fig_sk, height=370), width="stretch")
+    val_view = st.segmented_control(
+        "검증 보기",
+        ["🆕 2026 KBO 완전 블라인드", "🔎 2019~2025 역대·현역 대조", "📐 모델 비교 & 기각 가설"],
+        default="🆕 2026 KBO 완전 블라인드",
+        key="val_view",
+        label_visibility="collapsed",
+    ) or "🆕 2026 KBO 완전 블라인드"
 
-    st.markdown("#### 모델 비교 요약 (`results/val_translation_summary.csv`)")
-    st.dataframe(
-        D["val_m"][["window", "target", "model", "n", "rmse", "r", "r_lo", "r_hi", "cov90", "width90"]].round(3),
-        hide_index=True, width="stretch",
-    )
-    st.markdown(
-        _scout_box_html(
-            "scout-con",
-            "검증에서 기각한 가설 3가지",
-            "중도 퇴출/저볼륨 위험 분류: 타자 AUC 0.450 · 투수 AUC 0.376 → 부상·적응·구단 인내심은 박스스코어로 예측 불가해 폐기 · "
-            "부분 MLB Statcast 추가(M4): 4A 후보의 MLB 표본 부족으로 오차 미개선 → 핵심 모델에서 제외 · "
-            "타자 종합 OPS+ 단일 순위: 구단 선발 편향으로 기준선(RMSE 28.5) 미달 → 검증된 K%(r=0.604)·BB%(r=0.312) 중심으로 재설계",
-        ),
-        unsafe_allow_html=True,
-    )
+    if val_view == "🆕 2026 KBO 완전 블라인드":
+        vp26 = D["val26_p"].copy()
+        vb26 = D["val26_b"].copy()
+        if len(vp26) == 0 or len(vb26) == 0:
+            st.info("2026 블라인드 검증 데이터가 없습니다. `python validate_kbo_2026.py`를 실행해 주세요.")
+        else:
+            st.markdown(
+                '<div class="section-note">'
+                '<b>Zero-Leakage 완전 블라인드 검증</b>: <b>2015~2025 데이터만으로 동결한 모델</b>과 2026 영입 보드 예측을 '
+                '실제 <b>2026 KBO 정규시즌 신규 외국인(미국·MiLB 경력자)</b> 성적과 정면 채점했습니다. '
+                '(미국 기록이 없는 일본·대만 아시아쿼터 및 NPB 직행 선수는 제외했습니다.)'
+                '</div>',
+                unsafe_allow_html=True,
+            )
+            vp_q = vp26[vp26["ip"] >= 40.0]
+            vb_q = vb26[vb26["pa"] >= 100]
+            p_rmse = float(((vp_q["fip_minus"] - vp_q["pred_kbo_fip_minus"]) ** 2).mean() ** 0.5)
+            p_r = float(vp_q["fip_minus"].corr(vp_q["pred_kbo_fip_minus"]))
+            p_bb_r = float(vp_q["act_bb_pct"].corr(vp_q["pred_kbo_bb_pct"]))
+            b_k_r = float(vb_q["act_k_pct"].corr(vb_q["pred_kbo_k_pct"]))
+            b_bb_r = float(vb_q["act_bb_pct"].corr(vb_q["pred_kbo_bb_pct"]))
+            b_ops_rho = float(vb_q["ops_plus"].corr(vb_q["pre_ops_plus"], method="spearman"))
+
+            vk1, vk2, vk3, vk4 = st.columns(4)
+            vk1.metric(f"2026 투수 2단계 FIP- (n={len(vp_q)})", f"RMSE {p_rmse:.1f}", f"기준선 20.3 · r = {p_r:+.3f} · 구간 {vp_q['fip_in90'].mean()*100:.0f}%")
+            vk2.metric("2026 투수 BB% 적중", f"r = {p_bb_r:+.3f}", f"MAE {(vp_q['act_bb_pct']-vp_q['pred_kbo_bb_pct']).abs().mean():.1f}%p · 구간 {vp_q['bb_in90'].mean()*100:.0f}%")
+            vk3.metric(f"2026 타자 K% · BB% (n={len(vb_q)})", f"K% r = {b_k_r:+.3f}", f"BB% r = {b_bb_r:+.3f} · BB% 구간 {vb_q['bb_in90'].mean()*100:.0f}%")
+            vk4.metric("2026 타자 보정 OPS+ 순위", f"ρ = {b_ops_rho:+.3f}", "보드 #23 힐리어드 .967 · #36 카스트로 .928")
+
+            inc_small = st.checkbox("소표본(투수 40이닝 미만 · 타자 100타석 미만) 포함해서 보기", value=False, key="v26_small")
+            vp_show = vp26 if inc_small else vp_q.copy()
+            vb_show = vb26 if inc_small else vb_q.copy()
+
+            c_l, c_r = st.columns(2, gap="large")
+            with c_l:
+                fig_p26 = go.Figure()
+                for ok, col, lbl in [(True, "#2563EB", "90% 구간 내 적중"), (False, "#DC2626", "90% 구간 이탈")]:
+                    sub = vp_show[vp_show["fip_in90"] == ok]
+                    if len(sub) == 0:
+                        continue
+                    fig_p26.add_trace(go.Scatter(
+                        x=sub["pred_kbo_fip_minus"], y=sub["fip_minus"],
+                        mode="markers+text", text=sub["player_name_ko"], textposition="top center",
+                        marker=dict(size=10, color=col, line=dict(width=1.3, color="#FFFFFF")),
+                        customdata=sub[["name_en", "team_name", "ip", "era", "fip_lo90", "fip_hi90", "player_group"]].to_numpy(),
+                        hovertemplate=(
+                            "<b>%{text}</b> (%{customdata[0]}, %{customdata[1]})<br>"
+                            "예상 FIP-: %{x:.1f} [%{customdata[4]:.0f}~%{customdata[5]:.0f}]<br>"
+                            "실제 2026 FIP-: %{y:.1f} (ERA %{customdata[3]:.2f}, %{customdata[2]:.1f}IP)<br>"
+                            "%{customdata[6]}<extra></extra>"
+                        ),
+                        name=lbl,
+                    ))
+                lo_v = min(float(vp_show["pred_kbo_fip_minus"].min()), float(vp_show["fip_minus"].min())) - 5
+                hi_v = max(float(vp_show["pred_kbo_fip_minus"].max()), float(vp_show["fip_minus"].max())) + 5
+                fig_p26.add_trace(go.Scatter(x=[lo_v, hi_v], y=[lo_v, hi_v], mode="lines",
+                                             line=dict(dash="dash", color="#94A3B8"), name="완벽 일치선(y=x)", showlegend=False))
+                fig_p26.update_layout(
+                    title="2026 신규 투수: 입단 전 예상 FIP- vs 실제 2026 FIP-",
+                    xaxis_title="예상 KBO FIP- (2015~2025 동결 모델 · 낮을수록 우수)",
+                    yaxis_title="실제 2026 KBO FIP-",
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                )
+                st.plotly_chart(_style_plotly(fig_p26, height=390), width="stretch")
+
+            with c_r:
+                fig_b26 = go.Figure()
+                fig_b26.add_trace(go.Scatter(
+                    x=vb_show["pre_ops_plus"], y=vb_show["ops_plus"],
+                    mode="markers+text", text=vb_show["player_name_ko"], textposition="top center",
+                    marker=dict(size=11, color="#16A34A", line=dict(width=1.4, color="#FFFFFF")),
+                    customdata=vb_show[["name_en", "team_name", "pa", "ops", "pred_kbo_k_pct", "act_k_pct", "player_group"]].to_numpy(),
+                    hovertemplate=(
+                        "<b>%{text}</b> (%{customdata[0]}, %{customdata[1]})<br>"
+                        "입단 전 미국 보정 OPS+: %{x:.1f} → 실제 2026 KBO OPS+: %{y:.1f}<br>"
+                        "실제 OPS %{customdata[3]:.3f} (%{customdata[2]:.0f}PA) · K% %{customdata[4]:.1f}%→%{customdata[5]:.1f}%<br>"
+                        "%{customdata[6]}<extra></extra>"
+                    ),
+                    name="2026 신규 타자",
+                ))
+                fig_b26.add_hline(y=100, line_dash="dash", line_color="#94A3B8", annotation_text="KBO 평균(100)")
+                fig_b26.update_layout(
+                    title="2026 신규 타자: PCL 보정 미국 OPS+ vs 실제 2026 KBO OPS+",
+                    xaxis_title="입단 전 PCL 보정 미국 OPS+ (높을수록 우수)",
+                    yaxis_title="실제 2026 KBO OPS+",
+                )
+                st.plotly_chart(_style_plotly(fig_b26, height=390), width="stretch")
+
+            st.markdown("#### ⚾ 2026 신규 외국인 투수 블라인드 채점표")
+            tp26 = vp_show.copy()
+            tp26["예상 FIP- [90%]"] = [f"{p:.1f} [{lo:.0f}~{hi:.0f}]" for p, lo, hi in zip(tp26["pred_kbo_fip_minus"], tp26["fip_lo90"], tp26["fip_hi90"])]
+            tp26["K% (예상→실제)"] = [f"{p:.1f}% → {a:.1f}%" for p, a in zip(tp26["pred_kbo_k_pct"], tp26["act_k_pct"])]
+            tp26["BB% (예상→실제)"] = [f"{p:.1f}% → {a:.1f}%" for p, a in zip(tp26["pred_kbo_bb_pct"], tp26["act_bb_pct"])]
+            tp26["90% 적중"] = tp26["fip_in90"].map({True: "✅ 적중", False: "❌ 이탈"})
+            st.dataframe(
+                tp26[["player_name_ko", "name_en", "team_name", "player_group", "ip", "era", "예상 FIP- [90%]", "fip_minus", "90% 적중", "K% (예상→실제)", "BB% (예상→실제)"]].rename(columns={
+                    "player_name_ko": "선수", "name_en": "영문명", "team_name": "팀", "player_group": "구분",
+                    "ip": "26 IP", "era": "26 ERA", "fip_minus": "실제 FIP-",
+                }),
+                hide_index=True, width="stretch",
+                column_config={
+                    "26 IP": st.column_config.NumberColumn(format="%.1f"),
+                    "26 ERA": st.column_config.NumberColumn(format="%.2f"),
+                    "실제 FIP-": st.column_config.NumberColumn(format="%.1f"),
+                },
+            )
+
+            st.markdown("#### 🏏 2026 신규 외국인 타자 블라인드 채점표")
+            tb26 = vb_show.copy()
+            tb26["K% (예상→실제)"] = [f"{p:.1f}% → {a:.1f}%" for p, a in zip(tb26["pred_kbo_k_pct"], tb26["act_k_pct"])]
+            tb26["BB% (예상→실제)"] = [f"{p:.1f}% → {a:.1f}%" for p, a in zip(tb26["pred_kbo_bb_pct"], tb26["act_bb_pct"])]
+            tb26["K%/BB% 적중"] = [
+                f"K {'✅' if k else '❌'} · BB {'✅' if b else '❌'}"
+                for k, b in zip(tb26["k_in90"], tb26["bb_in90"])
+            ]
+            st.dataframe(
+                tb26[["player_name_ko", "name_en", "team_name", "player_group", "pa", "ops", "pre_ops_plus", "ops_plus", "K% (예상→실제)", "BB% (예상→실제)", "K%/BB% 적중"]].rename(columns={
+                    "player_name_ko": "선수", "name_en": "영문명", "team_name": "팀", "player_group": "구분",
+                    "pa": "26 PA", "ops": "26 OPS", "pre_ops_plus": "미국 보정 OPS+", "ops_plus": "실제 KBO OPS+",
+                }),
+                hide_index=True, width="stretch",
+                column_config={
+                    "26 PA": st.column_config.NumberColumn(format="%d"),
+                    "26 OPS": st.column_config.NumberColumn(format="%.3f"),
+                    "미국 보정 OPS+": st.column_config.NumberColumn(format="%.1f"),
+                    "실제 KBO OPS+": st.column_config.NumberColumn(format="%.1f"),
+                },
+            )
+
+    elif val_view == "🔎 2019~2025 역대·현역 대조":
+        st.markdown(
+            '<div class="section-note">'
+            '<b>확장 윈도우 외표본 대조 (2019~2025)</b>: 매 시즌 <code>t</code>마다 <code>t</code> 미만 시즌만 학습한 모델로 '
+            '그해 데뷔한 KBO 외국인 선수(치리노스·잭로그·라일리·하트·네일·페디·케이브·위즈덤·레이예스·데이비슨 등)를 블라인드 예측한 결과입니다.'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        hf1, hf2, hf3 = st.columns([1.2, 1.4, 1.6])
+        h_role = hf1.radio("구분", ["투수 (IP ≥ 40)", "타자 (PA ≥ 100)"], horizontal=True, key="hist_role")
+        yr_rng = hf2.slider("데뷔 시즌 범위", 2019, 2025, (2023, 2025), key="hist_yr")
+        h_q = hf3.text_input("선수명 · 영문명 · 팀 검색", placeholder="예: 치리노스, 하트, 페디, 케이브, LG", key="hist_q").strip().lower()
+
+        if h_role.startswith("투수"):
+            hp = D["hist_p"].copy()
+            hp = hp[(hp["debut_season"].between(yr_rng[0], yr_rng[1])) & (hp["kbo_ip"] >= 40) & hp["oof_pred_fip_minus"].notna()].copy()
+            if h_q:
+                hp = hp[
+                    hp["player_name_ko"].fillna("").str.lower().str.contains(h_q, regex=False)
+                    | hp["name_en"].fillna("").str.lower().str.contains(h_q, regex=False)
+                    | hp["kbo_team"].fillna("").str.lower().str.contains(h_q, regex=False)
+                ]
+            if len(hp) > 0:
+                hp["in90"] = (hp["kbo_fip_minus"] >= hp["oof_lo90"]) & (hp["kbo_fip_minus"] <= hp["oof_hi90"])
+                hp = hp.sort_values(["debut_season", "kbo_ip"], ascending=[False, False])
+                hm1, hm2, hm3 = st.columns(3)
+                hm1.metric("조회 선수 수", f"{len(hp)}명", f"{yr_rng[0]}~{yr_rng[1]} 데뷔")
+                hm2.metric("FIP- 평균 오차 (MAE)", f"{(hp['kbo_fip_minus']-hp['oof_pred_fip_minus']).abs().mean():.1f}", f"RMSE {(((hp['kbo_fip_minus']-hp['oof_pred_fip_minus'])**2).mean()**0.5):.1f}")
+                hm3.metric("90% 구간 적중률", f"{hp['in90'].mean()*100:.0f}%", f"{int(hp['in90'].sum())}/{len(hp)}명")
+
+                fig_hp = go.Figure()
+                for ok, col, lbl in [(True, "#2563EB", "90% 구간 적중"), (False, "#DC2626", "구간 이탈")]:
+                    sub = hp[hp["in90"] == ok]
+                    if len(sub) == 0:
+                        continue
+                    fig_hp.add_trace(go.Scatter(
+                        x=sub["oof_pred_fip_minus"], y=sub["kbo_fip_minus"],
+                        mode="markers+text" if len(hp) <= 35 else "markers",
+                        text=sub["player_name_ko"], textposition="top center",
+                        marker=dict(size=9, color=col, line=dict(width=1.2, color="#FFFFFF")),
+                        customdata=sub[["debut_season", "kbo_team", "kbo_ip", "kbo_era", "oof_lo90", "oof_hi90"]].to_numpy(),
+                        hovertemplate=(
+                            "<b>%{text}</b> (%{customdata[0]} %{customdata[1]})<br>"
+                            "예상 FIP-: %{x:.1f} [%{customdata[4]:.0f}~%{customdata[5]:.0f}]<br>"
+                            "실제 FIP-: %{y:.1f} (ERA %{customdata[3]:.2f}, %{customdata[2]:.1f}IP)<extra></extra>"
+                        ),
+                        name=lbl,
+                    ))
+                lo_h = min(float(hp["oof_pred_fip_minus"].min()), float(hp["kbo_fip_minus"].min())) - 4
+                hi_h = max(float(hp["oof_pred_fip_minus"].max()), float(hp["kbo_fip_minus"].max())) + 4
+                fig_hp.add_trace(go.Scatter(x=[lo_h, hi_h], y=[lo_h, hi_h], mode="lines",
+                                            line=dict(dash="dash", color="#94A3B8"), showlegend=False))
+                fig_hp.update_layout(
+                    title=f"역대·현역 KBO 외국인 투수 ({yr_rng[0]}~{yr_rng[1]}): 입단 전 블라인드 예상 vs 실제 FIP-",
+                    xaxis_title="입단 전 예상 FIP- (2단계 모델)", yaxis_title="실제 KBO 데뷔 FIP-",
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                )
+                st.plotly_chart(_style_plotly(fig_hp, height=390), width="stretch")
+
+                hp_tbl = hp.copy()
+                hp_tbl["예상 FIP- [90%]"] = [f"{p:.1f} [{lo:.0f}~{hi:.0f}]" for p, lo, hi in zip(hp_tbl["oof_pred_fip_minus"], hp_tbl["oof_lo90"], hp_tbl["oof_hi90"])]
+                hp_tbl["90% 적중"] = hp_tbl["in90"].map({True: "✅ 적중", False: "❌ 이탈"})
+                if "oof_pred_k_pct" in hp_tbl.columns:
+                    hp_tbl["K% (예상→실제)"] = [f"{p:.1f}% → {a*100:.1f}%" if pd.notna(p) else "-" for p, a in zip(hp_tbl["oof_pred_k_pct"], hp_tbl["kbo_k_pct"])]
+                    hp_tbl["BB% (예상→실제)"] = [f"{p:.1f}% → {a*100:.1f}%" if pd.notna(p) else "-" for p, a in zip(hp_tbl["oof_pred_bb_pct"], hp_tbl["kbo_bb_pct"])]
+                    show_c = ["debut_season", "player_name_ko", "name_en", "kbo_team", "kbo_ip", "kbo_era", "예상 FIP- [90%]", "kbo_fip_minus", "90% 적중", "K% (예상→실제)", "BB% (예상→실제)"]
+                else:
+                    show_c = ["debut_season", "player_name_ko", "name_en", "kbo_team", "kbo_ip", "kbo_era", "예상 FIP- [90%]", "kbo_fip_minus", "90% 적중"]
+                st.dataframe(
+                    hp_tbl[show_c].rename(columns={
+                        "debut_season": "데뷔", "player_name_ko": "선수", "name_en": "영문명",
+                        "kbo_team": "팀", "kbo_ip": "IP", "kbo_era": "ERA", "kbo_fip_minus": "실제 FIP-",
+                    }),
+                    hide_index=True, width="stretch",
+                    column_config={"IP": st.column_config.NumberColumn(format="%.1f"), "ERA": st.column_config.NumberColumn(format="%.2f"), "실제 FIP-": st.column_config.NumberColumn(format="%.1f")},
+                )
+            else:
+                st.info("검색 조건에 해당하는 투수가 없습니다.")
+        else:
+            hb = D["hist_b"].copy()
+            hb = hb[(hb["debut_season"].between(yr_rng[0], yr_rng[1])) & (hb["kbo_pa"] >= 100)].copy()
+            if "oof_pred_k_pct" in hb.columns:
+                hb = hb[hb["oof_pred_k_pct"].notna()].copy()
+            if h_q:
+                hb = hb[
+                    hb["player_name_ko"].fillna("").str.lower().str.contains(h_q, regex=False)
+                    | hb["name_en"].fillna("").str.lower().str.contains(h_q, regex=False)
+                    | hb["kbo_team"].fillna("").str.lower().str.contains(h_q, regex=False)
+                ]
+            if len(hb) > 0 and "oof_pred_k_pct" in hb.columns:
+                hb["act_k"] = (hb["kbo_k_pct"] * 100).round(1)
+                hb["act_bb"] = (hb["kbo_bb_pct"] * 100).round(1)
+                hb["k_in90"] = (hb["act_k"] >= hb["oof_k_pct_lo90"]) & (hb["act_k"] <= hb["oof_k_pct_hi90"])
+                hb["bb_in90"] = (hb["act_bb"] >= hb["oof_bb_pct_lo90"]) & (hb["act_bb"] <= hb["oof_bb_pct_hi90"])
+                hb = hb.sort_values(["debut_season", "kbo_pa"], ascending=[False, False])
+                bm1, bm2, bm3 = st.columns(3)
+                bm1.metric("조회 타자 수", f"{len(hb)}명", f"{yr_rng[0]}~{yr_rng[1]} 데뷔")
+                k_corr = hb["act_k"].corr(hb["oof_pred_k_pct"]) if len(hb) >= 3 else float("nan")
+                bm2.metric("삼진율(K%) 예측 상관 · MAE", f"r = {k_corr:+.3f}" if pd.notna(k_corr) else "-", f"MAE {(hb['act_k']-hb['oof_pred_k_pct']).abs().mean():.1f}%p · 구간 {hb['k_in90'].mean()*100:.0f}%")
+                bm3.metric("볼넷률(BB%) MAE · 구간", f"{(hb['act_bb']-hb['oof_pred_bb_pct']).abs().mean():.1f}%p", f"90% 구간 적중 {hb['bb_in90'].mean()*100:.0f}%")
+
+                fig_hb = go.Figure()
+                for ok, col, lbl in [(True, "#16A34A", "K% 90% 구간 적중"), (False, "#DC2626", "구간 이탈")]:
+                    sub = hb[hb["k_in90"] == ok]
+                    if len(sub) == 0:
+                        continue
+                    fig_hb.add_trace(go.Scatter(
+                        x=sub["oof_pred_k_pct"], y=sub["act_k"],
+                        mode="markers+text" if len(hb) <= 30 else "markers",
+                        text=sub["player_name_ko"], textposition="top center",
+                        marker=dict(size=9, color=col, line=dict(width=1.2, color="#FFFFFF")),
+                        customdata=sub[["debut_season", "kbo_team", "kbo_pa", "kbo_ops", "oof_pred_bb_pct", "act_bb"]].to_numpy(),
+                        hovertemplate=(
+                            "<b>%{text}</b> (%{customdata[0]} %{customdata[1]})<br>"
+                            "예상 K%: %{x:.1f}% → 실제 K%: %{y:.1f}%<br>"
+                            "BB%: %{customdata[4]:.1f}%→%{customdata[5]:.1f}% · OPS %{customdata[3]:.3f} (%{customdata[2]:.0f}PA)<extra></extra>"
+                        ),
+                        name=lbl,
+                    ))
+                lo_b = min(float(hb["oof_pred_k_pct"].min()), float(hb["act_k"].min())) - 2
+                hi_b = max(float(hb["oof_pred_k_pct"].max()), float(hb["act_k"].max())) + 2
+                fig_hb.add_trace(go.Scatter(x=[lo_b, hi_b], y=[lo_b, hi_b], mode="lines",
+                                            line=dict(dash="dash", color="#94A3B8"), showlegend=False))
+                fig_hb.update_layout(
+                    title=f"역대·현역 KBO 외국인 타자 ({yr_rng[0]}~{yr_rng[1]}): 입단 전 블라인드 예상 vs 실제 K%",
+                    xaxis_title="입단 전 예상 KBO K% (%)", yaxis_title="실제 KBO 데뷔 K% (%)",
+                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                )
+                st.plotly_chart(_style_plotly(fig_hb, height=390), width="stretch")
+
+                hb_tbl = hb.copy()
+                hb_tbl["K% (예상→실제)"] = [f"{p:.1f}% → {a:.1f}%" for p, a in zip(hb_tbl["oof_pred_k_pct"], hb_tbl["act_k"])]
+                hb_tbl["BB% (예상→실제)"] = [f"{p:.1f}% → {a:.1f}%" for p, a in zip(hb_tbl["oof_pred_bb_pct"], hb_tbl["act_bb"])]
+                hb_tbl["90% 적중"] = [f"K {'✅' if k else '❌'} · BB {'✅' if b else '❌'}" for k, b in zip(hb_tbl["k_in90"], hb_tbl["bb_in90"])]
+                st.dataframe(
+                    hb_tbl[["debut_season", "player_name_ko", "name_en", "kbo_team", "kbo_pa", "kbo_ops", "kbo_ops_plus", "K% (예상→실제)", "BB% (예상→실제)", "90% 적중"]].rename(columns={
+                        "debut_season": "데뷔", "player_name_ko": "선수", "name_en": "영문명",
+                        "kbo_team": "팀", "kbo_pa": "PA", "kbo_ops": "OPS", "kbo_ops_plus": "KBO OPS+",
+                    }),
+                    hide_index=True, width="stretch",
+                    column_config={"OPS": st.column_config.NumberColumn(format="%.3f"), "KBO OPS+": st.column_config.NumberColumn(format="%.1f")},
+                )
+            else:
+                st.info("검색 조건에 해당하는 타자가 없습니다.")
+
+    else:
+        st.markdown(
+            '<div class="section-note">'
+            '모든 모델은 <b>2019~2025 확장 윈도우</b>(매 시즌 t마다 t 미만 시즌만 학습), '
+            '<b>2023~2025 블라인드 홀드아웃</b>, 그리고 <b>2026 신규 외국인 완전 블라인드</b>로 검증했습니다.'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        vs = D["val_s"].copy()
+        vs["label"] = vs["role"].map({"B": "타자", "P": "투수"}) + " " + vs["target"]
+        fig_sk = px.bar(
+            vs, x="label", y="r",
+            error_y=vs["r_hi"] - vs["r"], error_y_minus=vs["r"] - vs["r_lo"],
+            color="role", color_discrete_map={"B": "#2563EB", "P": "#0F172A"},
+            title="스킬 지표별 미국 → KBO 전환 상관 (95% 부트스트랩 구간)",
+            labels={"label": "지표", "r": "예측-실제 상관계수 (r)", "role": "구분"},
+        )
+        fig_sk.add_hline(y=0, line_color="#64748b")
+        st.plotly_chart(_style_plotly(fig_sk, height=370), width="stretch")
+
+        st.markdown("#### 모델 비교 요약 (`results/val_translation_summary.csv`)")
+        st.dataframe(
+            D["val_m"][["window", "target", "model", "n", "rmse", "r", "r_lo", "r_hi", "cov90", "width90"]].round(3),
+            hide_index=True, width="stretch",
+        )
+        st.markdown(
+            _scout_box_html(
+                "scout-con",
+                "검증에서 기각한 가설 3가지",
+                "중도 퇴출/저볼륨 위험 분류: 타자 AUC 0.450 · 투수 AUC 0.376 → 부상·적응·구단 인내심은 박스스코어로 예측 불가해 폐기 · "
+                "부분 MLB Statcast 추가(M4): 4A 후보의 MLB 표본 부족으로 오차 미개선 → 핵심 모델에서 제외 · "
+                "타자 종합 OPS+ 단일 순위: 구단 선발 편향으로 기준선(RMSE 28.5) 미달 → 검증된 K%(r=0.604)·BB%(r=0.312) 중심으로 재설계",
+            ),
+            unsafe_allow_html=True,
+        )

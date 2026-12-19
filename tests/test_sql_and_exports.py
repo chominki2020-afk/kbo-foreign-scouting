@@ -41,12 +41,19 @@ def test_exports_and_results():
         assert bp[col].notna().all() and bp[col].astype(str).str.len().gt(0).all(), f"Missing pitcher {col}"
     assert (bp["is_40man"] == 1).sum() > 0 and (bp["roster_tier"] == "FA·방출·비MLB").sum() > 0
     assert len(ap) >= 500 and ap["mlbam_id"].nunique() == len(bp)
+    # 투수 RPM·무브먼트·선발 체력 컬럼 무결성 확인
+    for col in ("fb_spin_rpm", "fb_ivb_in", "ip_per_start", "stamina_grade"):
+        assert bp[col].notna().all(), f"Missing pitcher tracking/stamina {col}"
+    assert ap["avg_spin_rpm"].notna().mean() >= 0.99 and ap["ivb_in"].notna().all()
 
     assert len(bb) >= 200 and (bb["k_pct_lo90"] < bb["pred_kbo_k_pct"]).all()
     assert bb["kbo_comps"].notna().all()
     for col in ("roster_tier", "current_org", "scouting_pros", "scouting_cons", "improvement_plan"):
         assert bb[col].notna().all() and bb[col].astype(str).str.len().gt(0).all(), f"Missing batter {col}"
     assert (bb["is_40man"] == 1).sum() > 0 and (bb["roster_tier"] == "FA·방출·비MLB").sum() > 0
+    # 타자 타구속도·타구방향·수비 포지션 컬럼 무결성 확인
+    for col in ("avg_ev_kmh", "hard_hit_pct", "pull_pct", "cent_pct", "oppo_pct", "primary_pos", "pos_group", "pos_summary"):
+        assert bb[col].notna().all(), f"Missing batter tracking/fielding {col}"
 
     vm = pd.read_csv(os.path.join("results", "val_translation_summary.csv"))
     vs = pd.read_csv(os.path.join("results", "val_skill_translation.csv"))

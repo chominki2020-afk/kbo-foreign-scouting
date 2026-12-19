@@ -2,9 +2,11 @@
 2026 KBO 외국인 선수 영입 후보 스카우팅 보드 및 Tableau/BI 연계 마트 CSV 생성기.
 
 - 투수: 검증을 통과한 2단계 스킬 분해 KBO FIP- [90% 구간] + 예상 K%·BB%·K-BB% +
-        실시간 MLB 40인 로스터/계약 현실성 + 2025 AAA 구종·구속 + 데이터 기반 강점·단점·보완 포인트 + 과거 유사 KBO 외국인 Top 3
+        실시간 MLB 40인 로스터/계약 현실성 + 2025 AAA·MLB 구종(구속·RPM·IVB/HB 무브·헛스윙률) +
+        선발 체력(IP/GS·투구수·후반 구속유지) + 데이터 기반 강점·단점·보완 포인트 + 과거 유사 KBO 외국인 Top 3
 - 타자: 검증된 KBO K%(r=0.604)·BB%(r=0.312) [90% 구간] + PCL 보정 OPS+ +
-        실시간 MLB 40인 로스터/계약 현실성 + 데이터 기반 강점·단점·보완 포인트 + 과거 유사 KBO 외국인 Top 3
+        실시간 MLB 40인 로스터/계약 현실성 + 2025 AAA·MLB 타구속도(EV·HardHit·Barrel)·타구방향(Pull/Cent/Oppo) +
+        실제 수비 포지션·이닝 + 데이터 기반 강점·단점·보완 포인트 + 과거 유사 KBO 외국인 Top 3
 
 실행:
   python scouting_board.py
@@ -72,7 +74,7 @@ def _pit_archetype(k_pct, bb_pct, gb_rate):
 
 
 def _pit_scouting_notes(r):
-    """투수 데이터 기반 강점 / 단점(리스크) / 코칭·적응 보완 포인트 생성"""
+    """투수 데이터 기반 강점 / 단점(리스크) / 코칭·적응 보완 포인트 생성 (구위·무브·체력 포함)"""
     pros, cons, tips = [], [], []
     k = float(r["pred_kbo_k_pct"])
     bb = float(r["pred_kbo_bb_pct"])
@@ -86,6 +88,14 @@ def _pit_scouting_notes(r):
     mlb = float(r["mlb_share"]) if pd.notna(r["mlb_share"]) else 0.0
     fb_kmh = float(r["fb_velo_kmh"]) if pd.notna(r.get("fb_velo_kmh")) else np.nan
     fb_type = str(r.get("primary_fb_type") or "직구")
+    fb_rpm = float(r["fb_spin_rpm"]) if pd.notna(r.get("fb_spin_rpm")) else np.nan
+    fb_ivb = float(r["fb_ivb_in"]) if pd.notna(r.get("fb_ivb_in")) else np.nan
+    fb_hb = float(r["fb_hb_arm_in"]) if pd.notna(r.get("fb_hb_arm_in")) else np.nan
+    sec_name = str(r.get("best_sec_pitch") or "")
+    sec_whiff = float(r["best_sec_whiff_pct"]) if pd.notna(r.get("best_sec_whiff_pct")) else np.nan
+    ip_gs = float(r["ip_per_start"]) if pd.notna(r.get("ip_per_start")) else np.nan
+    pc_gs = float(r["pitches_per_start"]) if pd.notna(r.get("pitches_per_start")) else np.nan
+    late_dv = float(r["late_velo_delta_kmh"]) if pd.notna(r.get("late_velo_delta_kmh")) else np.nan
     eff_cnt = int(r["effective_pitch_count"]) if pd.notna(r.get("effective_pitch_count")) else 0
     p_types = str(r.get("pitch_types") or "")
     hand = str(r.get("pitch_hand") or "")
@@ -98,13 +108,25 @@ def _pit_scouting_notes(r):
     if bb <= 7.8:
         pros.append(f"안정적 제구(예상 KBO BB% {bb:.1f}%)")
     if pd.notna(fb_kmh) and fb_kmh >= 151.0:
-        pros.append(f"강속구 보유({fb_type} 평균 {fb_kmh:.1f}km/h)")
+        rpm_s = f" · {int(round(fb_rpm)):,} RPM" if pd.notna(fb_rpm) else ""
+        pros.append(f"강속구 보유({fb_type} 평균 {fb_kmh:.1f}km/h{rpm_s})")
+    elif pd.notna(fb_rpm) and fb_rpm >= 2350:
+        pros.append(f"고회전 직구({fb_type} {int(round(fb_rpm)):,} RPM)")
+    if pd.notna(fb_ivb) and fb_ivb >= 16.5 and fb_type in ("포심", "직구"):
+        pros.append(f"우수한 수직 무브먼트(포심 IVB +{fb_ivb:.1f}in, 하이존 공략 유리)")
+    elif pd.notna(fb_hb) and fb_hb >= 14.0 and fb_type in ("싱커", "투심"):
+        pros.append(f"강한 암사이드 무브(싱커 HB +{fb_hb:.1f}in, 땅볼 유도 특화)")
+    if sec_name and pd.notna(sec_whiff) and sec_whiff >= 36.0:
+        pros.append(f"결정구 구위 우수({sec_name} 헛스윙률 {sec_whiff:.1f}%)")
+    if pd.notna(ip_gs) and ip_gs >= 5.1:
+        pc_s = f" · 평균 {pc_gs:.0f}구" if pd.notna(pc_gs) else ""
+        pros.append(f"선발 이닝 소화력 양호(선발당 {ip_gs:.2f}이닝{pc_s})")
+    if pd.notna(late_dv) and late_dv >= -0.2:
+        pros.append(f"후반 구속 유지력 우수(70구+ Δ{late_dv:+.1f}km/h)")
     if eff_cnt >= 4:
         pros.append(f"풍부한 구종(8%↑ 실전 구종 {eff_cnt}개)")
     if hand == "L":
         pros.append("좌완 선발 희소성")
-    if pd.notna(gb) and gb >= 0.48:
-        pros.append(f"땅볼 유도력 우수(GB {gb * 100:.0f}%)")
     if pcl >= 0.40 and float(r["pre_fip_minus"]) < 105:
         pros.append(f"PCL 극단적 타고투저 극복(PCL {pcl * 100:.0f}%)")
     if tier == "FA·방출·비MLB":
@@ -117,6 +139,16 @@ def _pit_scouting_notes(r):
         cons.append(f"계약 장벽: MLB 40인 로스터 소속({org})")
     elif tier == "마이너 유망주(25세↓)":
         cons.append(f"계약 장벽: 저연차 유망주({age}세, 구단 이적 허용 불투명)")
+    if pd.notna(ip_gs) and ip_gs < 4.4:
+        pc_s = f", 평균 {pc_gs:.0f}구" if pd.notna(pc_gs) else ""
+        cons.append(f"선발 체력·이닝 소화 우려(선발당 {ip_gs:.2f}이닝{pc_s})")
+        tips.append("KBO 선발 로테이션(6이닝·100구 기준) 적응을 위한 캠프 단계적 투구수 빌드업 필수")
+    elif pd.notna(gs) and gs < 0.65:
+        cons.append(f"선발 전환 내구성 주의(선발 비중 {gs * 100:.0f}%)")
+        tips.append("스프링캠프 투구수 빌드업 및 5이닝 이후 구위 유지 점검")
+    if pd.notna(late_dv) and late_dv <= -1.5:
+        cons.append(f"후반 구속 저하 뚜렷(70구+ 직구 {late_dv:+.1f}km/h)")
+        tips.append("경기 후반 구속 저하 시 변화구 비중 확대 및 투구 폼 하체 밸런스 유지 보강")
     if bb >= 9.5:
         cons.append(f"제구 불안(예상 KBO BB% {bb:.1f}%)")
         tips.append("초구 스트라이크 선점 및 KBO ABS 상·하단 존 적응으로 볼넷 억제(BB% 1%p↓ 시 FIP- 약 3.1 개선)")
@@ -126,25 +158,20 @@ def _pit_scouting_notes(r):
     if pd.notna(fb_kmh) and fb_kmh < 146.5:
         cons.append(f"직구 구속 열세({fb_type} 평균 {fb_kmh:.1f}km/h)")
         tips.append("직구 단독 승부 비중을 줄이고 변화구 터널링·좌우 코너 로케이션 활용 강화")
+    if pd.notna(fb_ivb) and fb_ivb < 12.5 and fb_type == "포심":
+        cons.append(f"포심 수직 무브 평범(IVB +{fb_ivb:.1f}in, 높은 존 장타 주의)")
+        tips.append("높은 포심 일변도를 피하고 낮은 존·싱커/변화구 조합으로 정타 억제")
     if 0 < eff_cnt <= 2:
         cons.append(f"구종 단조로움(8%↑ 실전 구종 {eff_cnt}개)")
         tips.append("선발 3순환(TTO) 대응을 위해 제3 구종(체인지업·스플리터 등 반대 궤적 변화구) 비중 확대 필요")
-    if pd.notna(gs) and gs < 0.65:
-        cons.append(f"선발 내구성 주의(미국 선발 등판 비중 {gs * 100:.0f}%)")
-        tips.append("스프링캠프 단계적 투구 수 빌드업과 5이닝 이후 구속 유지력 점검")
     if pd.notna(hr9) and hr9 >= 1.35:
         cons.append(f"피홈런 위험(미국 HR/9 {hr9:.2f})")
         tips.append("높은 실투 억제 및 낮은 스트라이크존 공략 강화(대구·문학 등 타자친화 구장 원정 대비)")
-    elif pd.notna(gb) and gb < 0.38:
-        cons.append(f"뜬공 편향(GB {gb * 100:.0f}%, 타자친화 구장 주의)")
-        tips.append("존 상단 실투 관리 및 땅볼 유도용 싱커·투심 또는 낮은 변화구 배합 보강")
     if age >= 32:
         cons.append(f"나이·체력 부담({age}세)")
-        tips.append("시즌 중반 구속 저하 방지를 위한 등판 간격·투구 수 관리")
     if mlb == 0:
         cons.append("최근 3년 MLB 등판 없음(마이너 표본 한정)")
 
-    # 좌·우타자 대응 오프스피드(체인지업·스플리터·포크볼) 부재 점검
     has_offspeed = any(tok in p_types for tok in ("체인지업", "스플리터", "포크볼"))
     if p_types and not has_offspeed and len(tips) < 3:
         tips.append("KBO 좌·우타자 밸런스를 고려해 체인지업·스플리터 등 오프스피드 완성도 보강 권장")
@@ -154,11 +181,11 @@ def _pit_scouting_notes(r):
     if not tips:
         tips.append("KBO ABS 스트라이크존 상·하단 적응과 주 1~2회 선발 로테이션 체력 유지에 집중")
 
-    return " · ".join(pros[:3]), " · ".join(cons[:4]), " · ".join(tips[:3])
+    return " · ".join(pros[:4]), " · ".join(cons[:4]), " · ".join(tips[:3])
 
 
 def _bat_scouting_notes(r):
-    """타자 데이터 기반 강점 / 단점(리스크) / 코칭·적응 보완 포인트 생성"""
+    """타자 데이터 기반 강점 / 단점(리스크) / 코칭·적응 보완 포인트 생성 (타구속도·방향·수비 포함)"""
     pros, cons, tips = [], [], []
     k = float(r["pred_kbo_k_pct"])
     bb = float(r["pred_kbo_bb_pct"])
@@ -166,9 +193,20 @@ def _bat_scouting_notes(r):
     ops_p = float(r["pre_ops_plus"])
     ops_raw = float(r["pre_ops_raw"])
     age = int(round(float(r["debut_age"]))) if pd.notna(r["debut_age"]) else 0
-    gb = float(r["pre_gb_rate"]) if pd.notna(r["pre_gb_rate"]) else np.nan
+    gb = float(r["gb_pct_trk"]) / 100.0 if pd.notna(r.get("gb_pct_trk")) else (float(r["pre_gb_rate"]) if pd.notna(r["pre_gb_rate"]) else np.nan)
     pcl = float(r["pcl_share"]) if pd.notna(r["pcl_share"]) else 0.0
     mlb = float(r["mlb_share"]) if pd.notna(r["mlb_share"]) else 0.0
+    ev_mph = float(r["avg_ev_mph"]) if pd.notna(r.get("avg_ev_mph")) else np.nan
+    ev_kmh = float(r["avg_ev_kmh"]) if pd.notna(r.get("avg_ev_kmh")) else np.nan
+    max_ev = float(r["max_ev_mph"]) if pd.notna(r.get("max_ev_mph")) else np.nan
+    hh = float(r["hard_hit_pct"]) if pd.notna(r.get("hard_hit_pct")) else np.nan
+    brl = float(r["barrel_pct"]) if pd.notna(r.get("barrel_pct")) else np.nan
+    pull = float(r["pull_pct"]) if pd.notna(r.get("pull_pct")) else np.nan
+    oppo = float(r["oppo_pct"]) if pd.notna(r.get("oppo_pct")) else np.nan
+    pull_air = float(r["pull_air_pct"]) if pd.notna(r.get("pull_air_pct")) else np.nan
+    pos_grp = str(r.get("pos_group") or "")
+    primary_pos = str(r.get("primary_pos") or "")
+    is_multi = int(r["is_multi_pos"]) if pd.notna(r.get("is_multi_pos")) else 0
     bside = str(r.get("bat_side") or "")
     tier = str(r.get("roster_tier") or "")
     org = str(r.get("current_org") or "")
@@ -178,16 +216,22 @@ def _bat_scouting_notes(r):
         pros.append(f"우수한 컨택·낮은 삼진율(예상 KBO K% {k:.1f}%, 전환 상관 0.604)")
     if bb >= 10.5:
         pros.append(f"뛰어난 선구안(예상 KBO BB% {bb:.1f}%)")
-    if iso >= 0.200:
-        pros.append(f"장타력 보유(예상 KBO ISO {iso:.3f})")
+    if (pd.notna(ev_mph) and ev_mph >= 89.5) or (pd.notna(hh) and hh >= 43.0):
+        pros.append(f"강한 타구 속도(평균 {ev_kmh:.1f}km/h · HardHit {hh:.1f}% · 최고 {max_ev:.1f}mph)")
+    elif pd.notna(brl) and brl >= 9.0:
+        pros.append(f"우수한 정타 생산(Barrel {brl:.1f}%)")
+    if pd.notna(pull_air) and pull_air >= 19.0:
+        pros.append(f"당겨친 장타 생산력 우수(Pull {pull:.0f}% · Pull-Air {pull_air:.1f}%)")
+    elif pd.notna(oppo) and oppo >= 30.0:
+        pros.append(f"전방향 스프레이 히팅(Oppo {oppo:.1f}%, 넓은 구장 적응 유리)")
+    if pos_grp in ("중견수 (CF)", "센터 내야 (2B/SS)"):
+        pros.append(f"센터라인 수비 가치 보유({pos_grp})")
+    elif is_multi and pos_grp not in ("1루수 (1B)", "1B/DH 전담"):
+        pros.append(f"멀티 포지션 수비 활용도({r.get('playable_positions', primary_pos)})")
     if ops_p >= 125:
         pros.append(f"리그 보정 최상위 타격(미국 보정 OPS+ {ops_p:.0f})")
     if bside == "S":
         pros.append("스위치 히터(좌·우완 플래툰 대응)")
-    elif bside == "L":
-        pros.append("좌타 라인업 활용도")
-    if mlb >= 0.15:
-        pros.append(f"MLB 상위 레벨 검증 경험(MLB {mlb * 100:.0f}%)")
     if tier == "FA·방출·비MLB":
         pros.append("이적료 부담 적은 즉시 협상 가능 자원")
     if not pros:
@@ -198,18 +242,30 @@ def _bat_scouting_notes(r):
         cons.append(f"계약 장벽: MLB 40인 로스터 소속({org})")
     elif tier == "마이너 유망주(25세↓)":
         cons.append(f"계약 장벽: 저연차 유망주({age}세, 구단 이적 허용 불투명)")
+    if pos_grp == "포수 (C)":
+        cons.append("포지션 특수성: 주 포지션 포수(KBO 외국인 타자 포수 기용 사례 극소수 → 1B/DH 겸업 검토 필요)")
+    elif pos_grp in ("1루수 (1B)", "1B/DH 전담") and not is_multi:
+        cons.append(f"수비 활용도 제한({pos_grp} 전담, 타격 생산성 요구치 높음)")
+        tips.append("1루·지명타자 전담인 만큼 장타 생산 극대화 및 국내 코너 야수와의 로스터 교통정리 선행")
     if k >= 24.0:
         cons.append(f"삼진 위험 높음(예상 KBO K% {k:.1f}%, KBO 전환 상관 높아 지속 우려)")
         tips.append("KBO 투수의 떨어지는 포크볼·슬라이더 유인구 체이스 억제 및 2스트라이크 컨택 어프로치 보완")
     if bb < 8.0:
         cons.append(f"볼넷·선구안 약함(예상 KBO BB% {bb:.1f}%)")
         tips.append("초구 성급한 스윙 절제와 KBO ABS 존 경계선 선구안 적응으로 출루율 바닥 보강")
-    if iso < 0.165:
+    if pd.notna(ev_mph) and ev_mph < 85.5 and (pd.isna(hh) or hh < 30.0):
+        cons.append(f"타구 속도 열세(평균 {ev_kmh:.1f}km/h · HardHit {hh:.1f}%)")
+        tips.append("정타 발사각(SweetSpot) 최적화와 중심 타선보다 상위·수비 특화 롤로 기용 검토")
+    elif iso < 0.165:
         cons.append(f"외인 타자 기준 장타력 아쉬움(예상 ISO {iso:.3f})")
-        tips.append("당겨치기·정타 발사각 보강(장타보다 1~2번 출루·수비 가치가 필요한 구단에 적합)")
+        tips.append("당겨치기·정타 발사각 보강(장타보다 출루·수비 가치가 필요한 구단에 적합)")
+    if pd.notna(pull) and pull >= 50.0 and k >= 22.0:
+        cons.append(f"극단적 당겨치기 편향(Pull {pull:.0f}%, 바깥쪽 변화구 약점 노출 우려)")
+        tips.append("바깥쪽 유인구 억지 당겨치기 대신 중견·반대 방향 타구 비중 확대 훈련")
     if pcl >= 0.45:
         cons.append(f"PCL 고지대 환경 비중 높음(PCL {pcl * 100:.0f}%, 원시 OPS {ops_raw:.3f} 거품 주의)")
-        tips.append("고지대 비거리 거품을 감안해 스프링캠프 실전 타구속도·정타율(배럴) 직접 검증 필요")
+        if pd.notna(ev_mph) and ev_mph < 87.5:
+            tips.append("고지대 비거리 거품 대비 평균 타구속도가 평범해 실전 파워 직접 검증 필요")
     if pd.notna(gb) and gb >= 0.50:
         cons.append(f"땅볼 편향(GB {gb * 100:.0f}%, 장타 전환 제약)")
         tips.append("어택 앵글(발사각) 상향 조정으로 땅볼 병살 위험 축소 및 외야 장타 전환 유도")
@@ -217,17 +273,13 @@ def _bat_scouting_notes(r):
         cons.append(f"나이 부담({age}세)")
     if mlb == 0:
         cons.append("최근 3년 MLB 출전 없음(마이너 표본 한정)")
-        if len(tips) < 3:
-            tips.append("KBO 특유의 느린 변화구·사이드암 투수 대응 적응 기간 확보")
 
     if not cons:
         cons.append("수치상 뚜렷한 결함은 적으나 타자 종합 OPS+ 첫해 변동성(90% 구간 폭 ±47) 유의")
     if not tips:
-        tips.append("KBO 투수의 변화구 타이밍과 ABS 상·하단 존 적응, 홈구장 특성에 맞춘 타구 방향 최적화")
+        tips.append("KBO 투수의 변화구 타이밍과 ABS 상·하단 존 적응, 홈구장 크기에 맞춘 타구 방향 최적화")
 
-    return " · ".join(pros[:3]), " · ".join(cons[:4]), " · ".join(tips[:3])
-
-
+    return " · ".join(pros[:4]), " · ".join(cons[:4]), " · ".join(tips[:3])
 def _merge_profiles(df, prof_df, is_pitcher):
     if prof_df is None or len(prof_df) == 0:
         df["pitch_hand"] = ""
@@ -288,9 +340,31 @@ def main():
     existing_tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
     prof_df = pd.read_sql("SELECT * FROM candidate_profiles", con) if "candidate_profiles" in existing_tables else None
     ars_df = pd.read_sql("SELECT * FROM candidate_pitch_arsenal", con) if "candidate_pitch_arsenal" in existing_tables else None
+    ars_trk_df = pd.read_sql("SELECT * FROM candidate_pitch_tracking", con) if "candidate_pitch_tracking" in existing_tables else None
+    stam_df = pd.read_sql("SELECT * FROM candidate_pitcher_stamina", con) if "candidate_pitcher_stamina" in existing_tables else None
+    b_trk_df = pd.read_sql("SELECT * FROM candidate_batter_tracking", con) if "candidate_batter_tracking" in existing_tables else None
+    b_fld_df = pd.read_sql("SELECT * FROM candidate_batter_fielding", con) if "candidate_batter_fielding" in existing_tables else None
     con.close()
 
-    # 1) 2026 투수 영입 보드 (2단계 스킬 분해 FIP- + 90% 구간 + 예상 K%/BB%/K-BB% + 로스터·구종·단점·보완)
+    # 순수 선발 투수(선발 비중 80%↑ & 8선발↑)는 공식 IP/GS로 하향 편향 보정 + KBO 실전 체력 등급 재산정
+    if stam_df is not None and len(stam_df) > 0:
+        stam_df = stam_df.copy()
+        pure_st = (stam_df["gs_2025"] >= 8) & (stam_df["g_2025"] > 0) & ((stam_df["gs_2025"] / stam_df["g_2025"]) >= 0.80)
+        stam_df.loc[pure_st, "ip_per_start"] = (stam_df.loc[pure_st, "ip_2025"] / stam_df.loc[pure_st, "gs_2025"]).round(2)
+
+        def _grade(row):
+            ip_s = row["ip_per_start"]
+            pc_s = row["pitches_per_start"]
+            ip25 = row["ip_2025"]
+            if pd.notna(ip_s) and ip_s >= 5.0 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip25) and ip25 >= 115)):
+                return "이닝이터형 (5.0이닝+)"
+            if pd.notna(ip_s) and ip_s >= 4.3:
+                return "표준 선발형 (4.3~5.0이닝)"
+            if pd.notna(ip_s):
+                return "이닝 제한형 (4.3이닝↓)"
+            return "미확인"
+
+        stam_df["stamina_grade"] = stam_df.apply(_grade, axis=1)
     fip_p, fip_sd = T.predict_2stage_pit(bundle["pit"]["fip_minus_2s"], cand_p)
     fip_m2, _ = T.predict_from_fit(bundle["pit"]["fip_minus_m2"], cand_p)
     pk, pk_sd = T.predict_from_fit(bundle["pit"]["k_pct"], cand_p)
@@ -320,11 +394,12 @@ def main():
         lambda r: f"{r['player_name_ko']}({int(r['debut_season'])}, FIP-{r['kbo_fip_minus']:.0f}, ERA {r['kbo_era']:.2f})",
     )
     cand_p = _merge_profiles(cand_p, prof_df, is_pitcher=True)
+    if stam_df is not None and len(stam_df) > 0:
+        cand_p = cand_p.merge(stam_df, on="mlbam_id", how="left")
     p_notes = [_pit_scouting_notes(row) for _, row in cand_p.iterrows()]
     cand_p["scouting_pros"] = [x[0] for x in p_notes]
     cand_p["scouting_cons"] = [x[1] for x in p_notes]
     cand_p["improvement_plan"] = [x[2] for x in p_notes]
-
     cand_p = cand_p.sort_values("pred_kbo_fip_minus", ascending=True).reset_index(drop=True)
     cand_p.insert(0, "rank", np.arange(1, len(cand_p) + 1))
 
@@ -355,11 +430,14 @@ def main():
         lambda r: f"{r['player_name_ko']}({int(r['debut_season'])}, OPS+{r['kbo_ops_plus']:.0f}, K {r['kbo_k_pct']*100:.0f}%)",
     )
     cand_b = _merge_profiles(cand_b, prof_df, is_pitcher=False)
+    if b_trk_df is not None and len(b_trk_df) > 0:
+        cand_b = cand_b.merge(b_trk_df, on="mlbam_id", how="left")
+    if b_fld_df is not None and len(b_fld_df) > 0:
+        cand_b = cand_b.merge(b_fld_df, on="mlbam_id", how="left")
     b_notes = [_bat_scouting_notes(row) for _, row in cand_b.iterrows()]
     cand_b["scouting_pros"] = [x[0] for x in b_notes]
     cand_b["scouting_cons"] = [x[1] for x in b_notes]
     cand_b["improvement_plan"] = [x[2] for x in b_notes]
-
     cand_b = cand_b.sort_values(["pre_ops_plus", "discipline_index"], ascending=[False, False]).reset_index(drop=True)
     cand_b.insert(0, "rank_us_ops_plus", np.arange(1, len(cand_b) + 1))
 
@@ -380,10 +458,16 @@ def main():
         os.path.join(EXPORTS_DIR, "league_env_batting.csv"), index=False, encoding="utf-8-sig")
     pd.concat([kbo_p_env, us_p_env], ignore_index=True).to_csv(
         os.path.join(EXPORTS_DIR, "league_env_pitching.csv"), index=False, encoding="utf-8-sig")
-    if ars_df is not None and len(ars_df) > 0:
+    if ars_trk_df is not None and len(ars_trk_df) > 0:
+        ars_use = ars_trk_df.rename(columns={
+            "tracking_level": "arsenal_level",
+            "total_tracked_pitches": "total_pitches",
+        })
+        ars_exp = ars_use.merge(cand_p[["mlbam_id", "name_en", "roster_tier"]], on="mlbam_id", how="inner")
+        ars_exp.to_csv(os.path.join(EXPORTS_DIR, "pitcher_arsenal_2026.csv"), index=False, encoding="utf-8-sig")
+    elif ars_df is not None and len(ars_df) > 0:
         ars_exp = ars_df.merge(cand_p[["mlbam_id", "name_en", "roster_tier"]], on="mlbam_id", how="inner")
         ars_exp.to_csv(os.path.join(EXPORTS_DIR, "pitcher_arsenal_2026.csv"), index=False, encoding="utf-8-sig")
-
     print(f"스카우팅 보드 및 Tableau 마트 저장 완료 ({EXPORTS_DIR}/):")
     print(f"  - 2026 투수 후보 {len(cand_p)}명 (비40인 {int((cand_p['is_40man'] == 0).sum())}명) / 타자 후보 {len(cand_b)}명 (비40인 {int((cand_b['is_40man'] == 0).sum())}명)")
     real_p = cand_p[cand_p["roster_tier"].isin(["FA·방출·비MLB", "마이너 계약(4A)"])]

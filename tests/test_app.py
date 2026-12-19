@@ -1,0 +1,34 @@
+"""Streamlit 대시보드(app.py) 렌더링 및 필터 상호작용 스모크 테스트"""
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
+
+from streamlit.testing.v1 import AppTest
+
+
+def main():
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=90)
+    at.run()
+    assert not at.exception, f"Initial render exceptions: {[e.value for e in at.exception]}"
+    assert len(at.tabs) == 4, f"Expected 4 tabs, got {len(at.tabs)}"
+    assert len(at.dataframe) >= 3, f"Expected dataframes across tabs, got {len(at.dataframe)}"
+    # 투수 나이 필터 조정 후 재실행 확인
+    at.slider(key="p_age").set_value(29).run()
+    assert not at.exception, f"After pitcher filter exceptions: {[e.value for e in at.exception]}"
+    # 타자 필터 조정 후 재실행 확인
+    at.slider(key="b_k").set_value(21.0).run()
+    assert not at.exception, f"After batter filter exceptions: {[e.value for e in at.exception]}"
+    # 빈 결과 필터(0명) 안전 처리 확인
+    at.slider(key="p_k").set_value(28.0)
+    at.slider(key="p_bb").set_value(6.0)
+    at.run()
+    assert not at.exception, f"Empty pitcher filter exceptions: {[e.value for e in at.exception]}"
+    assert any("조건을 만족하는 투수 후보가 없습니다" in i.value for i in at.info), "Expected empty-state info banner"
+    print("APP_TEST_OK", "tabs=", len(at.tabs), "dfs=", len(at.dataframe))
+
+
+if __name__ == "__main__":
+    main()

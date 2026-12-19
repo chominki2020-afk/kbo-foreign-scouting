@@ -1,0 +1,75 @@
+**Language:** **한국어** | [English](README_EN.md)
+
+# ⚾ KBO Foreign Scouting: SQL · 경험적 베이즈 기반 MLB/AAA → KBO 외국인 선수 성적 전환 시스템
+
+> KBO 공식 기록실(2015~2025) · 공식 MLB Stats API(MLB·AAA·AA) · Baseball Savant Statcast를 SQLite 관계형 DB로 통합해 만든 외국인 선수 리그 전환 모델과 2026 영입 스카우팅 보드.
+> `baseball-ai`와 같은 검증 원칙(**시간 순서 검증 · 불확실성 구간 · 틀린 가설 기각**)으로 설계했다.
+
+## 한눈에 보기
+
+| 질문 | 답 (2019~2025 확장 윈도우 · 2023~2025 블라인드 홀드아웃 검증) |
+| --- | --- |
+| 트리플A(PCL vs IL) 환경 차이는 얼마나 큰가? | 최근 4년 평균 OPS: **PCL `0.806` vs IL `0.765` (+41포인트)** vs MLB `0.718`. 원시 ERA로 보면 PCL 투수(`n=42`)를 실제보다 못한다고 과소평가(편향 `+3.3`, RMSE `20.4`) → SQL 리그 보정 후 편향 `+1.9`, RMSE `18.9` |
+| 미국 성적 중 KBO로 가장 잘 이어지는 지표는? | **타자 삼진율 `r = +0.604 [+0.421, +0.747]` (`ρ = 0.633`, 90% 구간 89%)**, **타자 볼넷률 `r = +0.312` (구간 93%)**, **투수 삼진율 `r = +0.377`**, **투수 볼넷률 `r = +0.320` (구간 94%)**, **투수 K-BB% `r = +0.267`** |
+| 투수 KBO 성적(`FIP-`)은 어떤 모델이 가장 정확한가? | **2단계 스킬 분해(미국→KBO K%·BB% 먼저 전환 → KBO 전체 투수 식으로 FIP- 재조립)**가 2023~2025 홀드아웃 **RMSE `17.2`** (`r = +0.213`, 90% 구간 92%)로 기준선(`18.1`)·원시 ERA(`18.1`)·직접 회귀(`19.2`)를 모두 앞섬 |
+| 타자 종합 `OPS+`도 순위를 매길 수 있나? | **아니다.** KBO 구단이 이미 상위 타자만 골라 영입하는 **선발 편향(range restriction)** 때문에 종합 `OPS+` 직접 예측과 2단계 분해 모두 기준선(RMSE `28.5`)을 넘지 못함 → 검증된 **K%·BB% 전환 + PCL 보정 OPS+** 중심으로 보드 설계 |
+| 입단 전 기록으로 "중도 퇴출"을 맞힐 수 있나? | **아니었다.** 타자 AUC `0.450`, 투수 AUC `0.376` (동전 던지기 이하). 부상·단기 적응·구단 인내심은 박스스코어로 예측 불가해 **퇴출 위험 점수 기능 폐기** |
+| 부분 MLB Statcast(`EV·배럴·구속`)를 더하면 나아지나? | 4A 경계선 선수는 MLB 표본이 없거나 작아 오차가 개선되지 않음 → 기본 모델에서 제외 |
+
+자세한 검증 과정과 기각된 가설은 [문제 해결 사례집 (사례 4개)](docs/CASE_STUDY.md)에 정리했다.
+
+## 시스템 구조
+
+```mermaid
+flowchart TD
+    S1["KBO 공식 기록실 2015~2025<br/>Basic1+Basic2 (타자 4,074 · 투수 2,979)"] --> DB["SQLite DB<br/>kbo_scouting.db"]
+    S2["MLB Stats API 2012~2025<br/>MLB·AAA(PCL/IL)·AA (~8.5만 행)"] --> DB
+    S3["Baseball Savant 2015~2025<br/>MLB Statcast 리더보드"] --> DB
+    S4["위키백과 한·영 외국인 명단<br/>3자 ID 매칭 (258명 중 251명·97.3%)"] --> DB
+    DB --> SQL["SQL 분석 레이어 (sql/01~03)<br/>PCL·IL 보정 · 3년 가중 · KBO 환경 보정"]
+    SQL --> M["경험적 베이즈 + 2단계 스킬 분해<br/>2019~2025 확장 / 2023~2025 홀드아웃"]
+    M --> OUT1["Streamlit 스카우팅 보드<br/>app.py (4개 탭)"]
+    M --> OUT2["Tableau / BI 마트 CSV<br/>exports/*.csv (6종)"]
+```
+
+## SQL 분석 레이어 (`sql/`)
+
+구단 데이터팀 실무 환경에 맞춰 전처리·환경 보정·피처 집계를 순수 SQL로 분리했다.
+
+| 파일 | 역할 | 주요 SQL 기법 |
+| --- | --- | --- |
+| `sql/01_league_env.sql` | 연도·리그별 득점/투구 환경 기준표 (`PCL`·`2021 AAA W` 통합, `IL`·`2021 AAA E` 통합, `MEX` 제외) | CTE, 조건 집계, 복합 인덱스 최적화 |
+| `sql/02_player_features.sql` | KBO 연도별 환경 보정(`OPS+`, `FIP-`, `ERA-`, `K-BB%`) + 미국 PCL·IL 분리 정규화 + Savant 결합 | `JOIN`, `LEFT JOIN`, `ROW_NUMBER() OVER` |
+| `sql/03_foreign_panel.sql` | 외국인 데뷔 시즌 직전 3년(`t-3 ~ t-1`) 가중 패널(누수 차단) + 2026 4A 영입 후보 풀 | 다중 CTE, 최근성×표본 가중 집계, `HAVING` 필터 |
+
+## 실행 방법
+
+```bash
+pip install -r requirements.txt
+
+# 방법 A: 이미 생성된 보드·검증 결과로 대시보드 바로 켜기
+streamlit run app.py
+
+# 방법 B: 원천 수집부터 DB·SQL·검증·보드까지 전체 재현
+python pipeline.py --list
+python pipeline.py
+
+# 테스트 실행
+python tests/test_sql_and_exports.py
+python tests/test_app.py
+```
+
+## Tableau / BI 연계 마트 (`exports/`)
+
+Tableau Desktop·Excel에서 한글 깨짐 없이 바로 열 수 있도록 `UTF-8-SIG`로 내보낸다.
+
+- `exports/board_2026_pitchers.csv` — 2026 투수 후보 144명 (2단계 `FIP-` [90% 구간], 예상 K%·BB%, PCL 비중, 과거 유사 KBO 외인 Top 3)
+- `exports/board_2026_batters.csv` — 2026 타자 후보 355명 (검증된 K%·BB% [90% 구간], PCL 보정 OPS+, 타자 유형, 과거 유사 KBO 외인 Top 3)
+- `exports/historical_foreign_pitchers.csv` / `historical_foreign_batters.csv` — 2015~2025 실제 외국인 성적 + OOF 검증 예측
+- `exports/league_env_batting.csv` / `league_env_pitching.csv` — 2012~2025 KBO·MLB·PCL·IL·AA 환경 비교표
+
+## 한계 및 참고
+
+- **표본 크기와 선발 편향**: KBO 외국인 타자(PA≥100)는 11년간 70명, 투수(IP≥40)는 140명이다. 이미 각 구단이 선별한 상위권 선수들만 모인 표본이라 종합 성적(`OPS+`, `ERA-`) 예측 분산이 크다.
+- **40인 로스터·계약 상태 미포함**: 2026 후보 풀은 공개 API의 2025 AAA·MLB 기록 기준이라 MLB 상위 유망주도 함께 잡힌다. 실제 영입 검토 시 나이(예: 27세 이상) 필터와 계약·방출 현황을 함께 봐야 한다.
+- **원천 데이터 제외**: KBO·MLB·Savant 원천 CSV와 `kbo_scouting.db`는 `.gitignore`로 제외했으며 `python pipeline.py`로 재현할 수 있다.

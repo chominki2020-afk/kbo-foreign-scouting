@@ -221,6 +221,73 @@ button[data-baseweb="tab"] {
     color: #78350F;
     margin-bottom: 0.9rem;
 }
+.pct-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.85rem 1.05rem;
+    margin: 0.55rem 0 0.85rem 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.pct-card-head {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 0.65rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+.pct-card-sub {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748B;
+}
+.pct-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 0.5rem 1.35rem;
+}
+.pct-row {
+    display: grid;
+    grid-template-columns: 128px 72px 1fr 66px;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.83rem;
+}
+.pct-label {
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pct-val {
+    color: #0F172A;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.pct-track {
+    height: 10px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.pct-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+.pct-badge {
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.14rem 0.35rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
 </style>
 """
 
@@ -290,6 +357,87 @@ def _style_highlight_table(df_disp, hit_mask):
     )
 
 
+PIT_PCT_SPECS = [
+    ("pred_kbo_fip_minus", False, "예상 KBO FIP-", lambda v: f"{v:.1f}"),
+    ("pred_kbo_k_pct", True, "예상 KBO K%", lambda v: f"{v:.1f}%"),
+    ("pred_kbo_bb_pct", False, "예상 KBO BB%", lambda v: f"{v:.1f}%"),
+    ("fb_velo_kmh", True, "주력 직구 구속", lambda v: f"{v:.1f}km"),
+    ("fb_spin_rpm", True, "직구 회전수", lambda v: f"{int(round(v)):,}"),
+    ("fb_ivb_in", True, "직구 수직 무브", lambda v: f"{v:+.1f}in"),
+    ("avg_ext_ft", True, "익스텐션", lambda v: f"{v:.2f}ft"),
+    ("ip_per_start", True, "미국 IP/GS", lambda v: f"{v:.2f}이닝"),
+    ("best_sec_whiff_pct", True, "변화구 헛스윙%", lambda v: f"{v:.1f}%"),
+]
+BAT_PCT_SPECS = [
+    ("pre_ops_plus", True, "미국 보정 OPS+", lambda v: f"{v:.1f}"),
+    ("pred_kbo_k_pct", False, "예상 KBO K%(컨택)", lambda v: f"{v:.1f}%"),
+    ("pred_kbo_bb_pct", True, "예상 KBO BB%(선구안)", lambda v: f"{v:.1f}%"),
+    ("pred_kbo_iso", True, "예상 KBO ISO(장타)", lambda v: f"{v:.3f}"),
+    ("avg_ev_kmh", True, "평균 타구속도", lambda v: f"{v:.1f}km"),
+    ("max_ev_kmh", True, "최고 타구속도", lambda v: f"{v:.1f}km"),
+    ("hard_hit_pct", True, "강한 타구(HardHit)", lambda v: f"{v:.1f}%"),
+    ("barrel_pct", True, "정타 배럴(Barrel)", lambda v: f"{v:.1f}%"),
+]
+
+
+def _add_top_pct_cols(df_in, specs):
+    out = df_in.copy()
+    for col, higher_better, _, _ in specs:
+        if col not in out.columns:
+            continue
+        s = pd.to_numeric(out[col], errors="coerce")
+        n_valid = int(s.notna().sum())
+        if n_valid == 0:
+            out[f"{col}__top_pct"] = pd.NA
+            continue
+        best_rank = s.rank(ascending=not higher_better, method="min")
+        out[f"{col}__top_pct"] = (best_rank / n_valid * 100.0).clip(lower=1.0, upper=100.0).round(0)
+    return out
+
+
+def _fmt_top_pct(val):
+    return f"상위 {int(round(float(val)))}%" if pd.notna(val) else "-"
+
+
+def _pct_card_html(row, specs, pool_label, pool_n):
+    rows_html = []
+    for col, _, label, fmt_fn in specs:
+        val = row.get(col)
+        tp = row.get(f"{col}__top_pct")
+        val_txt = fmt_fn(float(val)) if pd.notna(val) else "-"
+        if pd.notna(tp):
+            p = int(round(float(tp)))
+            bar_w = max(4, min(100, 101 - p))
+            if p <= 15:
+                bar_col, bg, fg = "#DC2626", "#FEE2E2", "#991B1B"
+            elif p <= 35:
+                bar_col, bg, fg = "#EA580C", "#FFEDD5", "#9A3412"
+            elif p <= 65:
+                bar_col, bg, fg = "#64748B", "#F1F5F9", "#334155"
+            else:
+                bar_col, bg, fg = "#2563EB", "#DBEAFE", "#1E40AF"
+            badge_txt = f"상위 {p}%"
+        else:
+            bar_w, bar_col, bg, fg, badge_txt = 0, "#CBD5E1", "#F1F5F9", "#94A3B8", "-"
+        rows_html.append(
+            f'<div class="pct-row">'
+            f'<span class="pct-label">{html.escape(label)}</span>'
+            f'<span class="pct-val">{html.escape(val_txt)}</span>'
+            f'<div class="pct-track"><div class="pct-fill" style="width:{bar_w}%;background:{bar_col};"></div></div>'
+            f'<span class="pct-badge" style="background:{bg};color:{fg};">{badge_txt}</span>'
+            f'</div>'
+        )
+    return (
+        f'<div class="pct-card">'
+        f'<div class="pct-card-head">'
+        f'<span>📊 전체 {html.escape(pool_label)} 후보 {pool_n}명 중 지표별 상위 %</span>'
+        f'<span class="pct-card-sub">빨강 상위 15%↑ · 주황 상위 35%↑ · 회색 중위 · 파랑 하위</span>'
+        f'</div>'
+        f'<div class="pct-grid">{"".join(rows_html)}</div>'
+        f'</div>'
+    )
+
+
 def _scout_box_html(cls_name, title, text):
     items = [html.escape(p.strip()) for p in str(text or "").split(" · ") if p.strip()]
     lis = "".join(f"<li>{it}</li>" for it in items) if items else "<li>-</li>"
@@ -352,7 +500,7 @@ tab1, tab2, tab3, tab4 = st.tabs([
 
 # ------------------------------------------------------------------ Tab 1: 투수 보드
 with tab1:
-    df = D["cand_p"].copy()
+    df = _add_top_pct_cols(D["cand_p"], PIT_PCT_SPECS)
     ars_all = D["ars_p"]
 
     st.markdown(
@@ -480,16 +628,21 @@ with tab1:
             )
         top["_hit"] = top["mlbam_id"].isin(hit_ids_p)
         top["fb_hover"] = [
-            f"{v:.1f} km/h"
-            + (f" · {r:.0f} RPM" if pd.notna(r) else "")
-            + (f" · IVB {iv:+.1f}in" if pd.notna(iv) else "")
+            f"{v:.1f} km/h({_fmt_top_pct(vp)})"
+            + (f" · {r:.0f} RPM({_fmt_top_pct(rp)})" if pd.notna(r) else "")
+            + (f" · IVB {iv:+.1f}in({_fmt_top_pct(ip_iv)})" if pd.notna(iv) else "")
             if pd.notna(v) else "-"
-            for v, r, iv in zip(top["fb_velo_kmh"], top["fb_spin_rpm"], top["fb_ivb_in"])
+            for v, vp, r, rp, iv, ip_iv in zip(
+                top["fb_velo_kmh"], top["fb_velo_kmh__top_pct"],
+                top["fb_spin_rpm"], top["fb_spin_rpm__top_pct"],
+                top["fb_ivb_in"], top["fb_ivb_in__top_pct"],
+            )
         ]
         top["ip_hover"] = [
-            f"평균 {ip:.2f}이닝/선발" if pd.notna(ip) else str(sg)
-            for ip, sg in zip(top["ip_per_start"], top["stamina_grade"])
+            f"평균 {ip:.2f}이닝/선발 ({_fmt_top_pct(ipp)})" if pd.notna(ip) else str(sg)
+            for ip, ipp, sg in zip(top["ip_per_start"], top["ip_per_start__top_pct"], top["stamina_grade"])
         ]
+        top["fip_pct_hover"] = [_fmt_top_pct(p) for p in top["pred_kbo_fip_minus__top_pct"]]
         cat_y_p = top["name_en"].tolist()[::-1]
         fig = go.Figure()
         dim_alpha = 0.38 if hit_ids_p else 1.0
@@ -509,10 +662,10 @@ with tab1:
                     color="rgba(148,163,184,0.45)" if hit_ids_p else "rgba(148,163,184,0.65)",
                     thickness=2,
                 ),
-                customdata=sub[["hand_ko", "fb_hover", "ip_hover", "current_org", "prob_kbo_above_avg", "pi90_signal"]].to_numpy(),
+                customdata=sub[["hand_ko", "fb_hover", "ip_hover", "current_org", "prob_kbo_above_avg", "pi90_signal", "fip_pct_hover"]].to_numpy(),
                 hovertemplate=(
                     "<b>%{y}</b> (%{customdata[0]})<br>"
-                    "예상 KBO FIP-: %{x:.1f} (평균 이상 확률 %{customdata[4]:.0f}%)<br>"
+                    "예상 KBO FIP-: %{x:.1f} (후보 %{customdata[6]} · 평균 이상 확률 %{customdata[4]:.0f}%)<br>"
                     "90% 구간 신호: %{customdata[5]}<br>"
                     "직구: %{customdata[1]}<br>"
                     "미국 선발 체력: %{customdata[2]}<br>"
@@ -532,7 +685,7 @@ with tab1:
             fig.add_trace(go.Scatter(
                 x=sub_hit["pred_kbo_fip_minus"], y=sub_hit["name_en"],
                 mode="markers+text",
-                text=[f"  ★ #{int(rk)} ({fp:.1f})" for rk, fp in zip(sub_hit["rank"], sub_hit["pred_kbo_fip_minus"])],
+                text=[f"  ★ #{int(rk)} ({fp:.1f} · {tp})" for rk, fp, tp in zip(sub_hit["rank"], sub_hit["pred_kbo_fip_minus"], sub_hit["fip_pct_hover"])],
                 textposition="top center",
                 textfont=dict(size=11, color="#92400E"),
                 marker=dict(symbol="star", size=16, color="#F59E0B", line=dict(width=2, color="#92400E")),
@@ -542,10 +695,10 @@ with tab1:
                     arrayminus=sub_hit["pred_kbo_fip_minus"] - sub_hit["fip_minus_lo90"],
                     color="#D97706", thickness=3.5,
                 ),
-                customdata=sub_hit[["hand_ko", "fb_hover", "ip_hover", "current_org", "prob_kbo_above_avg", "pi90_signal", "roster_tier"]].to_numpy(),
+                customdata=sub_hit[["hand_ko", "fb_hover", "ip_hover", "current_org", "prob_kbo_above_avg", "pi90_signal", "roster_tier", "fip_pct_hover"]].to_numpy(),
                 hovertemplate=(
                     "<b>⭐ %{y}</b> (%{customdata[0]})<br>"
-                    "예상 KBO FIP-: %{x:.1f} (평균 이상 확률 %{customdata[4]:.0f}%)<br>"
+                    "예상 KBO FIP-: %{x:.1f} (후보 %{customdata[7]} · 평균 이상 확률 %{customdata[4]:.0f}%)<br>"
                     "90% 구간 신호: %{customdata[5]}<br>"
                     "직구: %{customdata[1]}<br>"
                     "미국 선발 체력: %{customdata[2]}<br>"
@@ -576,13 +729,13 @@ with tab1:
             for p, lo, hi in zip(tbl_p["pred_kbo_fip_minus"], tbl_p["fip_minus_lo90"], tbl_p["fip_minus_hi90"])
         ]
         show_cols = [
-            "rank", "name_disp", "hand_ko", "debut_age", "roster_tier",
+            "rank", "pred_kbo_fip_minus__top_pct", "name_disp", "hand_ko", "debut_age", "roster_tier",
             "fip_range", "prob_kbo_above_avg", "pi90_signal",
             "fb_velo_kmh", "fb_spin_rpm", "fb_ivb_in",
             "ip_per_start", "stamina_grade", "current_org",
         ]
         disp_p = tbl_p[show_cols].rename(columns={
-            "rank": "순위", "name_disp": "선수", "hand_ko": "투구", "debut_age": "나이",
+            "rank": "순위", "pred_kbo_fip_minus__top_pct": "상위%", "name_disp": "선수", "hand_ko": "투구", "debut_age": "나이",
             "roster_tier": "로스터 상태", "fip_range": "예상 FIP- [90%]",
             "prob_kbo_above_avg": "평균↑ 확률", "pi90_signal": "90% 구간 신호",
             "fb_velo_kmh": "직구(km/h)", "fb_spin_rpm": "직구 RPM", "fb_ivb_in": "직구 IVB(in)",
@@ -594,6 +747,7 @@ with tab1:
             width="stretch",
             column_config={
                 "순위": st.column_config.NumberColumn(width="small", format="%d"),
+                "상위%": st.column_config.NumberColumn(width="small", format="상위 %d%%"),
                 "나이": st.column_config.NumberColumn(width="small", format="%d"),
                 "평균↑ 확률": st.column_config.NumberColumn(format="%.0f%%"),
                 "직구(km/h)": st.column_config.NumberColumn(format="%.1f"),
@@ -624,22 +778,28 @@ with tab1:
 
         m1, m2, m3, m4 = st.columns(4)
         m1.metric(
-            "예상 KBO FIP- [90%]",
+            f"예상 KBO FIP- ({_fmt_top_pct(row.get('pred_kbo_fip_minus__top_pct'))})",
             f"{row['pred_kbo_fip_minus']:.1f}",
             f"[{row['fip_minus_lo90']:.0f}~{row['fip_minus_hi90']:.0f}] · 평균↑ {row['prob_kbo_above_avg']:.0f}% · 에이스 {row['prob_kbo_ace']:.0f}%",
         )
         velo_main = f"{row['fb_velo_kmh']:.1f} km/h" if pd.notna(row["fb_velo_kmh"]) else "-"
-        rpm_sub = f"{row['primary_fb_type']} · {int(round(row['fb_spin_rpm'])):,} RPM" if pd.notna(row.get("fb_spin_rpm")) else "-"
+        rpm_sub = (
+            f"{row['primary_fb_type']}({_fmt_top_pct(row.get('fb_velo_kmh__top_pct'))}) · {int(round(row['fb_spin_rpm'])):,} RPM({_fmt_top_pct(row.get('fb_spin_rpm__top_pct'))})"
+            if pd.notna(row.get("fb_spin_rpm")) else "-"
+        )
         m2.metric("주력 직구 구속 · 회전", velo_main, rpm_sub)
         ivb_main = f"IVB {row['fb_ivb_in']:+.1f} in" if pd.notna(row.get("fb_ivb_in")) else "-"
-        hb_sub = f"HB(암사이드) {row['fb_hb_arm_in']:+.1f}in · 익스텐션 {row['avg_ext_ft']:.2f}ft" if pd.notna(row.get("fb_hb_arm_in")) else "-"
+        hb_sub = (
+            f"{_fmt_top_pct(row.get('fb_ivb_in__top_pct'))} · HB {row['fb_hb_arm_in']:+.1f}in · Ext {row['avg_ext_ft']:.2f}ft({_fmt_top_pct(row.get('avg_ext_ft__top_pct'))})"
+            if pd.notna(row.get("fb_hb_arm_in")) else "-"
+        )
         m3.metric("직구 무브먼트 · 익스텐션", ivb_main, hb_sub)
         ip_main = (
             f"{row['ip_per_start']:.2f} 이닝/선발" if pd.notna(row.get("ip_per_start"))
             else ("0선발 (불펜 전환)" if pd.notna(row.get("gs_2025")) and int(row["gs_2025"]) == 0 else "-")
         )
         pc_sub = (
-            f"평균 {row['pitches_per_start']:.0f}구 (최대 {int(row['max_pitches_start'])}구)"
+            f"{_fmt_top_pct(row.get('ip_per_start__top_pct'))} · 평균 {row['pitches_per_start']:.0f}구 (최대 {int(row['max_pitches_start'])}구)"
             if pd.notna(row.get("pitches_per_start"))
             else (
                 f"2025 {row['ip_2025']:.1f}IP · 3년 {int(row['gs_3y_tot'])}선발"
@@ -647,6 +807,7 @@ with tab1:
             )
         )
         m4.metric("미국 선발 체력 (IP/GS)", ip_main, pc_sub)
+        st.markdown(_pct_card_html(row, PIT_PCT_SPECS, "투수", len(df)), unsafe_allow_html=True)
 
         left, right = st.columns([1.15, 1.25], gap="large")
         with left:
@@ -759,7 +920,7 @@ with tab1:
 
 # ------------------------------------------------------------------ Tab 2: 타자 보드
 with tab2:
-    dfb = D["cand_b"].copy()
+    dfb = _add_top_pct_cols(D["cand_b"], BAT_PCT_SPECS)
     st.markdown(
         '<div class="warn-note">'
         '<b>검증 원칙에 따른 표시 기준</b>: 외국인 타자는 구단 선발 편향(range restriction) 때문에 종합 <code>OPS+</code> 예측이 기준선(RMSE 28.5)을 넘지 못했습니다. '
@@ -864,16 +1025,22 @@ with tab2:
         if hit_ids_b:
             hits_b_chart = fb[fb["mlbam_id"].isin(hit_ids_b)].head(15)
             plot_b = pd.concat([plot_b, hits_b_chart], ignore_index=True).drop_duplicates(subset=["mlbam_id"], keep="first")
+        plot_b["ops_top_lbl"] = [_fmt_top_pct(v) for v in plot_b["pre_ops_plus__top_pct"]]
+        plot_b["k_top_lbl"] = [_fmt_top_pct(v) for v in plot_b["pred_kbo_k_pct__top_pct"]]
+        plot_b["ev_top_lbl"] = [_fmt_top_pct(v) for v in plot_b["avg_ev_kmh__top_pct"]]
         base_b = plot_b[~plot_b["mlbam_id"].isin(hit_ids_b)] if hit_ids_b else plot_b
         fig_b = px.scatter(
             base_b if len(base_b) > 0 else plot_b, x="pred_kbo_k_pct", y="avg_ev_kmh",
             size="pre_ops_plus", color="pos_group",
             hover_name="name_en",
-            hover_data=["primary_pos", "hand_ko", "debut_age", "roster_tier", "pre_ops_plus", "prob_k_under22", "pi90_signal", "hard_hit_pct", "pull_pct", "current_org"],
+            hover_data=["primary_pos", "hand_ko", "debut_age", "roster_tier", "pre_ops_plus", "ops_top_lbl", "k_top_lbl", "ev_top_lbl", "prob_k_under22", "pi90_signal", "hard_hit_pct", "pull_pct", "current_org"],
             labels={
                 "pred_kbo_k_pct": "예상 KBO K% (낮을수록 컨택 우수)",
                 "avg_ev_kmh": "평균 타구속도 EV (km/h · 높을수록 강한 타구)",
                 "pos_group": "주 포지션",
+                "ops_top_lbl": "보정OPS+ 위치",
+                "k_top_lbl": "컨택(K%) 위치",
+                "ev_top_lbl": "타구속도 위치",
                 "prob_k_under22": "K%≤22% 확률(%)",
                 "pi90_signal": "90% 구간 신호",
             },
@@ -889,15 +1056,15 @@ with tab2:
             fig_b.add_trace(go.Scatter(
                 x=sub_hb["pred_kbo_k_pct"], y=sub_hb["avg_ev_kmh"],
                 mode="markers+text",
-                text=[f"★ {nm} (#{int(rk)})" for nm, rk in zip(sub_hb["name_en"], sub_hb["rank_us_ops_plus"])],
+                text=[f"★ {nm} (#{int(rk)} · {op})" for nm, rk, op in zip(sub_hb["name_en"], sub_hb["rank_us_ops_plus"], sub_hb["ops_top_lbl"])],
                 textposition="top center",
                 textfont=dict(size=11, color="#92400E"),
                 marker=dict(symbol="star", size=18, color="#F59E0B", line=dict(width=2, color="#92400E")),
-                customdata=sub_hb[["primary_pos", "pre_ops_plus", "prob_k_under22", "pi90_signal", "current_org"]].to_numpy(),
+                customdata=sub_hb[["primary_pos", "pre_ops_plus", "prob_k_under22", "pi90_signal", "current_org", "ops_top_lbl", "k_top_lbl", "ev_top_lbl"]].to_numpy(),
                 hovertemplate=(
                     "<b>⭐ %{text}</b><br>"
-                    "예상 KBO K%: %{x:.1f}% (K≤22% 확률 %{customdata[2]:.0f}%)<br>"
-                    "평균 EV: %{y:.1f} km/h · 미국 보정 OPS+ %{customdata[1]:.1f}<br>"
+                    "예상 KBO K%: %{x:.1f}% (후보 %{customdata[6]} · K≤22% 확률 %{customdata[2]:.0f}%)<br>"
+                    "평균 EV: %{y:.1f} km/h (%{customdata[7]}) · 보정 OPS+ %{customdata[1]:.1f} (%{customdata[5]})<br>"
                     "90% 구간 신호: %{customdata[3]}<br>"
                     "포지션: %{customdata[0]} · 소속: %{customdata[4]}<extra>⭐ 검색 하이라이트</extra>"
                 ),
@@ -927,12 +1094,12 @@ with tab2:
             for p, c, o in zip(tbl_b["pull_pct"], tbl_b["cent_pct"], tbl_b["oppo_pct"])
         ]
         show_b = [
-            "rank_us_ops_plus", "name_disp", "primary_pos", "hand_ko", "debut_age", "roster_tier",
+            "rank_us_ops_plus", "pre_ops_plus__top_pct", "name_disp", "primary_pos", "hand_ko", "debut_age", "roster_tier",
             "pre_ops_plus", "k_range", "bb_range", "prob_k_under22", "pi90_signal",
             "avg_ev_kmh", "hard_hit_pct", "spray_str", "current_org",
         ]
         disp_b = tbl_b[show_b].rename(columns={
-            "rank_us_ops_plus": "순위", "name_disp": "선수", "primary_pos": "포지션",
+            "rank_us_ops_plus": "순위", "pre_ops_plus__top_pct": "상위%", "name_disp": "선수", "primary_pos": "포지션",
             "hand_ko": "타석", "debut_age": "나이", "roster_tier": "로스터 상태",
             "pre_ops_plus": "보정OPS+", "k_range": "예상 K% [90%]", "bb_range": "예상 BB% [90%]",
             "prob_k_under22": "K≤22% 확률", "pi90_signal": "90% 구간 신호",
@@ -945,6 +1112,7 @@ with tab2:
             width="stretch",
             column_config={
                 "순위": st.column_config.NumberColumn(width="small", format="%d"),
+                "상위%": st.column_config.NumberColumn(width="small", format="상위 %d%%"),
                 "포지션": st.column_config.TextColumn(width="small"),
                 "나이": st.column_config.NumberColumn(width="small", format="%d"),
                 "보정OPS+": st.column_config.NumberColumn(format="%.1f"),
@@ -978,15 +1146,19 @@ with tab2:
 
         bm1, bm2, bm3, bm4 = st.columns(4)
         pcl_b_pct = (rb["pcl_share"] if pd.notna(rb.get("pcl_share")) else 0.0) * 100
-        bm1.metric("미국 PCL보정 OPS+", f"{rb['pre_ops_plus']:.1f}", f"원시 OPS {rb['pre_ops_raw']:.3f} · PCL {pcl_b_pct:.0f}%")
+        bm1.metric(
+            f"미국 PCL보정 OPS+ ({_fmt_top_pct(rb.get('pre_ops_plus__top_pct'))})",
+            f"{rb['pre_ops_plus']:.1f}",
+            f"원시 OPS {rb['pre_ops_raw']:.3f} · PCL {pcl_b_pct:.0f}%",
+        )
         bm2.metric(
-            "예상 KBO K% [90%]",
+            f"예상 KBO K% ({_fmt_top_pct(rb.get('pred_kbo_k_pct__top_pct'))})",
             f"{rb['pred_kbo_k_pct']:.1f}%",
-            f"[{rb['k_pct_lo90']:.0f}~{rb['k_pct_hi90']:.0f}%] · BB {rb['pred_kbo_bb_pct']:.1f}% [{rb['bb_pct_lo90']:.0f}~{rb['bb_pct_hi90']:.0f}%]",
+            f"[{rb['k_pct_lo90']:.0f}~{rb['k_pct_hi90']:.0f}%] · BB {rb['pred_kbo_bb_pct']:.1f}%({_fmt_top_pct(rb.get('pred_kbo_bb_pct__top_pct'))})",
         )
         ev_main = f"{rb['avg_ev_kmh']:.1f} km/h" if pd.notna(rb.get("avg_ev_kmh")) else "-"
         ev_sub = (
-            f"최고 {rb['max_ev_kmh']:.1f}km/h · HardHit {rb['hard_hit_pct']:.1f}% · Barrel {rb['barrel_pct']:.1f}%"
+            f"EV {_fmt_top_pct(rb.get('avg_ev_kmh__top_pct'))} · HardHit {rb['hard_hit_pct']:.1f}%({_fmt_top_pct(rb.get('hard_hit_pct__top_pct'))}) · Barrel {rb['barrel_pct']:.1f}%"
             if pd.notna(rb.get("hard_hit_pct")) else "-"
         )
         bm3.metric("타구 속도 (평균 EV)", ev_main, ev_sub)
@@ -995,6 +1167,7 @@ with tab2:
             if pd.notna(rb.get("def_fld_pct")) else f"2025 수비 {rb.get('def_innings_2025', 0):.0f}이닝"
         )
         bm4.metric(f"주 포지션: {rb.get('primary_pos', '-')}", rb.get("pos_group", "-"), fld_sub)
+        st.markdown(_pct_card_html(rb, BAT_PCT_SPECS, "타자", len(dfb)), unsafe_allow_html=True)
 
         bc1, bc2 = st.columns([1.05, 1.35], gap="large")
         with bc1:

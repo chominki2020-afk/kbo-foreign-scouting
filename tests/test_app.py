@@ -15,6 +15,9 @@ def main():
     assert not at.exception, f"Initial render exceptions: {[e.value for e in at.exception]}"
     assert len(at.tabs) == 4, f"Expected 4 tabs, got {len(at.tabs)}"
     assert len(at.dataframe) >= 3, f"Expected dataframes across tabs, got {len(at.dataframe)}"
+    # 투수·타자 지표별 상위 % 카드 렌더링 확인
+    assert any("전체 투수 후보" in m.value and "지표별 상위 %" in m.value for m in at.markdown), "Missing pitcher percentile card"
+    assert any("전체 타자 후보" in m.value and "지표별 상위 %" in m.value for m in at.markdown), "Missing batter percentile card"
     # 투수·타자 검색 하이라이트(차트·순위표·상세 리포트 자동 선택) 동작 확인
     at.text_input(key="p_search").set_value("Richardson, Velasquez").run()
     assert not at.exception, f"Pitcher search highlight exceptions: {[e.value for e in at.exception]}"

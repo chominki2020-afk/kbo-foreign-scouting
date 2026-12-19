@@ -35,8 +35,14 @@ TIER_BADGE = {
     "마이너 유망주(25세↓)": ("#FEF3C7", "#92400E"),
     "MLB 40인 로스터": ("#F1F5F9", "#475569"),
 }
-STAMINA_ORDER = ["이닝이터 (미국 5.0+)", "선발 적합 (미국 4.3~5.0)", "선발 전환·스윙맨 (미국 4.3↓)", "미확인"]
-DEFAULT_STAMINA = ["이닝이터 (미국 5.0+)", "선발 적합 (미국 4.3~5.0)"]
+STAMINA_ORDER = [
+    "이닝이터 (미국 5.0+)",
+    "선발 적합 (미국 4.3~5.0)",
+    "선발 전환·스윙맨 (미국 4.3↓)",
+    "불펜 전환 (25년 0선발 · 과거 선발)",
+    "미확인",
+]
+DEFAULT_STAMINA = STAMINA_ORDER[:]
 POS_GROUP_ORDER = ["중견수 (CF)", "코너 외야 (LF/RF)", "3루수 (3B)", "센터 내야 (2B/SS)", "1루수 (1B)", "포수 (C)", "1B/DH 전담"]
 PITCH_PALETTE = {
     "FF": "#DC2626", "FA": "#DC2626", "SI": "#EA580C", "FT": "#EA580C", "FC": "#B45309",
@@ -320,12 +326,12 @@ with tab1:
     ars_all = D["ars_p"]
 
     st.markdown(
-        '<div class="section-note">'
-        '<b>선발 8경기+ 후보 144명</b> 중 기본값으로 <b>MLB 40인 로스터 · 25세↓ 유망주</b>와 '
-        '<b>선발 전환·스윙맨(미국 4.3이닝↓)</b>을 제외해 KBO 1·2선발로 즉시 투입 가능한 검증 선발을 우선 표시합니다. '
-        '(미국 AAA/MLB는 80~85구 제한으로 미국 4.3~5.0이닝 순수 선발이 KBO에서 5.5~6이닝급으로 확장: 페디 4.68→6.01, 하트 4.96→6.04. '
-        '대체선발·스윙맨 출신 업사이드 후보를 함께 보려면 아래 <b>선발 체력·역할</b> 필터에 <code>선발 전환·스윙맨</code>을 추가하세요.)'
-        '</div>',
+        f'<div class="section-note">'
+        f'<b>확장 후보 풀 {len(df)}명</b> (선발 · 스윙맨 · 2025 불펜 전환 과거 선발 포함) 중 기본값으로 '
+        f'<b>FA·방출·비MLB 및 마이너 4A 계약</b> 선수를 모두 표시합니다. '
+        f'(미국 AAA/MLB는 80~85구 제한으로 미국 4.3~5.0이닝 순수 선발이 KBO에서 5.5~6이닝급으로 확장: 페디 4.68→6.01, 하트 4.96→6.04. '
+        f'즉시 투입 가능한 검증 선발만 추리려면 아래 <b>선발 체력·역할</b> 필터에서 <code>이닝이터</code>·<code>선발 적합</code>만 남겨 보세요.)'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -349,24 +355,27 @@ with tab1:
             avail_stamina,
             default=default_stamina,
             key="p_stam",
-            help="미국 4.3~5.0이닝 순수 선발은 KBO 5.5~6이닝급(페디·하트·반즈 구간). 스윙맨·대체선발 출신은 '선발 전환·스윙맨'을 추가해 확인하세요.",
+            help="미국 4.3~5.0이닝 순수 선발은 KBO 5.5~6이닝급(페디·하트·반즈 구간). 검증 선발만 보려면 '선발 전환·스윙맨'과 '불펜 전환'을 해제하세요.",
         )
         if avail_stamina else []
     )
     sel_hand_p = f3.multiselect("투구 손", sorted(df["hand_ko"].dropna().unique()), default=sorted(df["hand_ko"].dropna().unique()), key="p_hand")
-    min_velo = f4.slider("최소 직구 구속 (km/h)", 135.0, 156.0, 140.0, 0.5, key="p_velo")
+    min_velo = f4.slider("최소 직구 구속 (km/h)", 135.0, 156.0, 135.0, 0.5, key="p_velo")
 
-    with st.expander("⚙️ 세부 조건 필터 (미국 IP/GS · 직구 RPM · 나이 · K%/BB% · 보유 구종)", expanded=False):
+    avail_pi90_p = sorted(df["pi90_signal"].dropna().unique()) if "pi90_signal" in df.columns else []
+    with st.expander("⚙️ 세부 조건 필터 (90% 구간 확률·이탈 신호 · 미국 IP/GS · 직구 RPM · 나이 · K%/BB% · 보유 구종)", expanded=False):
         s1, s2, s3 = st.columns(3)
-        min_ip_gs = s1.slider("최소 미국 선발당 이닝 (IP/GS)", 2.5, 6.0, 2.5, 0.1, key="p_ipgs")
+        min_ip_gs = s1.slider("최소 미국 선발당 이닝 (IP/GS)", 0.0, 6.0, 0.0, 0.1, key="p_ipgs")
         min_rpm = s2.slider("최소 주력 직구 RPM", 1800, 2500, 1800, 50, key="p_rpm")
-        max_age = s3.slider("최대 나이", 24, 34, 34, key="p_age")
-        c1, c2 = st.columns(2)
-        min_k = c1.slider("최소 예상 KBO K% (%)", 14.0, 28.0, 20.0, 0.5, key="p_k")
-        max_bb = c2.slider("최대 예상 KBO BB% (%)", 6.0, 12.0, 9.5, 0.5, key="p_bb")
-        c4, c5 = st.columns(2)
-        req_pitches = c4.multiselect("보유 구종 포함 (5%↑)", all_pitch_tags, default=[], key="p_pitch")
-        arch_p = c5.multiselect("투수 유형", sorted(df["archetype"].unique()), default=sorted(df["archetype"].unique()), key="p_arch")
+        max_age = s3.slider("최대 나이", 23, 39, 39, key="p_age")
+        c1, c2, c3 = st.columns(3)
+        min_k = c1.slider("최소 예상 KBO K% (%)", 14.0, 28.0, 14.0, 0.5, key="p_k")
+        max_bb = c2.slider("최대 예상 KBO BB% (%)", 6.0, 14.0, 14.0, 0.5, key="p_bb")
+        min_prob_avg = c3.slider("최소 KBO 평균 이상(FIP-≤100) 확률 (%)", 0, 90, 0, 5, key="p_prob")
+        c4, c5, c6 = st.columns(3)
+        sel_pi90_p = c4.multiselect("90% 구간 이탈 신호", avail_pi90_p, default=avail_pi90_p, key="p_pi90") if avail_pi90_p else []
+        req_pitches = c5.multiselect("보유 구종 포함 (5%↑)", all_pitch_tags, default=[], key="p_pitch")
+        arch_p = c6.multiselect("투수 유형", sorted(df["archetype"].unique()), default=sorted(df["archetype"].unique()), key="p_arch")
 
     mask = (
         df["roster_tier"].isin(sel_tiers_p)
@@ -379,6 +388,10 @@ with tab1:
     )
     if avail_stamina:
         mask = mask & df["stamina_grade"].isin(sel_stamina)
+    if avail_pi90_p:
+        mask = mask & df["pi90_signal"].isin(sel_pi90_p)
+    if "prob_kbo_above_avg" in df.columns:
+        mask = mask & (df["prob_kbo_above_avg"].fillna(0.0) >= min_prob_avg)
     if "ip_per_start" in df.columns:
         mask = mask & (df["ip_per_start"].fillna(99.0) >= min_ip_gs)
     if "fb_spin_rpm" in df.columns:
@@ -391,12 +404,31 @@ with tab1:
     n_ie = int((f["stamina_grade"] == "이닝이터 (미국 5.0+)").sum()) if "stamina_grade" in f.columns else 0
     k1, k2, k3, k4 = st.columns(4)
     k1.metric("조건 충족 후보", f"{len(f)}명", f"전체 {len(df)}명 중 · FA/방출 {n_fa}명")
-    k2.metric("이닝이터 (미국 5.0+)", f"{n_ie}명", f"평균 미국 IP/GS {f['ip_per_start'].mean():.2f}" if len(f) and "ip_per_start" in f.columns else "-")
-    k3.metric("평균 직구 구속 · RPM", f"{f['fb_velo_kmh'].mean():.1f} km/h" if len(f) else "-", f"{f['fb_spin_rpm'].mean():.0f} RPM" if len(f) and "fb_spin_rpm" in f.columns else "-")
+    k2.metric(
+        "이닝이터 (미국 5.0+)",
+        f"{n_ie}명",
+        f"평균 미국 IP/GS {f['ip_per_start'].mean():.2f}" if len(f) and "ip_per_start" in f.columns and f["ip_per_start"].notna().any() else "25년 0선발 (불펜 전환)",
+    )
+    k3.metric(
+        "평균 직구 구속 · RPM",
+        f"{f['fb_velo_kmh'].mean():.1f} km/h" if len(f) and f["fb_velo_kmh"].notna().any() else "-",
+        f"{f['fb_spin_rpm'].mean():.0f} RPM" if len(f) and "fb_spin_rpm" in f.columns and f["fb_spin_rpm"].notna().any() else "-",
+    )
     k4.metric("평균 예상 KBO FIP-", f"{f['pred_kbo_fip_minus'].mean():.1f}" if len(f) else "-", "낮을수록 우수 (100=평균)")
 
     if len(f) > 0:
-        top = f.head(15)
+        top = f.head(15).copy()
+        top["fb_hover"] = [
+            f"{v:.1f} km/h"
+            + (f" · {r:.0f} RPM" if pd.notna(r) else "")
+            + (f" · IVB {iv:+.1f}in" if pd.notna(iv) else "")
+            if pd.notna(v) else "-"
+            for v, r, iv in zip(top["fb_velo_kmh"], top["fb_spin_rpm"], top["fb_ivb_in"])
+        ]
+        top["ip_hover"] = [
+            f"평균 {ip:.2f}이닝/선발" if pd.notna(ip) else str(sg)
+            for ip, sg in zip(top["ip_per_start"], top["stamina_grade"])
+        ]
         fig = go.Figure()
         for tier_name in TIER_ORDER:
             sub = top[top["roster_tier"] == tier_name]
@@ -412,13 +444,14 @@ with tab1:
                     arrayminus=sub["pred_kbo_fip_minus"] - sub["fip_minus_lo90"],
                     color="rgba(148,163,184,0.65)", thickness=2,
                 ),
-                customdata=sub[["hand_ko", "fb_velo_kmh", "fb_spin_rpm", "fb_ivb_in", "ip_per_start", "current_org"]].to_numpy(),
+                customdata=sub[["hand_ko", "fb_hover", "ip_hover", "current_org", "prob_kbo_above_avg", "pi90_signal"]].to_numpy(),
                 hovertemplate=(
                     "<b>%{y}</b> (%{customdata[0]})<br>"
-                    "예상 KBO FIP-: %{x:.1f}<br>"
-                    "직구: %{customdata[1]:.1f} km/h · %{customdata[2]:.0f} RPM · IVB %{customdata[3]:+.1f}in<br>"
-                    "미국 선발 체력: 평균 %{customdata[4]:.2f}이닝/선발<br>"
-                    "소속: %{customdata[5]}<extra>" + tier_name + "</extra>"
+                    "예상 KBO FIP-: %{x:.1f} (평균 이상 확률 %{customdata[4]:.0f}%)<br>"
+                    "90% 구간 신호: %{customdata[5]}<br>"
+                    "직구: %{customdata[1]}<br>"
+                    "미국 선발 체력: %{customdata[2]}<br>"
+                    "소속: %{customdata[3]}<extra>" + tier_name + "</extra>"
                 ),
                 name=tier_name,
             ))
@@ -438,27 +471,28 @@ with tab1:
         ]
         show_cols = [
             "rank", "name_en", "hand_ko", "debut_age", "roster_tier",
-            "fip_range", "fb_velo_kmh", "fb_spin_rpm", "fb_ivb_in",
-            "ip_per_start", "pitches_per_start", "stamina_grade", "current_org",
+            "fip_range", "prob_kbo_above_avg", "pi90_signal",
+            "fb_velo_kmh", "fb_spin_rpm", "fb_ivb_in",
+            "ip_per_start", "stamina_grade", "current_org",
         ]
         st.dataframe(
             tbl_p[show_cols].rename(columns={
                 "rank": "순위", "name_en": "선수", "hand_ko": "투구", "debut_age": "나이",
                 "roster_tier": "로스터 상태", "fip_range": "예상 FIP- [90%]",
+                "prob_kbo_above_avg": "평균↑ 확률", "pi90_signal": "90% 구간 신호",
                 "fb_velo_kmh": "직구(km/h)", "fb_spin_rpm": "직구 RPM", "fb_ivb_in": "직구 IVB(in)",
-                "ip_per_start": "미국 IP/GS", "pitches_per_start": "투구/선발",
-                "stamina_grade": "선발 체력·역할", "current_org": "현 소속",
+                "ip_per_start": "미국 IP/GS", "stamina_grade": "선발 체력·역할", "current_org": "현 소속",
             }),
             hide_index=True,
             width="stretch",
             column_config={
                 "순위": st.column_config.NumberColumn(width="small", format="%d"),
                 "나이": st.column_config.NumberColumn(width="small", format="%d"),
+                "평균↑ 확률": st.column_config.NumberColumn(format="%.0f%%"),
                 "직구(km/h)": st.column_config.NumberColumn(format="%.1f"),
                 "직구 RPM": st.column_config.NumberColumn(format="%.0f"),
                 "직구 IVB(in)": st.column_config.NumberColumn(format="%+.1f"),
                 "미국 IP/GS": st.column_config.NumberColumn(format="%.2f"),
-                "투구/선발": st.column_config.NumberColumn(format="%.0f구"),
             },
         )
         st.download_button(
@@ -477,17 +511,28 @@ with tab1:
         st.markdown(_player_header_html(row["name_en"], meta_p, row["roster_tier"], row["kbo_feasibility"]), unsafe_allow_html=True)
 
         m1, m2, m3, m4 = st.columns(4)
-        m1.metric("예상 KBO FIP-", f"{row['pred_kbo_fip_minus']:.1f}", f"K% {row['pred_kbo_k_pct']:.1f}% · BB% {row['pred_kbo_bb_pct']:.1f}%")
+        m1.metric(
+            "예상 KBO FIP- [90%]",
+            f"{row['pred_kbo_fip_minus']:.1f}",
+            f"[{row['fip_minus_lo90']:.0f}~{row['fip_minus_hi90']:.0f}] · 평균↑ {row['prob_kbo_above_avg']:.0f}% · 에이스 {row['prob_kbo_ace']:.0f}%",
+        )
         velo_main = f"{row['fb_velo_kmh']:.1f} km/h" if pd.notna(row["fb_velo_kmh"]) else "-"
         rpm_sub = f"{row['primary_fb_type']} · {int(round(row['fb_spin_rpm'])):,} RPM" if pd.notna(row.get("fb_spin_rpm")) else "-"
         m2.metric("주력 직구 구속 · 회전", velo_main, rpm_sub)
         ivb_main = f"IVB {row['fb_ivb_in']:+.1f} in" if pd.notna(row.get("fb_ivb_in")) else "-"
         hb_sub = f"HB(암사이드) {row['fb_hb_arm_in']:+.1f}in · 익스텐션 {row['avg_ext_ft']:.2f}ft" if pd.notna(row.get("fb_hb_arm_in")) else "-"
         m3.metric("직구 무브먼트 · 익스텐션", ivb_main, hb_sub)
-        ip_main = f"{row['ip_per_start']:.2f} 이닝/선발" if pd.notna(row.get("ip_per_start")) else "-"
+        ip_main = (
+            f"{row['ip_per_start']:.2f} 이닝/선발" if pd.notna(row.get("ip_per_start"))
+            else ("0선발 (불펜 전환)" if pd.notna(row.get("gs_2025")) and int(row["gs_2025"]) == 0 else "-")
+        )
         pc_sub = (
             f"평균 {row['pitches_per_start']:.0f}구 (최대 {int(row['max_pitches_start'])}구)"
-            if pd.notna(row.get("pitches_per_start")) else "-"
+            if pd.notna(row.get("pitches_per_start"))
+            else (
+                f"2025 {row['ip_2025']:.1f}IP · 3년 {int(row['gs_3y_tot'])}선발"
+                if pd.notna(row.get("ip_2025")) and pd.notna(row.get("gs_3y_tot")) else "-"
+            )
         )
         m4.metric("미국 선발 체력 (IP/GS)", ip_main, pc_sub)
 
@@ -575,17 +620,23 @@ with tab1:
                 f"후반(70구+ vs 1~25구) 직구 구속 변화: {lv_txt} · "
                 f"최근 3년(2023~25) 누적 {gs3y_s}선발 · 시즌 평균 {ip3y_s}이닝"
             )
+            pi90_box = (
+                _scout_box_html("scout-neu", f"📐 90% 예측 구간 · 이탈 신호 ({row.get('pi90_signal', '-')})", row["pi90_detail"])
+                if pd.notna(row.get("pi90_detail")) else ""
+            )
             st.markdown(
-                _scout_box_html("scout-neu", f"🔋 선발 체력 · 내구성 ({row.get('stamina_grade', '-')})", stamina_items)
+                pi90_box
+                + _scout_box_html("scout-neu", f"🔋 선발 체력 · 내구성 ({row.get('stamina_grade', '-')})", stamina_items)
                 + _scout_box_html("scout-pro", "✅ 강점", row["scouting_pros"])
                 + _scout_box_html("scout-con", "⚠️ 단점 · 리스크", row["scouting_cons"])
                 + _scout_box_html("scout-tip", "🔧 보완 포인트 (코칭 · KBO 적응)", row["improvement_plan"]),
                 unsafe_allow_html=True,
             )
             tx_line = f"{row['last_tx_date']} · {row['last_tx_desc']}" if str(row["last_tx_desc"]).strip() else "최근 이동 기록 없음"
+            pcl_p_pct = (row["pcl_share"] if pd.notna(row.get("pcl_share")) else 0.0) * 100
             st.markdown(
                 f'<div class="meta-strip">'
-                f'<b>미국 환경</b>: PCL {row["pcl_share"]*100:.0f}% · MLB {row["mlb_share"]*100:.0f}% · 원시 ERA {row["pre_era_raw"]:.2f} (미국 FIP- {row["pre_fip_minus"]:.0f})<br/>'
+                f'<b>미국 환경</b>: PCL {pcl_p_pct:.0f}% · MLB {row["mlb_share"]*100:.0f}% · 원시 ERA {row["pre_era_raw"]:.2f} (미국 FIP- {row["pre_fip_minus"]:.0f})<br/>'
                 f'<b>최근 이동</b>: {html.escape(tx_line)}<br/>'
                 f'<b>과거 유사 KBO 외인 Top 3</b>: {html.escape(str(row["kbo_comps"]))}'
                 f'</div>',
@@ -620,19 +671,21 @@ with tab2:
     sel_tiers_b = b1.multiselect("로스터·계약 상태", avail_tiers_b, default=default_tiers_b, key="b_tier")
     sel_pos_grp = b2.multiselect("주 수비 포지션", avail_pos_groups, default=avail_pos_groups, key="b_pos") if avail_pos_groups else []
     sel_hand_b = b3.multiselect("타석", sorted(dfb["hand_ko"].dropna().unique()), default=sorted(dfb["hand_ko"].dropna().unique()), key="b_hand")
-    b_min_ops = b4.slider("최소 미국 보정 OPS+", 55, 140, 105, 5, key="b_ops")
+    b_min_ops = b4.slider("최소 미국 보정 OPS+", 55, 140, 100, 5, key="b_ops")
 
-    with st.expander("⚙️ 세부 조건 필터 (가능 포지션 · 타구속도 EV · 타구방향 · 나이 · K%/BB%)", expanded=False):
+    avail_pi90_b = sorted(dfb["pi90_signal"].dropna().unique()) if "pi90_signal" in dfb.columns else []
+    with st.expander("⚙️ 세부 조건 필터 (90% 구간 신호 · 가능 포지션 · 타구속도 EV · 타구방향 · 나이 · K%/BB%)", expanded=False):
         s1, s2, s3 = st.columns(3)
         req_play_pos = s1.multiselect("소화 가능 포지션 포함 (45이닝+)", all_play_pos, default=[], key="b_playpos")
         b_min_ev = s2.slider("최소 평균 타구속도 (km/h)", 125.0, 155.0, 125.0, 1.0, key="b_ev")
         avail_spray = sorted(dfb["spray_type"].dropna().unique()) if "spray_type" in dfb.columns else []
         sel_spray = s3.multiselect("타구 방향 성향", avail_spray, default=avail_spray, key="b_spray") if avail_spray else []
         c1, c2, c3, c4 = st.columns(4)
-        b_age = c1.slider("최대 나이", 24, 34, 34, key="b_age")
-        b_max_k = c2.slider("최대 예상 KBO K% (%)", 14.0, 32.0, 23.0, 0.5, key="b_k")
-        b_min_bb = c3.slider("최소 예상 KBO BB% (%)", 5.0, 14.0, 8.5, 0.5, key="b_bb")
+        b_age = c1.slider("최대 나이", 23, 37, 37, key="b_age")
+        b_max_k = c2.slider("최대 예상 KBO K% (%)", 14.0, 35.0, 35.0, 0.5, key="b_k")
+        b_min_bb = c3.slider("최소 예상 KBO BB% (%)", 3.0, 14.0, 3.0, 0.5, key="b_bb")
         sel_arch_b = c4.multiselect("타자 유형", sorted(dfb["archetype"].unique()), default=sorted(dfb["archetype"].unique()), key="b_arch")
+        sel_pi90_b = st.multiselect("90% 구간 이탈 신호", avail_pi90_b, default=avail_pi90_b, key="b_pi90") if avail_pi90_b else []
 
     bmask = (
         dfb["roster_tier"].isin(sel_tiers_b)
@@ -645,9 +698,11 @@ with tab2:
     )
     if avail_pos_groups:
         bmask = bmask & dfb["pos_group"].isin(sel_pos_grp)
+    if avail_pi90_b:
+        bmask = bmask & dfb["pi90_signal"].isin(sel_pi90_b)
     if "avg_ev_kmh" in dfb.columns:
         bmask = bmask & (dfb["avg_ev_kmh"].fillna(999.0) >= b_min_ev)
-    if avail_spray:
+    if avail_spray and len(sel_spray) < len(avail_spray):
         bmask = bmask & dfb["spray_type"].isin(sel_spray)
     if req_play_pos:
         bmask = bmask & dfb["playable_positions"].fillna("").apply(
@@ -658,8 +713,16 @@ with tab2:
     nb_fa = int((fb["roster_tier"] == "FA·방출·비MLB").sum())
     bk1, bk2, bk3, bk4 = st.columns(4)
     bk1.metric("조건 충족 후보", f"{len(fb)}명", f"전체 {len(dfb)}명 중 · FA/방출 {nb_fa}명")
-    bk2.metric("평균 타구속도 (EV)", f"{fb['avg_ev_kmh'].mean():.1f} km/h" if len(fb) and "avg_ev_kmh" in fb.columns else "-", f"HardHit {fb['hard_hit_pct'].mean():.1f}%" if len(fb) and "hard_hit_pct" in fb.columns else "-")
-    bk3.metric("평균 당겨치기 (Pull%)", f"{fb['pull_pct'].mean():.1f}%" if len(fb) and "pull_pct" in fb.columns else "-", f"Pull-Air {fb['pull_air_pct'].mean():.1f}%" if len(fb) and "pull_air_pct" in fb.columns else "-")
+    bk2.metric(
+        "평균 타구속도 (EV)",
+        f"{fb['avg_ev_kmh'].mean():.1f} km/h" if len(fb) and "avg_ev_kmh" in fb.columns and fb["avg_ev_kmh"].notna().any() else "-",
+        f"HardHit {fb['hard_hit_pct'].mean():.1f}%" if len(fb) and "hard_hit_pct" in fb.columns and fb["hard_hit_pct"].notna().any() else "-",
+    )
+    bk3.metric(
+        "평균 당겨치기 (Pull%)",
+        f"{fb['pull_pct'].mean():.1f}%" if len(fb) and "pull_pct" in fb.columns and fb["pull_pct"].notna().any() else "-",
+        f"Pull-Air {fb['pull_air_pct'].mean():.1f}%" if len(fb) and "pull_air_pct" in fb.columns and fb["pull_air_pct"].notna().any() else "-",
+    )
     bk4.metric("평균 예상 KBO K%", f"{fb['pred_kbo_k_pct'].mean():.1f}%" if len(fb) else "-", "낮을수록 컨택 우수")
 
     if len(fb) > 0:
@@ -667,11 +730,13 @@ with tab2:
             fb.head(60), x="pred_kbo_k_pct", y="avg_ev_kmh",
             size="pre_ops_plus", color="pos_group",
             hover_name="name_en",
-            hover_data=["primary_pos", "hand_ko", "debut_age", "roster_tier", "pre_ops_plus", "hard_hit_pct", "pull_pct", "current_org"],
+            hover_data=["primary_pos", "hand_ko", "debut_age", "roster_tier", "pre_ops_plus", "prob_k_under22", "pi90_signal", "hard_hit_pct", "pull_pct", "current_org"],
             labels={
                 "pred_kbo_k_pct": "예상 KBO K% (낮을수록 컨택 우수)",
                 "avg_ev_kmh": "평균 타구속도 EV (km/h · 높을수록 강한 타구)",
                 "pos_group": "주 포지션",
+                "prob_k_under22": "K%≤22% 확률(%)",
+                "pi90_signal": "90% 구간 신호",
             },
             title="상위 60명 컨택(K%) vs 타구속도(EV) 분포 (색상 = 수비 포지션 · 원 크기 = 미국 보정 OPS+)",
         )
@@ -679,21 +744,30 @@ with tab2:
         st.plotly_chart(_style_plotly(fig_b, height=410), width="stretch")
 
         tbl_b = fb.copy()
+        tbl_b["k_range"] = [
+            f"{k:.1f}% [{lo:.0f}~{hi:.0f}]"
+            for k, lo, hi in zip(tbl_b["pred_kbo_k_pct"], tbl_b["k_pct_lo90"], tbl_b["k_pct_hi90"])
+        ]
+        tbl_b["bb_range"] = [
+            f"{b:.1f}% [{lo:.0f}~{hi:.0f}]"
+            for b, lo, hi in zip(tbl_b["pred_kbo_bb_pct"], tbl_b["bb_pct_lo90"], tbl_b["bb_pct_hi90"])
+        ]
         tbl_b["spray_str"] = [
             f"{p:.0f}/{c:.0f}/{o:.0f}%" if pd.notna(p) else "-"
             for p, c, o in zip(tbl_b["pull_pct"], tbl_b["cent_pct"], tbl_b["oppo_pct"])
         ]
         show_b = [
             "rank_us_ops_plus", "name_en", "primary_pos", "hand_ko", "debut_age", "roster_tier",
-            "pre_ops_plus", "pred_kbo_k_pct", "pred_kbo_bb_pct",
-            "avg_ev_kmh", "hard_hit_pct", "barrel_pct", "spray_str", "current_org",
+            "pre_ops_plus", "k_range", "bb_range", "prob_k_under22", "pi90_signal",
+            "avg_ev_kmh", "hard_hit_pct", "spray_str", "current_org",
         ]
         st.dataframe(
             tbl_b[show_b].rename(columns={
                 "rank_us_ops_plus": "순위", "name_en": "선수", "primary_pos": "포지션",
                 "hand_ko": "타석", "debut_age": "나이", "roster_tier": "로스터 상태",
-                "pre_ops_plus": "보정OPS+", "pred_kbo_k_pct": "예상 K%", "pred_kbo_bb_pct": "예상 BB%",
-                "avg_ev_kmh": "평균EV(km/h)", "hard_hit_pct": "HardHit%", "barrel_pct": "Barrel%",
+                "pre_ops_plus": "보정OPS+", "k_range": "예상 K% [90%]", "bb_range": "예상 BB% [90%]",
+                "prob_k_under22": "K≤22% 확률", "pi90_signal": "90% 구간 신호",
+                "avg_ev_kmh": "평균EV(km/h)", "hard_hit_pct": "HardHit%",
                 "spray_str": "Pull/Cent/Oppo", "current_org": "현 소속",
             }),
             hide_index=True,
@@ -703,11 +777,9 @@ with tab2:
                 "포지션": st.column_config.TextColumn(width="small"),
                 "나이": st.column_config.NumberColumn(width="small", format="%d"),
                 "보정OPS+": st.column_config.NumberColumn(format="%.1f"),
-                "예상 K%": st.column_config.NumberColumn(format="%.1f%%"),
-                "예상 BB%": st.column_config.NumberColumn(format="%.1f%%"),
+                "K≤22% 확률": st.column_config.NumberColumn(format="%.0f%%"),
                 "평균EV(km/h)": st.column_config.NumberColumn(format="%.1f"),
                 "HardHit%": st.column_config.NumberColumn(format="%.1f%%"),
-                "Barrel%": st.column_config.NumberColumn(format="%.1f%%"),
             },
         )
         st.download_button(
@@ -729,8 +801,13 @@ with tab2:
         st.markdown(_player_header_html(rb["name_en"], meta_b, rb["roster_tier"], rb["kbo_feasibility"]), unsafe_allow_html=True)
 
         bm1, bm2, bm3, bm4 = st.columns(4)
-        bm1.metric("미국 PCL보정 OPS+", f"{rb['pre_ops_plus']:.1f}", f"원시 OPS {rb['pre_ops_raw']:.3f} · PCL {rb['pcl_share']*100:.0f}%")
-        bm2.metric("예상 KBO K% · BB%", f"K {rb['pred_kbo_k_pct']:.1f}%", f"BB {rb['pred_kbo_bb_pct']:.1f}% · ISO {rb['pred_kbo_iso']:.3f}")
+        pcl_b_pct = (rb["pcl_share"] if pd.notna(rb.get("pcl_share")) else 0.0) * 100
+        bm1.metric("미국 PCL보정 OPS+", f"{rb['pre_ops_plus']:.1f}", f"원시 OPS {rb['pre_ops_raw']:.3f} · PCL {pcl_b_pct:.0f}%")
+        bm2.metric(
+            "예상 KBO K% [90%]",
+            f"{rb['pred_kbo_k_pct']:.1f}%",
+            f"[{rb['k_pct_lo90']:.0f}~{rb['k_pct_hi90']:.0f}%] · BB {rb['pred_kbo_bb_pct']:.1f}% [{rb['bb_pct_lo90']:.0f}~{rb['bb_pct_hi90']:.0f}%]",
+        )
         ev_main = f"{rb['avg_ev_kmh']:.1f} km/h" if pd.notna(rb.get("avg_ev_kmh")) else "-"
         ev_sub = (
             f"최고 {rb['max_ev_kmh']:.1f}km/h · HardHit {rb['hard_hit_pct']:.1f}% · Barrel {rb['barrel_pct']:.1f}%"
@@ -777,8 +854,13 @@ with tab2:
             st.markdown(_scout_box_html("scout-neu", "🧤 수비 포지션 · 활용도", def_info), unsafe_allow_html=True)
 
         with bc2:
+            b_pi90_box = (
+                _scout_box_html("scout-neu", f"📐 90% 예측 구간 · 이탈 신호 ({rb.get('pi90_signal', '-')})", rb["pi90_detail"])
+                if pd.notna(rb.get("pi90_detail")) else ""
+            )
             st.markdown(
-                _scout_box_html("scout-pro", "✅ 강점", rb["scouting_pros"])
+                b_pi90_box
+                + _scout_box_html("scout-pro", "✅ 강점", rb["scouting_pros"])
                 + _scout_box_html("scout-con", "⚠️ 단점 · 리스크", rb["scouting_cons"])
                 + _scout_box_html("scout-tip", "🔧 보완 포인트 (코칭 · KBO 적응)", rb["improvement_plan"]),
                 unsafe_allow_html=True,

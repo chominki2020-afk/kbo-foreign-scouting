@@ -68,9 +68,9 @@ python tests/test_app.py
 
 Tableau Desktop·Excel에서 한글 깨짐 없이 바로 열 수 있도록 `UTF-8-SIG`로 내보낸다.
 
-- `exports/board_2026_pitchers.csv` — 2026 투수 후보 144명 (2단계 `FIP-` [90% 구간], 실시간 40인 로스터·FA/4A 구분, 2025 AAA·MLB 직구 구속·RPM·IVB/HB 무브·선발 체력 `IP/GS`·후반 구속 유지력, 강점·단점·보완 포인트, 과거 유사 KBO 외인 Top 3)
-- `exports/pitcher_arsenal_2026.csv` — 2026 투수 후보 144명 전원(100%)의 구종별 구사율·평균 구속(mph/km/h)·RPM·수직/수평 무브(IVB/HB)·익스텐션·헛스윙률 상세 테이블 (817행)
-- `exports/board_2026_batters.csv` — 2026 타자 후보 355명 (검증된 K%·BB% [90% 구간], PCL 보정 OPS+, 실시간 40인 로스터·FA/4A 구분, 2025 AAA·MLB 타구속도 EV·HardHit%·Barrel%·타구방향 Pull/Cent/Oppo%·실제 수비 포지션/이닝, 강점·단점·보완 포인트, 과거 유사 KBO 외인 Top 3)
+- `exports/board_2026_pitchers.csv` — 2026 투수 후보 426명 (선발·스윙맨·과거 선발 출신 불펜 전환 포함; 2단계 `FIP-` [90% 구간]·평균↑/에이스 확률·90% 이탈 신호, 실시간 40인 로스터·FA/4A 구분, 2025 AAA·MLB 직구 구속·RPM·IVB/HB 무브·선발 체력 `IP/GS`·후반 구속 유지력, 강점·단점·보완 포인트, 과거 유사 KBO 외인 Top 3)
+- `exports/pitcher_arsenal_2026.csv` — 2026 투수 후보 426명 전원(100%)의 구종별 구사율·평균 구속(mph/km/h)·RPM·수직/수평 무브(IVB/HB)·익스텐션·헛스윙률 상세 테이블 (2,316행)
+- `exports/board_2026_batters.csv` — 2026 타자 후보 626명 (부상·단축 시즌 100PA+ 포함; 검증된 K%·BB% [90% 구간]·`K≤22%`/`BB≥9%` 확률·90% 이탈 신호, PCL 보정 OPS+, 실시간 40인 로스터·FA/4A 구분, 2025 AAA·MLB 타구속도 EV·HardHit%·Barrel%·타구방향 Pull/Cent/Oppo%·실제 수비 포지션/이닝, 강점·단점·보완 포인트, 과거 유사 KBO 외인 Top 3)
 - `exports/historical_foreign_pitchers.csv` / `historical_foreign_batters.csv` — 2015~2025 실제 외국인 성적 + OOF 검증 예측
 - `exports/league_env_batting.csv` / `league_env_pitching.csv` — 2012~2025 KBO·MLB·PCL·IL·AA 환경 비교표
 

@@ -25,13 +25,22 @@ def main():
     # 타자 필터 조정 후 재실행 확인
     at.slider(key="b_k").set_value(21.0).run()
     assert not at.exception, f"After batter filter exceptions: {[e.value for e in at.exception]}"
-    # 신규 투수 체력(IP/GS) · RPM 및 타자 수비 포지션 · 타구속도 필터 확인
+    # 신규 투수 체력(IP/GS) · RPM · 90% 구간 확률/이탈 신호 및 타자 수비 포지션 · 타구속도 · 90% 신호 필터 확인
     at.slider(key="p_ipgs").set_value(4.5).run()
     assert not at.exception, f"After pitcher IP/GS filter exceptions: {[e.value for e in at.exception]}"
+    at.slider(key="p_prob").set_value(70).run()
+    assert not at.exception, f"After pitcher prob filter exceptions: {[e.value for e in at.exception]}"
+    at.multiselect(key="p_pi90").set_value(["✅ 구간 안정", "⬆️ 상방 잠재(하이IVB)"]).run()
+    assert not at.exception, f"After pitcher pi90 filter exceptions: {[e.value for e in at.exception]}"
     at.multiselect(key="b_pos").set_value(["코너 외야 (LF/RF)", "중견수 (CF)"]).run()
     assert not at.exception, f"After batter position filter exceptions: {[e.value for e in at.exception]}"
     at.slider(key="b_ev").set_value(140.0).run()
     assert not at.exception, f"After batter EV filter exceptions: {[e.value for e in at.exception]}"
+    at.multiselect(key="b_pi90").set_value(["✅ 구간 안정", "⬆️ 상방 잠재(강타·상승세)"]).run()
+    assert not at.exception, f"After batter pi90 filter exceptions: {[e.value for e in at.exception]}"
+    # 불펜 전환(25년 0선발) 전용 필터에서도 NaN 크래시 없이 렌더링되는지 확인
+    at.multiselect(key="p_stam").set_value(["불펜 전환 (25년 0선발 · 과거 선발)"]).run()
+    assert not at.exception, f"Bullpen-convert only filter exceptions: {[e.value for e in at.exception]}"
     # 빈 결과 필터(0명) 안전 처리 확인
     at.slider(key="p_k").set_value(28.0)
     at.slider(key="p_bb").set_value(6.0)

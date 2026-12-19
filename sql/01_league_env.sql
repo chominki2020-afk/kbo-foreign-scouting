@@ -7,7 +7,6 @@ CREATE INDEX IF NOT EXISTS idx_mp_ms ON mlb_milb_pitching(mlbam_id, season);
 CREATE INDEX IF NOT EXISTS idx_kb_ps ON kbo_batting(kbo_player_id, season);
 CREATE INDEX IF NOT EXISTS idx_kp_ps ON kbo_pitching(kbo_player_id, season);
 
-DROP VIEW IF EXISTS v_kbo_bat_env;
 DROP TABLE IF EXISTS v_kbo_bat_env;
 CREATE TABLE v_kbo_bat_env AS
 SELECT
@@ -27,7 +26,6 @@ FROM kbo_batting
 WHERE pa > 0
 GROUP BY season;
 
-DROP VIEW IF EXISTS v_kbo_pit_env;
 DROP TABLE IF EXISTS v_kbo_pit_env;
 CREATE TABLE v_kbo_pit_env AS
 WITH agg AS (
@@ -58,7 +56,6 @@ SELECT
     ROUND(lg_hr9, 3) AS lg_hr9
 FROM agg;
 
-DROP VIEW IF EXISTS v_us_bat_env;
 DROP TABLE IF EXISTS v_us_bat_env;
 CREATE TABLE v_us_bat_env AS
 WITH tagged AS (
@@ -94,7 +91,6 @@ SELECT
 FROM tagged
 GROUP BY season, level, league_group;
 
-DROP VIEW IF EXISTS v_us_pit_env;
 DROP TABLE IF EXISTS v_us_pit_env;
 CREATE TABLE v_us_pit_env AS
 WITH tagged AS (

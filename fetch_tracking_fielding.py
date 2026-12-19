@@ -26,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import io
 import os
 import sqlite3
+import sys
 import time
 
 import numpy as np
@@ -335,18 +336,19 @@ def summarize_pitchers(p_all, con, pids):
             rec["best_sec_pitch"] = ""
             rec["best_sec_spin_rpm"] = rec["best_sec_hb_in"] = rec["best_sec_ivb_in"] = rec["best_sec_whiff_pct"] = np.nan
 
-        # 2025 공식 IP/GS + 다년 내구성
+        # 2025 공식 IP/GS + 다년 내구성 (순수 선발 비중 80%↑일 때만 총이닝/선발수 보완 허용)
         if pid in mp_25.index:
             r25 = mp_25.loc[pid]
             rec["ip_2025"] = round(float(r25["ip"]), 1)
             rec["gs_2025"] = int(r25["gs"])
             rec["g_2025"] = int(r25["g"])
-            # 순수 선발 비율이 높으면 공식 IP/GS, 아니면 트래킹 선발 전용 이닝 우선
-            raw_ip_gs = float(r25["ip"]) / float(r25["gs"]) if r25["gs"] > 0 else np.nan
+            gs_ratio = float(r25["gs"]) / float(r25["g"]) if r25["g"] > 0 else 0.0
+            raw_ip_gs = float(r25["ip"]) / float(r25["gs"]) if (r25["gs"] > 0 and gs_ratio >= 0.80) else np.nan
         else:
             rec["ip_2025"] = np.nan
             rec["gs_2025"] = 0
             rec["g_2025"] = 0
+            gs_ratio = 0.0
             raw_ip_gs = np.nan
 
         if pid in mp_3y.index:
@@ -363,7 +365,7 @@ def summarize_pitchers(p_all, con, pids):
             rec["pitches_per_start"] = round(float(rs["pitches_per_start"]), 1)
             rec["max_pitches_start"] = int(rs["max_pitches_start"])
             rec["pct_85p_starts"] = round(float(rs["pct_85p_starts"]), 1)
-            rec["ip_per_start"] = round(float(rs["ip_per_start_trk"]), 2) if rs["tracked_starts"] >= 5 else (round(raw_ip_gs, 2) if pd.notna(raw_ip_gs) else np.nan)
+            rec["ip_per_start"] = round(float(rs["ip_per_start_trk"]), 2) if rs["tracked_starts"] >= 1 else (round(raw_ip_gs, 2) if pd.notna(raw_ip_gs) else np.nan)
             rec["pct_5ip_starts"] = round(float(rs["pct_5ip_starts"]), 1)
             rec["pct_6ip_starts"] = round(float(rs["pct_6ip_starts"]), 1)
             if pd.notna(rs["n_late_starts"]) and rs["n_late_starts"] >= 4:
@@ -383,13 +385,18 @@ def summarize_pitchers(p_all, con, pids):
             rec["late_velo_delta_mph"] = rec["late_velo_delta_kmh"] = np.nan
             rec["n_late_starts"] = 0
 
-        # KBO 선발 체력·역할 등급 (미국 IP/GS 기준)
+        # KBO 선발 체력·역할 등급 (2025 선발 횟수·비중 + 미국 IP/GS 기준)
         ip_s = rec["ip_per_start"]
         pc_s = rec["pitches_per_start"]
         ip25 = rec["ip_2025"]
-        if pd.notna(ip_s) and ip_s >= 5.0 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip25) and ip25 >= 115)):
+        gs25 = rec["gs_2025"]
+        if gs25 == 0:
+            rec["stamina_grade"] = "불펜 전환 (25년 0선발 · 과거 선발)"
+        elif gs25 < 8 and gs_ratio < 0.50:
+            rec["stamina_grade"] = "선발 전환·스윙맨 (미국 4.3↓)"
+        elif pd.notna(ip_s) and ip_s >= 5.0 and gs25 >= 8 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip25) and ip25 >= 115)):
             rec["stamina_grade"] = "이닝이터 (미국 5.0+)"
-        elif pd.notna(ip_s) and ip_s >= 4.3:
+        elif pd.notna(ip_s) and ip_s >= 4.3 and gs25 >= 8:
             rec["stamina_grade"] = "선발 적합 (미국 4.3~5.0)"
         elif pd.notna(ip_s):
             rec["stamina_grade"] = "선발 전환·스윙맨 (미국 4.3↓)"
@@ -608,33 +615,61 @@ def fetch_batter_fielding(bids):
 
 def main():
     t0 = time.time()
+    full_refresh = "--full" in sys.argv
     con = sqlite3.connect(DB_PATH)
     pids = pd.read_sql("SELECT mlbam_id FROM v_candidates_2026_pit", con)["mlbam_id"].astype(int).tolist()
     bids = pd.read_sql("SELECT mlbam_id FROM v_candidates_2026_bat", con)["mlbam_id"].astype(int).tolist()
-    print(f"대상 후보: 투수 {len(pids)}명 · 타자 {len(bids)}명", flush=True)
+    print(f"대상 후보: 투수 {len(pids)}명 · 타자 {len(bids)}명 (full={full_refresh})", flush=True)
 
-    # 1) 로컬 2025 MLB Statcast 보완 로드
-    p_mlb, b_mlb = load_local_mlb_2025(set(pids), set(bids))
+    p_ars_csv = os.path.join(DATA_DIR, "candidate_pitch_tracking.csv")
+    p_stm_csv = os.path.join(DATA_DIR, "candidate_pitcher_stamina.csv")
+    b_trk_csv = os.path.join(DATA_DIR, "candidate_batter_tracking.csv")
+    b_fld_csv = os.path.join(DATA_DIR, "candidate_batter_fielding.csv")
 
-    # 2) Savant 2025 마이너(AAA) 투수·타자 트래킹 수집
-    p_aaa = fetch_savant_minors_pitchers(pids)
-    b_aaa = fetch_savant_minors_batters(bids)
+    prev_ars = pd.read_csv(p_ars_csv) if (not full_refresh and os.path.exists(p_ars_csv)) else pd.DataFrame()
+    prev_stm = pd.read_csv(p_stm_csv) if (not full_refresh and os.path.exists(p_stm_csv)) else pd.DataFrame()
+    prev_btrk = pd.read_csv(b_trk_csv) if (not full_refresh and os.path.exists(b_trk_csv)) else pd.DataFrame()
 
-    p_all = pd.concat([d for d in (p_aaa, p_mlb) if len(d) > 0], ignore_index=True)
-    b_all = pd.concat([d for d in (b_aaa, b_mlb) if len(d) > 0], ignore_index=True)
+    done_pids = set(prev_stm["mlbam_id"].astype(int)) if len(prev_stm) > 0 else set()
+    done_bids = set(prev_btrk["mlbam_id"].astype(int)) if len(prev_btrk) > 0 else set()
+    new_pids = [p for p in pids if p not in done_pids]
+    new_bids = [b for b in bids if b not in done_bids]
+    print(f"증분 대상: 신규 투수 {len(new_pids)}명 (기존 재사용 {len(pids) - len(new_pids)}명) · 신규 타자 {len(new_bids)}명 (기존 재사용 {len(bids) - len(new_bids)}명)", flush=True)
 
-    # 3) 투수 구종 트래킹 + 선발 체력 집계
-    ars_df, stam_df = summarize_pitchers(p_all, con, pids)
+    # 1) 로컬 2025 MLB Statcast 보완 로드 (신규 대상만)
+    if new_pids or new_bids:
+        p_mlb, b_mlb = load_local_mlb_2025(set(new_pids), set(new_bids))
+    else:
+        p_mlb, b_mlb = pd.DataFrame(), pd.DataFrame()
 
-    # 4) 타자 타구속도·타구방향 집계 + MLB Stats API 수비 포지션 수집
-    b_trk_df = summarize_batters(b_all, bids)
+    # 2) Savant 2025 마이너(AAA) 투수·타자 트래킹 증분 수집
+    p_aaa = fetch_savant_minors_pitchers(new_pids) if new_pids else pd.DataFrame()
+    b_aaa = fetch_savant_minors_batters(new_bids) if new_bids else pd.DataFrame()
+
+    p_all = pd.concat([d for d in (p_aaa, p_mlb) if len(d) > 0], ignore_index=True) if (len(p_aaa) or len(p_mlb)) else pd.DataFrame()
+    b_all = pd.concat([d for d in (b_aaa, b_mlb) if len(d) > 0], ignore_index=True) if (len(b_aaa) or len(b_mlb)) else pd.DataFrame()
+
+    # 3) 투수 구종 트래킹 + 선발 체력 집계 후 기존 데이터와 병합
+    if new_pids:
+        new_ars, new_stm = summarize_pitchers(p_all, con, new_pids)
+    else:
+        new_ars, new_stm = pd.DataFrame(), pd.DataFrame()
+    keep_ars = prev_ars[prev_ars["mlbam_id"].isin(pids)] if len(prev_ars) else pd.DataFrame()
+    keep_stm = prev_stm[prev_stm["mlbam_id"].isin(pids)] if len(prev_stm) else pd.DataFrame()
+    ars_df = pd.concat([d for d in (keep_ars, new_ars) if len(d) > 0], ignore_index=True).sort_values(["mlbam_id", "usage_pct"], ascending=[True, False]).reset_index(drop=True)
+    stam_df = pd.concat([d for d in (keep_stm, new_stm) if len(d) > 0], ignore_index=True).drop_duplicates(subset=["mlbam_id"], keep="last").sort_values("mlbam_id").reset_index(drop=True)
+
+    # 4) 타자 타구속도·타구방향 집계(병합) + MLB Stats API 수비 포지션 전체 수집
+    new_btrk = summarize_batters(b_all, new_bids) if new_bids else pd.DataFrame()
+    keep_btrk = prev_btrk[prev_btrk["mlbam_id"].isin(bids)] if len(prev_btrk) else pd.DataFrame()
+    b_trk_df = pd.concat([d for d in (keep_btrk, new_btrk) if len(d) > 0], ignore_index=True).drop_duplicates(subset=["mlbam_id"], keep="last").sort_values("mlbam_id").reset_index(drop=True)
     b_fld_df = fetch_batter_fielding(bids)
 
     # 5) CSV & SQLite 저장
-    ars_df.to_csv(os.path.join(DATA_DIR, "candidate_pitch_tracking.csv"), index=False, encoding="utf-8-sig")
-    stam_df.to_csv(os.path.join(DATA_DIR, "candidate_pitcher_stamina.csv"), index=False, encoding="utf-8-sig")
-    b_trk_df.to_csv(os.path.join(DATA_DIR, "candidate_batter_tracking.csv"), index=False, encoding="utf-8-sig")
-    b_fld_df.to_csv(os.path.join(DATA_DIR, "candidate_batter_fielding.csv"), index=False, encoding="utf-8-sig")
+    ars_df.to_csv(p_ars_csv, index=False, encoding="utf-8-sig")
+    stam_df.to_csv(p_stm_csv, index=False, encoding="utf-8-sig")
+    b_trk_df.to_csv(b_trk_csv, index=False, encoding="utf-8-sig")
+    b_fld_df.to_csv(b_fld_csv, index=False, encoding="utf-8-sig")
 
     ars_df.to_sql("candidate_pitch_tracking", con, if_exists="replace", index=False)
     stam_df.to_sql("candidate_pitcher_stamina", con, if_exists="replace", index=False)

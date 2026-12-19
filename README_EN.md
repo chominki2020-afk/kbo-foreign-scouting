@@ -68,9 +68,9 @@ python tests/test_app.py
 
 Exported as `UTF-8-SIG` CSVs for zero-encoding-issue loading in Tableau Desktop and Excel:
 
-- `exports/board_2026_pitchers.csv` — 144 candidate starters (2-stage `FIP-` + 90% PI, live MLB 40-man / MiLB 4A / FA tier, 2025 AAA/MLB fastball velo/RPM/IVB/HB movement, starter stamina `IP/GS`, pitches/start, and late-outing velo retention, pros/cons/improvement plans, top-3 KBO comps)
-- `exports/pitcher_arsenal_2026.csv` — Pitch-type usage, velocity (mph & km/h), spin rate (RPM), IVB/HB movement, extension, and whiff% across all 144 pitcher candidates (100% coverage, 817 rows)
-- `exports/board_2026_batters.csv` — 355 candidate hitters (validated K%/BB% + 90% PI, PCL-adjusted OPS+, live roster tier, 2025 AAA/MLB exit velocity/HardHit%/Barrel%, Pull/Cent/Oppo spray %, actual MLB/AAA/AA defensive position innings, pros/cons/improvement plans, top-3 KBO comps)
+- `exports/board_2026_pitchers.csv` — 426 candidate pitchers (starters, swingmen, and former-starter bullpen converts; 2-stage `FIP-` + 90% PI, above-avg/ace probabilities & 90% outlier signals, live MLB 40-man / MiLB 4A / FA tier, 2025 AAA/MLB fastball velo/RPM/IVB/HB movement, starter stamina `IP/GS`, pitches/start, and late-outing velo retention, pros/cons/improvement plans, top-3 KBO comps)
+- `exports/pitcher_arsenal_2026.csv` — Pitch-type usage, velocity (mph & km/h), spin rate (RPM), IVB/HB movement, extension, and whiff% across all 426 pitcher candidates (100% coverage, 2,316 rows)
+- `exports/board_2026_batters.csv` — 626 candidate hitters (including 100+ PA shortened/injury seasons; validated K%/BB% + 90% PI, `K≤22%`/`BB≥9%` probabilities & 90% outlier signals, PCL-adjusted OPS+, live roster tier, 2025 AAA/MLB exit velocity/HardHit%/Barrel%, Pull/Cent/Oppo spray %, actual MLB/AAA/AA defensive position innings, pros/cons/improvement plans, top-3 KBO comps)
 - `exports/historical_foreign_pitchers.csv` / `historical_foreign_batters.csv` — 2015–2025 historical foreign debuts with out-of-fold predictions
 - `exports/league_env_batting.csv` / `league_env_pitching.csv` — 2012–2025 KBO, MLB, PCL, IL, and AA league baselines
 

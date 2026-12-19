@@ -33,27 +33,32 @@ def test_exports_and_results():
     bp = pd.read_csv(os.path.join("exports", "board_2026_pitchers.csv"))
     bb = pd.read_csv(os.path.join("exports", "board_2026_batters.csv"))
     ap = pd.read_csv(os.path.join("exports", "pitcher_arsenal_2026.csv"))
-    assert len(bp) >= 100 and (bp["fip_minus_lo90"] < bp["pred_kbo_fip_minus"]).all()
+    assert len(bp) >= 400 and (bp["fip_minus_lo90"] < bp["pred_kbo_fip_minus"]).all()
     assert (bp["pred_kbo_fip_minus"] < bp["fip_minus_hi90"]).all()
     assert bp["kbo_comps"].notna().all()
+    assert "Lyon Richardson" in set(bp["name_en"]), "Expected former-starter bullpen convert Lyon Richardson in expanded pool"
     # 로스터 상태·구종·강점·단점·보완 포인트 무결성 확인
     for col in ("roster_tier", "current_org", "arsenal_summary", "scouting_pros", "scouting_cons", "improvement_plan"):
         assert bp[col].notna().all() and bp[col].astype(str).str.len().gt(0).all(), f"Missing pitcher {col}"
     assert (bp["is_40man"] == 1).sum() > 0 and (bp["roster_tier"] == "FA·방출·비MLB").sum() > 0
-    assert len(ap) >= 500 and ap["mlbam_id"].nunique() == len(bp)
-    # 투수 RPM·무브먼트·선발 체력 컬럼 무결성 확인
-    for col in ("fb_spin_rpm", "fb_ivb_in", "ip_per_start", "stamina_grade"):
-        assert bp[col].notna().all(), f"Missing pitcher tracking/stamina {col}"
+    assert len(ap) >= 1500 and ap["mlbam_id"].nunique() == len(bp)
+    # 투수 RPM·무브먼트·선발 체력·90% 구간 확률/이탈 신호 무결성 확인 (0선발 불펜 전환은 ip_per_start 결측 허용)
+    for col in ("fb_spin_rpm", "fb_ivb_in", "stamina_grade", "prob_kbo_above_avg", "prob_kbo_ace", "pi90_signal", "pi90_detail"):
+        assert bp[col].notna().all(), f"Missing pitcher tracking/stamina/pi90 {col}"
+    assert bp[bp["gs_2025"] >= 8]["ip_per_start"].notna().all(), "Missing ip_per_start on 8+ GS starters"
+    assert bp["prob_kbo_above_avg"].between(0, 100).all() and bp["prob_kbo_ace"].between(0, 100).all()
     assert ap["avg_spin_rpm"].notna().mean() >= 0.99 and ap["ivb_in"].notna().all()
 
-    assert len(bb) >= 200 and (bb["k_pct_lo90"] < bb["pred_kbo_k_pct"]).all()
+    assert len(bb) >= 600 and (bb["k_pct_lo90"] < bb["pred_kbo_k_pct"]).all()
+    assert "Yunior Severino" in set(bb["name_en"]), "Expected shortened-season batter Yunior Severino in expanded pool"
     assert bb["kbo_comps"].notna().all()
     for col in ("roster_tier", "current_org", "scouting_pros", "scouting_cons", "improvement_plan"):
         assert bb[col].notna().all() and bb[col].astype(str).str.len().gt(0).all(), f"Missing batter {col}"
     assert (bb["is_40man"] == 1).sum() > 0 and (bb["roster_tier"] == "FA·방출·비MLB").sum() > 0
-    # 타자 타구속도·타구방향·수비 포지션 컬럼 무결성 확인
-    for col in ("avg_ev_kmh", "hard_hit_pct", "pull_pct", "cent_pct", "oppo_pct", "primary_pos", "pos_group", "pos_summary"):
-        assert bb[col].notna().all(), f"Missing batter tracking/fielding {col}"
+    # 타자 타구속도·타구방향·수비 포지션·90% 구간 확률/이탈 신호 무결성 확인
+    for col in ("avg_ev_kmh", "hard_hit_pct", "pull_pct", "cent_pct", "oppo_pct", "primary_pos", "pos_group", "pos_summary", "prob_k_under22", "prob_bb_over9", "pi90_signal", "pi90_detail"):
+        assert bb[col].notna().all(), f"Missing batter tracking/fielding/pi90 {col}"
+    assert bb["prob_k_under22"].between(0, 100).all() and bb["prob_bb_over9"].between(0, 100).all()
 
     vm = pd.read_csv(os.path.join("results", "val_translation_summary.csv"))
     vs = pd.read_csv(os.path.join("results", "val_skill_translation.csv"))

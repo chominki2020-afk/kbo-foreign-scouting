@@ -192,7 +192,7 @@ FROM debut d
 JOIN agg a ON d.kbo_player_id = a.kbo_player_id
 WHERE a.pre_tot_ip >= 30;
 
--- 2026 KBO 영입 후보군: 2025 Triple-A 활동 + MLB 비주전(4A 경계선) 선수
+-- 2026 KBO 영입 후보군: 2025 AAA·MLB 비주전(4A·단축시즌·부상복귀 포함) 타자 풀 확장
 DROP VIEW IF EXISTS v_candidates_2026_bat;
 CREATE VIEW v_candidates_2026_bat AS
 WITH pool AS (
@@ -204,7 +204,7 @@ WITH pool AS (
     FROM v_us_bat_norm
     WHERE season = 2025
     GROUP BY mlbam_id
-    HAVING aaa_pa_2025 >= 180 AND mlb_pa_2025 < 250
+    HAVING (aaa_pa_2025 + mlb_pa_2025) >= 100 AND mlb_pa_2025 < 300
 ),
 pre_us AS (
     SELECT
@@ -245,8 +245,9 @@ SELECT
           NULLIF(SUM(CASE WHEN sc_barrel IS NOT NULL THEN pa ELSE 0 END), 0), 2) AS pre_sc_barrel
 FROM pre_us
 GROUP BY mlbam_id
-HAVING debut_age BETWEEN 24 AND 34;
+HAVING debut_age BETWEEN 23 AND 37;
 
+-- 2026 KBO 영입 후보군: 2025 AAA·MLB 비주전 선발·스윙맨·과거 선발 출신 불펜 전환 투수 포함
 DROP VIEW IF EXISTS v_candidates_2026_pit;
 CREATE VIEW v_candidates_2026_pit AS
 WITH pool AS (
@@ -255,11 +256,12 @@ WITH pool AS (
         MAX(player_name) AS name_en,
         SUM(CASE WHEN season = 2025 AND level = 'AAA' THEN ip ELSE 0 END) AS aaa_ip_2025,
         SUM(CASE WHEN season = 2025 AND level = 'MLB' THEN ip ELSE 0 END) AS mlb_ip_2025,
-        SUM(CASE WHEN season = 2025 AND level = 'AAA' THEN gs ELSE 0 END) AS aaa_gs_2025
+        SUM(CASE WHEN season = 2025 AND level = 'AAA' THEN gs ELSE 0 END) AS aaa_gs_2025,
+        SUM(CASE WHEN season BETWEEN 2023 AND 2025 THEN gs ELSE 0 END) AS gs_2325
     FROM v_us_pit_norm
-    WHERE season = 2025
+    WHERE season BETWEEN 2023 AND 2025
     GROUP BY mlbam_id
-    HAVING aaa_ip_2025 >= 50 AND mlb_ip_2025 < 65 AND aaa_gs_2025 >= 8
+    HAVING (aaa_ip_2025 + mlb_ip_2025) >= 40 AND mlb_ip_2025 < 100 AND gs_2325 >= 5
 ),
 pre_us AS (
     SELECT
@@ -302,4 +304,4 @@ SELECT
           NULLIF(SUM(CASE WHEN sc_whiff IS NOT NULL THEN ip ELSE 0 END), 0), 2) AS pre_sc_whiff
 FROM pre_us
 GROUP BY mlbam_id
-HAVING debut_age BETWEEN 24 AND 34;
+HAVING debut_age BETWEEN 23 AND 39;

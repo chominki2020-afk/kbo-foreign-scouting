@@ -32,11 +32,21 @@ def test_db_and_views():
 def test_exports_and_results():
     bp = pd.read_csv(os.path.join("exports", "board_2026_pitchers.csv"))
     bb = pd.read_csv(os.path.join("exports", "board_2026_batters.csv"))
+    ap = pd.read_csv(os.path.join("exports", "pitcher_arsenal_2026.csv"))
     assert len(bp) >= 100 and (bp["fip_minus_lo90"] < bp["pred_kbo_fip_minus"]).all()
     assert (bp["pred_kbo_fip_minus"] < bp["fip_minus_hi90"]).all()
     assert bp["kbo_comps"].notna().all()
+    # 로스터 상태·구종·강점·단점·보완 포인트 무결성 확인
+    for col in ("roster_tier", "current_org", "arsenal_summary", "scouting_pros", "scouting_cons", "improvement_plan"):
+        assert bp[col].notna().all() and bp[col].astype(str).str.len().gt(0).all(), f"Missing pitcher {col}"
+    assert (bp["is_40man"] == 1).sum() > 0 and (bp["roster_tier"] == "FA·방출·비MLB").sum() > 0
+    assert len(ap) >= 500 and ap["mlbam_id"].nunique() == len(bp)
+
     assert len(bb) >= 200 and (bb["k_pct_lo90"] < bb["pred_kbo_k_pct"]).all()
     assert bb["kbo_comps"].notna().all()
+    for col in ("roster_tier", "current_org", "scouting_pros", "scouting_cons", "improvement_plan"):
+        assert bb[col].notna().all() and bb[col].astype(str).str.len().gt(0).all(), f"Missing batter {col}"
+    assert (bb["is_40man"] == 1).sum() > 0 and (bb["roster_tier"] == "FA·방출·비MLB").sum() > 0
 
     vm = pd.read_csv(os.path.join("results", "val_translation_summary.csv"))
     vs = pd.read_csv(os.path.join("results", "val_skill_translation.csv"))

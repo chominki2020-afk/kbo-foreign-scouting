@@ -1,0 +1,805 @@
+﻿mlbam_id,arsenal_level,pitch_code,pitch_name_en,pitch_name_ko,usage_pct,avg_speed_mph,avg_speed_kmh,pitch_count,total_pitches,name_en,roster_tier
+592254,AAA,FF,Four-seam FB,포심,38.5,90.5,145.7,563,1464,José De León,FA·방출·비MLB
+592254,AAA,SL,Slider,슬라이더,26.3,83.5,134.5,385,1464,José De León,FA·방출·비MLB
+592254,AAA,CH,Changeup,체인지업,20.1,83.3,134.1,294,1464,José De León,FA·방출·비MLB
+592254,AAA,SV,Slurve,슬러브,15.2,75.6,121.6,222,1464,José De León,FA·방출·비MLB
+592644,AAA,FC,Cutter,커터,30.4,86.8,139.7,483,1587,Adam Plutko,FA·방출·비MLB
+592644,AAA,FF,Four-seam FB,포심,28.5,89.8,144.5,453,1587,Adam Plutko,FA·방출·비MLB
+592644,AAA,CH,Changeup,체인지업,15.5,82.8,133.2,246,1587,Adam Plutko,FA·방출·비MLB
+592644,AAA,SL,Slider,슬라이더,12.4,78.9,127.0,197,1587,Adam Plutko,FA·방출·비MLB
+592644,AAA,CU,Curveball,커브,8.1,73.8,118.7,128,1587,Adam Plutko,FA·방출·비MLB
+592644,AAA,SI,Sinker,싱커,3.3,88.3,142.1,52,1587,Adam Plutko,FA·방출·비MLB
+592644,AAA,ST,Sweeper,스위퍼,1.8,76.7,123.4,28,1587,Adam Plutko,FA·방출·비MLB
+592716,AAA,SI,Sinker,싱커,42.1,89.6,144.2,550,1307,Adrian Sampson,FA·방출·비MLB
+592716,AAA,CH,Changeup,체인지업,21.9,80.8,130.1,286,1307,Adrian Sampson,FA·방출·비MLB
+592716,AAA,SL,Slider,슬라이더,19.0,80.1,128.9,248,1307,Adrian Sampson,FA·방출·비MLB
+592716,AAA,FC,Cutter,커터,9.9,84.4,135.9,130,1307,Adrian Sampson,FA·방출·비MLB
+592716,AAA,FF,Four-seam FB,포심,7.1,89.8,144.6,93,1307,Adrian Sampson,FA·방출·비MLB
+592826,AAA,FF,Four-seam FB,포심,34.3,92.5,148.9,510,1486,Vince Velasquez,마이너 계약(4A)
+592826,AAA,SL,Slider,슬라이더,19.7,84.1,135.3,292,1486,Vince Velasquez,마이너 계약(4A)
+592826,AAA,KC,Knuckle Curve,너클커브,19.0,81.2,130.7,282,1486,Vince Velasquez,마이너 계약(4A)
+592826,AAA,SI,Sinker,싱커,14.8,92.0,148.0,220,1486,Vince Velasquez,마이너 계약(4A)
+592826,AAA,CH,Changeup,체인지업,12.2,88.2,142.0,182,1486,Vince Velasquez,마이너 계약(4A)
+605138,AAA,FC,Cutter,커터,27.5,85.8,138.0,528,1918,Wes Benjamin,FA·방출·비MLB
+605138,AAA,CU,Curveball,커브,24.9,79.7,128.3,478,1918,Wes Benjamin,FA·방출·비MLB
+605138,AAA,FF,Four-seam FB,포심,21.2,90.5,145.7,406,1918,Wes Benjamin,FA·방출·비MLB
+605138,AAA,SI,Sinker,싱커,14.6,89.3,143.8,280,1918,Wes Benjamin,FA·방출·비MLB
+605138,AAA,CH,Changeup,체인지업,7.0,83.0,133.5,134,1918,Wes Benjamin,FA·방출·비MLB
+605138,AAA,SL,Slider,슬라이더,4.8,80.9,130.2,92,1918,Wes Benjamin,FA·방출·비MLB
+605218,AAA,FF,Four-seam FB,포심,53.7,92.8,149.3,474,882,Carl Edwards Jr.,FA·방출·비MLB
+605218,AAA,CU,Curveball,커브,30.5,78.6,126.5,269,882,Carl Edwards Jr.,FA·방출·비MLB
+605218,AAA,CH,Changeup,체인지업,11.6,89.0,143.2,102,882,Carl Edwards Jr.,FA·방출·비MLB
+605218,AAA,SI,Sinker,싱커,4.2,92.9,149.5,37,882,Carl Edwards Jr.,FA·방출·비MLB
+606996,AAA,SI,Sinker,싱커,23.5,90.4,145.5,247,1053,Kyle Hart,MLB 40인 로스터
+606996,AAA,ST,Sweeper,스위퍼,22.1,80.8,130.0,233,1053,Kyle Hart,MLB 40인 로스터
+606996,AAA,CH,Changeup,체인지업,21.6,82.6,132.9,227,1053,Kyle Hart,MLB 40인 로스터
+606996,AAA,SL,Slider,슬라이더,17.1,86.8,139.6,180,1053,Kyle Hart,MLB 40인 로스터
+606996,AAA,FF,Four-seam FB,포심,15.6,91.0,146.5,164,1053,Kyle Hart,MLB 40인 로스터
+606996,AAA,FS,Splitter,스플리터,0.2,85.3,137.2,2,1053,Kyle Hart,MLB 40인 로스터
+607231,AAA,FF,Four-seam FB,포심,26.8,91.9,147.8,399,1490,John Gant,FA·방출·비MLB
+607231,AAA,CH,Changeup,체인지업,20.7,80.9,130.2,309,1490,John Gant,FA·방출·비MLB
+607231,AAA,SI,Sinker,싱커,17.9,92.2,148.3,267,1490,John Gant,FA·방출·비MLB
+607231,AAA,FC,Cutter,커터,17.9,85.3,137.3,266,1490,John Gant,FA·방출·비MLB
+607231,AAA,SL,Slider,슬라이더,9.6,81.2,130.6,143,1490,John Gant,FA·방출·비MLB
+607231,AAA,CU,Curveball,커브,7.1,75.7,121.9,106,1490,John Gant,FA·방출·비MLB
+608335,AAA,FF,Four-seam FB,포심,30.3,93.3,150.2,354,1167,Kyle Funkhouser,FA·방출·비MLB
+608335,AAA,SI,Sinker,싱커,26.7,93.3,150.2,312,1167,Kyle Funkhouser,FA·방출·비MLB
+608335,AAA,SL,Slider,슬라이더,25.3,83.8,134.9,295,1167,Kyle Funkhouser,FA·방출·비MLB
+608335,AAA,FC,Cutter,커터,9.2,90.3,145.4,107,1167,Kyle Funkhouser,FA·방출·비MLB
+608335,AAA,CH,Changeup,체인지업,8.5,88.0,141.6,99,1167,Kyle Funkhouser,FA·방출·비MLB
+612797,AAA,SI,Sinker,싱커,40.5,91.6,147.4,888,2195,Erick Leal,FA·방출·비MLB
+612797,AAA,SL,Slider,슬라이더,29.0,78.8,126.7,637,2195,Erick Leal,FA·방출·비MLB
+612797,AAA,CU,Curveball,커브,16.3,74.7,120.2,358,2195,Erick Leal,FA·방출·비MLB
+612797,AAA,FS,Splitter,스플리터,7.3,81.4,131.0,160,2195,Erick Leal,FA·방출·비MLB
+612797,AAA,CH,Changeup,체인지업,6.9,87.1,140.2,152,2195,Erick Leal,FA·방출·비MLB
+622503,AAA,CH,Changeup,체인지업,36.8,79.9,128.6,566,1538,Nabil Crismatt,FA·방출·비MLB
+622503,AAA,SI,Sinker,싱커,20.0,88.4,142.3,308,1538,Nabil Crismatt,FA·방출·비MLB
+622503,AAA,CU,Curveball,커브,18.4,72.6,116.8,283,1538,Nabil Crismatt,FA·방출·비MLB
+622503,AAA,FF,Four-seam FB,포심,14.8,88.2,142.0,228,1538,Nabil Crismatt,FA·방출·비MLB
+622503,AAA,SL,Slider,슬라이더,9.9,82.7,133.1,152,1538,Nabil Crismatt,FA·방출·비MLB
+622503,AAA,CS,Slow Curve,슬로우커브,0.1,61.9,99.7,1,1538,Nabil Crismatt,FA·방출·비MLB
+641312,AAA,FF,Four-seam FB,포심,39.2,92.1,148.3,751,1914,Shaun Anderson,FA·방출·비MLB
+641312,AAA,SL,Slider,슬라이더,27.4,88.1,141.8,525,1914,Shaun Anderson,FA·방출·비MLB
+641312,AAA,ST,Sweeper,스위퍼,14.2,81.4,131.0,272,1914,Shaun Anderson,FA·방출·비MLB
+641312,AAA,CH,Changeup,체인지업,11.5,84.5,136.0,220,1914,Shaun Anderson,FA·방출·비MLB
+641312,AAA,SI,Sinker,싱커,7.6,92.4,148.6,145,1914,Shaun Anderson,FA·방출·비MLB
+641312,AAA,FC,Cutter,커터,0.1,94.0,151.3,1,1914,Shaun Anderson,FA·방출·비MLB
+641540,AAA,SI,Sinker,싱커,34.9,89.4,143.8,397,1139,Dane Dunning,FA·방출·비MLB
+641540,AAA,FC,Cutter,커터,29.8,87.8,141.3,339,1139,Dane Dunning,FA·방출·비MLB
+641540,AAA,SL,Slider,슬라이더,16.5,79.5,128.0,188,1139,Dane Dunning,FA·방출·비MLB
+641540,AAA,CH,Changeup,체인지업,13.3,84.5,135.9,152,1139,Dane Dunning,FA·방출·비MLB
+641540,AAA,KC,Knuckle Curve,너클커브,4.9,75.2,120.9,56,1139,Dane Dunning,FA·방출·비MLB
+641540,AAA,FF,Four-seam FB,포심,0.6,88.0,141.5,7,1139,Dane Dunning,FA·방출·비MLB
+641672,AAA,SI,Sinker,싱커,27.0,93.3,150.2,402,1487,Thomas Hatch,FA·방출·비MLB
+641672,AAA,FC,Cutter,커터,27.0,89.1,143.4,401,1487,Thomas Hatch,FA·방출·비MLB
+641672,AAA,CH,Changeup,체인지업,16.7,84.7,136.3,249,1487,Thomas Hatch,FA·방출·비MLB
+641672,AAA,FF,Four-seam FB,포심,11.2,93.4,150.4,167,1487,Thomas Hatch,FA·방출·비MLB
+641672,AAA,SL,Slider,슬라이더,7.3,86.0,138.3,109,1487,Thomas Hatch,FA·방출·비MLB
+641672,AAA,ST,Sweeper,스위퍼,6.5,83.4,134.2,97,1487,Thomas Hatch,FA·방출·비MLB
+641672,AAA,CU,Curveball,커브,4.2,79.7,128.3,62,1487,Thomas Hatch,FA·방출·비MLB
+641712,AAA,SI,Sinker,싱커,43.8,90.7,145.9,991,2261,Dakota Hudson,FA·방출·비MLB
+641712,AAA,SL,Slider,슬라이더,25.3,84.6,136.1,573,2261,Dakota Hudson,FA·방출·비MLB
+641712,AAA,FF,Four-seam FB,포심,17.7,90.7,146.0,401,2261,Dakota Hudson,FA·방출·비MLB
+641712,AAA,CU,Curveball,커브,8.9,80.7,129.8,201,2261,Dakota Hudson,FA·방출·비MLB
+641712,AAA,FC,Cutter,커터,2.7,86.9,139.8,60,2261,Dakota Hudson,FA·방출·비MLB
+641712,AAA,CH,Changeup,체인지업,1.5,85.7,137.9,35,2261,Dakota Hudson,FA·방출·비MLB
+642216,AAA,CH,Changeup,체인지업,29.3,81.9,131.8,428,1461,Allan Winans,FA·방출·비MLB
+642216,AAA,ST,Sweeper,스위퍼,29.0,79.4,127.7,424,1461,Allan Winans,FA·방출·비MLB
+642216,AAA,SI,Sinker,싱커,25.6,89.1,143.4,374,1461,Allan Winans,FA·방출·비MLB
+642216,AAA,FF,Four-seam FB,포심,10.6,89.2,143.6,155,1461,Allan Winans,FA·방출·비MLB
+642216,AAA,CU,Curveball,커브,5.5,75.1,120.8,80,1461,Allan Winans,FA·방출·비MLB
+646242,AAA,ST,Sweeper,스위퍼,43.3,78.5,126.4,958,2210,Jhonathan Díaz,FA·방출·비MLB
+646242,AAA,SI,Sinker,싱커,36.1,87.0,140.0,797,2210,Jhonathan Díaz,FA·방출·비MLB
+646242,AAA,CH,Changeup,체인지업,9.6,80.1,129.0,213,2210,Jhonathan Díaz,FA·방출·비MLB
+646242,AAA,FF,Four-seam FB,포심,4.8,88.8,142.9,106,2210,Jhonathan Díaz,FA·방출·비MLB
+646242,AAA,FC,Cutter,커터,2.6,84.4,135.9,57,2210,Jhonathan Díaz,FA·방출·비MLB
+646242,AAA,CU,Curveball,커브,1.9,70.0,112.6,43,2210,Jhonathan Díaz,FA·방출·비MLB
+646242,AAA,CS,Slow Curve,슬로우커브,1.6,54.6,87.9,36,2210,Jhonathan Díaz,FA·방출·비MLB
+657022,AAA,FF,Four-seam FB,포심,27.0,91.7,147.6,246,910,Trey Supak,마이너 계약(4A)
+657022,AAA,CU,Curveball,커브,20.9,75.6,121.7,190,910,Trey Supak,마이너 계약(4A)
+657022,AAA,SI,Sinker,싱커,18.5,92.0,148.0,168,910,Trey Supak,마이너 계약(4A)
+657022,AAA,SL,Slider,슬라이더,17.9,86.2,138.7,163,910,Trey Supak,마이너 계약(4A)
+657022,AAA,CH,Changeup,체인지업,15.7,85.5,137.5,143,910,Trey Supak,마이너 계약(4A)
+657756,AAA,FF,Four-seam FB,포심,45.8,92.0,148.0,537,1172,Connor Seabold,FA·방출·비MLB
+657756,AAA,CH,Changeup,체인지업,21.6,81.2,130.6,253,1172,Connor Seabold,FA·방출·비MLB
+657756,AAA,FC,Cutter,커터,19.3,85.7,137.9,226,1172,Connor Seabold,FA·방출·비MLB
+657756,AAA,SL,Slider,슬라이더,7.7,82.9,133.4,90,1172,Connor Seabold,FA·방출·비MLB
+657756,AAA,ST,Sweeper,스위퍼,5.6,79.7,128.2,66,1172,Connor Seabold,FA·방출·비MLB
+660604,AAA,FF,Four-seam FB,포심,36.7,92.4,148.8,746,2034,Alan Rangel,MLB 40인 로스터
+660604,AAA,CH,Changeup,체인지업,29.8,80.7,129.8,606,2034,Alan Rangel,MLB 40인 로스터
+660604,AAA,SL,Slider,슬라이더,20.8,83.5,134.4,424,2034,Alan Rangel,MLB 40인 로스터
+660604,AAA,CU,Curveball,커브,12.7,72.6,116.8,258,2034,Alan Rangel,MLB 40인 로스터
+663362,AAA,KN,Knuckleball,너클볼,52.0,79.1,127.3,715,1376,Matt Waldron,마이너 계약(4A)
+663362,AAA,SI,Sinker,싱커,16.0,90.3,145.3,220,1376,Matt Waldron,마이너 계약(4A)
+663362,AAA,FF,Four-seam FB,포심,15.6,90.6,145.8,214,1376,Matt Waldron,마이너 계약(4A)
+663362,AAA,ST,Sweeper,스위퍼,12.7,80.4,129.4,175,1376,Matt Waldron,마이너 계약(4A)
+663362,AAA,FC,Cutter,커터,3.8,86.7,139.5,52,1376,Matt Waldron,마이너 계약(4A)
+663399,AAA,FF,Four-seam FB,포심,24.7,90.2,145.1,321,1298,Brandon Waddell,FA·방출·비MLB
+663399,AAA,SL,Slider,슬라이더,24.3,85.5,137.6,316,1298,Brandon Waddell,FA·방출·비MLB
+663399,AAA,ST,Sweeper,스위퍼,20.3,79.0,127.1,263,1298,Brandon Waddell,FA·방출·비MLB
+663399,AAA,SI,Sinker,싱커,15.9,90.1,145.0,207,1298,Brandon Waddell,FA·방출·비MLB
+663399,AAA,CH,Changeup,체인지업,14.7,82.7,133.1,191,1298,Brandon Waddell,FA·방출·비MLB
+663658,AAA,FC,Cutter,커터,30.0,89.2,143.5,684,2279,Thaddeus Ward,FA·방출·비MLB
+663658,AAA,ST,Sweeper,스위퍼,29.4,80.9,130.1,671,2279,Thaddeus Ward,FA·방출·비MLB
+663658,AAA,SI,Sinker,싱커,28.6,92.4,148.8,651,2279,Thaddeus Ward,FA·방출·비MLB
+663658,AAA,CU,Curveball,커브,4.1,78.1,125.7,94,2279,Thaddeus Ward,FA·방출·비MLB
+663658,AAA,FF,Four-seam FB,포심,3.9,92.4,148.7,90,2279,Thaddeus Ward,FA·방출·비MLB
+663658,AAA,CH,Changeup,체인지업,3.9,86.8,139.7,89,2279,Thaddeus Ward,FA·방출·비MLB
+663765,AAA,SI,Sinker,싱커,30.0,91.9,147.9,310,1034,Jake Woodford,FA·방출·비MLB
+663765,AAA,ST,Sweeper,스위퍼,29.5,80.2,129.1,305,1034,Jake Woodford,FA·방출·비MLB
+663765,AAA,FS,Splitter,스플리터,17.9,86.0,138.3,185,1034,Jake Woodford,FA·방출·비MLB
+663765,AAA,FF,Four-seam FB,포심,12.3,92.0,148.0,127,1034,Jake Woodford,FA·방출·비MLB
+663765,AAA,FC,Cutter,커터,10.3,88.6,142.5,107,1034,Jake Woodford,FA·방출·비MLB
+663795,AAA,FF,Four-seam FB,포심,39.5,91.6,147.4,459,1163,Justin Hagenman,MLB 40인 로스터
+663795,AAA,FC,Cutter,커터,24.2,85.3,137.3,282,1163,Justin Hagenman,MLB 40인 로스터
+663795,AAA,CH,Changeup,체인지업,18.7,85.1,137.0,218,1163,Justin Hagenman,MLB 40인 로스터
+663795,AAA,SL,Slider,슬라이더,17.5,82.0,132.0,204,1163,Justin Hagenman,MLB 40인 로스터
+663959,AAA,FF,Four-seam FB,포심,44.2,91.2,146.8,975,2208,Tyler Ivey,FA·방출·비MLB
+663959,AAA,SL,Slider,슬라이더,27.1,84.5,135.9,598,2208,Tyler Ivey,FA·방출·비MLB
+663959,AAA,CU,Curveball,커브,16.8,72.3,116.3,372,2208,Tyler Ivey,FA·방출·비MLB
+663959,AAA,CH,Changeup,체인지업,8.3,83.3,134.0,184,2208,Tyler Ivey,FA·방출·비MLB
+663959,AAA,SI,Sinker,싱커,2.5,90.7,146.0,56,2208,Tyler Ivey,FA·방출·비MLB
+663959,AAA,FC,Cutter,커터,1.0,80.3,129.3,23,2208,Tyler Ivey,FA·방출·비MLB
+665859,AAA,FF,Four-seam FB,포심,48.0,94.4,152.0,917,1910,Wilkel Hernandez,FA·방출·비MLB
+665859,AAA,SL,Slider,슬라이더,34.9,84.9,136.7,667,1910,Wilkel Hernandez,FA·방출·비MLB
+665859,AAA,CH,Changeup,체인지업,12.0,86.7,139.6,229,1910,Wilkel Hernandez,FA·방출·비MLB
+665859,AAA,SI,Sinker,싱커,5.1,93.3,150.2,97,1910,Wilkel Hernandez,FA·방출·비MLB
+666148,AAA,SI,Sinker,싱커,45.8,90.9,146.2,825,1802,Drake Fellows,FA·방출·비MLB
+666148,AAA,SL,Slider,슬라이더,36.5,81.4,130.9,657,1802,Drake Fellows,FA·방출·비MLB
+666148,AAA,CH,Changeup,체인지업,14.5,84.6,136.1,262,1802,Drake Fellows,FA·방출·비MLB
+666148,AAA,FF,Four-seam FB,포심,3.2,90.8,146.2,58,1802,Drake Fellows,FA·방출·비MLB
+666215,AAA,FF,Four-seam FB,포심,37.6,95.1,153.0,355,943,Forrest Whitley,FA·방출·비MLB
+666215,AAA,FC,Cutter,커터,24.6,89.1,143.4,232,943,Forrest Whitley,FA·방출·비MLB
+666215,AAA,CH,Changeup,체인지업,18.5,85.3,137.3,174,943,Forrest Whitley,FA·방출·비MLB
+666215,AAA,SV,Slurve,슬러브,8.6,84.0,135.1,81,943,Forrest Whitley,FA·방출·비MLB
+666215,AAA,CU,Curveball,커브,7.3,81.1,130.4,69,943,Forrest Whitley,FA·방출·비MLB
+666215,AAA,SI,Sinker,싱커,3.4,95.2,153.2,32,943,Forrest Whitley,FA·방출·비MLB
+666659,AAA,SL,Slider,슬라이더,45.1,86.2,138.7,524,1163,Sauryn Lao,마이너 계약(4A)
+666659,AAA,FF,Four-seam FB,포심,26.2,93.6,150.7,305,1163,Sauryn Lao,마이너 계약(4A)
+666659,AAA,SI,Sinker,싱커,18.2,92.8,149.3,212,1163,Sauryn Lao,마이너 계약(4A)
+666659,AAA,CH,Changeup,체인지업,10.5,87.9,141.5,122,1163,Sauryn Lao,마이너 계약(4A)
+667725,AAA,FC,Cutter,커터,46.2,90.4,145.5,728,1576,Kyle Tyler,FA·방출·비MLB
+667725,AAA,SL,Slider,슬라이더,21.6,82.0,132.0,340,1576,Kyle Tyler,FA·방출·비MLB
+667725,AAA,CU,Curveball,커브,17.0,76.3,122.8,268,1576,Kyle Tyler,FA·방출·비MLB
+667725,AAA,FF,Four-seam FB,포심,5.8,90.4,145.5,92,1576,Kyle Tyler,FA·방출·비MLB
+667725,AAA,SI,Sinker,싱커,5.6,90.4,145.5,88,1576,Kyle Tyler,FA·방출·비MLB
+667725,AAA,CH,Changeup,체인지업,3.8,86.5,139.2,60,1576,Kyle Tyler,FA·방출·비MLB
+668676,AAA,SL,Slider,슬라이더,37.5,84.3,135.6,401,1070,Zach Plesac,FA·방출·비MLB
+668676,AAA,FF,Four-seam FB,포심,35.0,90.5,145.7,374,1070,Zach Plesac,FA·방출·비MLB
+668676,AAA,CH,Changeup,체인지업,16.2,84.0,135.3,173,1070,Zach Plesac,FA·방출·비MLB
+668676,AAA,CU,Curveball,커브,11.4,77.9,125.4,122,1070,Zach Plesac,FA·방출·비MLB
+668831,AAA,FF,Four-seam FB,포심,30.5,91.0,146.5,445,1458,Garrett Stallings,MLB 40인 로스터
+668831,AAA,FC,Cutter,커터,17.8,86.4,139.1,260,1458,Garrett Stallings,MLB 40인 로스터
+668831,AAA,SI,Sinker,싱커,14.6,91.2,146.8,213,1458,Garrett Stallings,MLB 40인 로스터
+668831,AAA,CH,Changeup,체인지업,14.2,81.0,130.3,207,1458,Garrett Stallings,MLB 40인 로스터
+668831,AAA,SL,Slider,슬라이더,12.6,81.1,130.5,184,1458,Garrett Stallings,MLB 40인 로스터
+668831,AAA,CU,Curveball,커브,10.2,79.1,127.3,149,1458,Garrett Stallings,MLB 40인 로스터
+668954,AAA,SL,Slider,슬라이더,31.4,83.4,134.2,673,2144,Curtis Taylor,FA·방출·비MLB
+668954,AAA,FF,Four-seam FB,포심,26.5,93.6,150.7,568,2144,Curtis Taylor,FA·방출·비MLB
+668954,AAA,SI,Sinker,싱커,16.3,92.7,149.2,350,2144,Curtis Taylor,FA·방출·비MLB
+668954,AAA,CH,Changeup,체인지업,15.4,86.4,139.1,331,2144,Curtis Taylor,FA·방출·비MLB
+668954,AAA,FC,Cutter,커터,10.4,87.5,140.9,222,2144,Curtis Taylor,FA·방출·비MLB
+668964,AAA,FF,Four-seam FB,포심,55.4,93.1,149.8,522,942,Tobias Myers,MLB 40인 로스터
+668964,AAA,SL,Slider,슬라이더,19.1,84.7,136.4,180,942,Tobias Myers,MLB 40인 로스터
+668964,AAA,FC,Cutter,커터,12.5,87.1,140.2,118,942,Tobias Myers,MLB 40인 로스터
+668964,AAA,CH,Changeup,체인지업,6.2,79.6,128.0,58,942,Tobias Myers,MLB 40인 로스터
+668964,AAA,CU,Curveball,커브,4.9,76.7,123.5,46,942,Tobias Myers,MLB 40인 로스터
+668964,AAA,FS,Splitter,스플리터,1.9,82.9,133.4,18,942,Tobias Myers,MLB 40인 로스터
+669067,AAA,SI,Sinker,싱커,20.2,88.9,143.1,414,2050,Ryan Webb,마이너 계약(4A)
+669067,AAA,SL,Slider,슬라이더,19.2,82.9,133.5,393,2050,Ryan Webb,마이너 계약(4A)
+669067,AAA,CH,Changeup,체인지업,18.3,81.0,130.4,376,2050,Ryan Webb,마이너 계약(4A)
+669067,AAA,FF,Four-seam FB,포심,17.7,91.0,146.4,363,2050,Ryan Webb,마이너 계약(4A)
+669067,AAA,FC,Cutter,커터,15.2,86.6,139.4,311,2050,Ryan Webb,마이너 계약(4A)
+669067,AAA,CU,Curveball,커브,9.4,78.0,125.5,193,2050,Ryan Webb,마이너 계약(4A)
+669145,AAA,FF,Four-seam FB,포심,21.7,89.5,144.0,437,2013,Bruce Zimmermann,마이너 계약(4A)
+669145,AAA,SI,Sinker,싱커,20.9,89.4,143.8,420,2013,Bruce Zimmermann,마이너 계약(4A)
+669145,AAA,SL,Slider,슬라이더,16.3,82.6,132.9,328,2013,Bruce Zimmermann,마이너 계약(4A)
+669145,AAA,FC,Cutter,커터,15.0,86.2,138.7,301,2013,Bruce Zimmermann,마이너 계약(4A)
+669145,AAA,CU,Curveball,커브,11.6,79.2,127.5,233,2013,Bruce Zimmermann,마이너 계약(4A)
+669145,AAA,FS,Splitter,스플리터,9.9,81.9,131.9,200,2013,Bruce Zimmermann,마이너 계약(4A)
+669145,AAA,CH,Changeup,체인지업,4.7,82.9,133.4,94,2013,Bruce Zimmermann,마이너 계약(4A)
+669310,AAA,CU,Curveball,커브,24.7,81.4,131.0,372,1505,CJ Van Eyk,마이너 계약(4A)
+669310,AAA,FF,Four-seam FB,포심,21.7,93.2,150.0,327,1505,CJ Van Eyk,마이너 계약(4A)
+669310,AAA,CH,Changeup,체인지업,17.1,83.8,134.9,258,1505,CJ Van Eyk,마이너 계약(4A)
+669310,AAA,SI,Sinker,싱커,16.2,92.7,149.2,244,1505,CJ Van Eyk,마이너 계약(4A)
+669310,AAA,SL,Slider,슬라이더,16.0,85.7,138.0,241,1505,CJ Van Eyk,마이너 계약(4A)
+669310,AAA,FC,Cutter,커터,4.1,87.6,141.0,61,1505,CJ Van Eyk,마이너 계약(4A)
+669310,AAA,FA,Fastball,포심,0.1,70.3,113.2,2,1505,CJ Van Eyk,마이너 계약(4A)
+669391,AAA,FF,Four-seam FB,포심,30.6,92.7,149.1,414,1351,Owen White,FA·방출·비MLB
+669391,AAA,ST,Sweeper,스위퍼,19.8,81.1,130.5,268,1351,Owen White,FA·방출·비MLB
+669391,AAA,FC,Cutter,커터,16.9,89.0,143.2,228,1351,Owen White,FA·방출·비MLB
+669391,AAA,SI,Sinker,싱커,11.5,92.2,148.3,155,1351,Owen White,FA·방출·비MLB
+669391,AAA,CH,Changeup,체인지업,10.1,86.2,138.8,137,1351,Owen White,FA·방출·비MLB
+669391,AAA,CU,Curveball,커브,8.2,77.5,124.7,111,1351,Owen White,FA·방출·비MLB
+669391,AAA,SL,Slider,슬라이더,2.8,87.6,140.9,38,1351,Owen White,FA·방출·비MLB
+669422,AAA,FC,Cutter,커터,32.9,90.2,145.1,469,1425,Matt Sauer,마이너 계약(4A)
+669422,AAA,FF,Four-seam FB,포심,21.5,94.6,152.2,307,1425,Matt Sauer,마이너 계약(4A)
+669422,AAA,SI,Sinker,싱커,19.5,94.5,152.2,278,1425,Matt Sauer,마이너 계약(4A)
+669422,AAA,FS,Splitter,스플리터,11.8,86.8,139.7,168,1425,Matt Sauer,마이너 계약(4A)
+669422,AAA,SL,Slider,슬라이더,8.7,83.8,134.8,124,1425,Matt Sauer,마이너 계약(4A)
+669422,AAA,CU,Curveball,커브,5.5,82.7,133.1,79,1425,Matt Sauer,마이너 계약(4A)
+669441,AAA,FF,Four-seam FB,포심,27.0,92.6,149.1,572,2118,Chandler Champlain,FA·방출·비MLB
+669441,AAA,SL,Slider,슬라이더,21.2,87.3,140.4,448,2118,Chandler Champlain,FA·방출·비MLB
+669441,AAA,CU,Curveball,커브,18.4,78.0,125.5,389,2118,Chandler Champlain,FA·방출·비MLB
+669441,AAA,SI,Sinker,싱커,15.6,91.9,147.9,330,2118,Chandler Champlain,FA·방출·비MLB
+669441,AAA,CH,Changeup,체인지업,13.8,82.2,132.3,292,2118,Chandler Champlain,FA·방출·비MLB
+669441,AAA,ST,Sweeper,스위퍼,4.1,81.8,131.6,87,2118,Chandler Champlain,FA·방출·비MLB
+669682,AAA,FF,Four-seam FB,포심,23.4,90.8,146.1,218,930,Morgan McSweeney,마이너 계약(4A)
+669682,AAA,FC,Cutter,커터,18.9,86.5,139.2,176,930,Morgan McSweeney,마이너 계약(4A)
+669682,AAA,SL,Slider,슬라이더,17.4,81.4,130.9,162,930,Morgan McSweeney,마이너 계약(4A)
+669682,AAA,CH,Changeup,체인지업,17.2,83.6,134.6,160,930,Morgan McSweeney,마이너 계약(4A)
+669682,AAA,CU,Curveball,커브,13.7,79.1,127.3,127,930,Morgan McSweeney,마이너 계약(4A)
+669682,AAA,SI,Sinker,싱커,9.2,90.6,145.8,86,930,Morgan McSweeney,마이너 계약(4A)
+669682,AAA,FA,Fastball,포심,0.1,75.5,121.5,1,930,Morgan McSweeney,마이너 계약(4A)
+669721,AAA,FF,Four-seam FB,포심,49.4,90.2,145.2,809,1637,Davis Daniel,FA·방출·비MLB
+669721,AAA,FS,Splitter,스플리터,19.5,84.4,135.9,319,1637,Davis Daniel,FA·방출·비MLB
+669721,AAA,ST,Sweeper,스위퍼,12.0,80.1,128.9,197,1637,Davis Daniel,FA·방출·비MLB
+669721,AAA,SL,Slider,슬라이더,11.7,80.6,129.7,192,1637,Davis Daniel,FA·방출·비MLB
+669721,AAA,CU,Curveball,커브,4.6,74.0,119.1,75,1637,Davis Daniel,FA·방출·비MLB
+669721,AAA,SI,Sinker,싱커,2.0,89.9,144.7,32,1637,Davis Daniel,FA·방출·비MLB
+669721,AAA,CH,Changeup,체인지업,0.8,84.6,136.2,13,1637,Davis Daniel,FA·방출·비MLB
+669947,AAA,FF,Four-seam FB,포심,44.5,93.8,150.9,469,1054,Jesse Scholtens,FA·방출·비MLB
+669947,AAA,SL,Slider,슬라이더,34.1,87.1,140.1,359,1054,Jesse Scholtens,FA·방출·비MLB
+669947,AAA,FS,Splitter,스플리터,8.3,85.0,136.9,88,1054,Jesse Scholtens,FA·방출·비MLB
+669947,AAA,ST,Sweeper,스위퍼,8.2,81.4,131.0,86,1054,Jesse Scholtens,FA·방출·비MLB
+669947,AAA,CU,Curveball,커브,4.2,75.4,121.4,44,1054,Jesse Scholtens,FA·방출·비MLB
+669947,AAA,SI,Sinker,싱커,0.5,92.3,148.5,5,1054,Jesse Scholtens,FA·방출·비MLB
+669947,AAA,CH,Changeup,체인지업,0.3,86.4,139.0,3,1054,Jesse Scholtens,FA·방출·비MLB
+670234,AAA,FF,Four-seam FB,포심,42.0,93.1,149.8,598,1423,Seth Shuman,마이너 계약(4A)
+670234,AAA,FC,Cutter,커터,22.3,86.2,138.7,318,1423,Seth Shuman,마이너 계약(4A)
+670234,AAA,CU,Curveball,커브,11.1,81.4,131.0,158,1423,Seth Shuman,마이너 계약(4A)
+670234,AAA,SI,Sinker,싱커,8.8,93.3,150.2,125,1423,Seth Shuman,마이너 계약(4A)
+670234,AAA,CH,Changeup,체인지업,8.6,88.6,142.6,122,1423,Seth Shuman,마이너 계약(4A)
+670234,AAA,ST,Sweeper,스위퍼,4.6,84.3,135.6,65,1423,Seth Shuman,마이너 계약(4A)
+670234,AAA,SL,Slider,슬라이더,2.6,85.0,136.8,37,1423,Seth Shuman,마이너 계약(4A)
+670766,AAA,SI,Sinker,싱커,26.5,90.4,145.5,444,1677,Darren McCaughan,FA·방출·비MLB
+670766,AAA,ST,Sweeper,스위퍼,23.5,83.1,133.7,394,1677,Darren McCaughan,FA·방출·비MLB
+670766,AAA,FC,Cutter,커터,19.7,88.0,141.6,331,1677,Darren McCaughan,FA·방출·비MLB
+670766,AAA,CH,Changeup,체인지업,17.8,81.3,130.8,298,1677,Darren McCaughan,FA·방출·비MLB
+670766,AAA,FF,Four-seam FB,포심,10.9,90.5,145.7,183,1677,Darren McCaughan,FA·방출·비MLB
+670766,AAA,CU,Curveball,커브,1.6,81.9,131.8,27,1677,Darren McCaughan,FA·방출·비MLB
+670810,AAA,FF,Four-seam FB,포심,42.5,94.5,152.0,404,950,Logan Gillaspie,FA·방출·비MLB
+670810,AAA,CH,Changeup,체인지업,10.5,86.8,139.8,100,950,Logan Gillaspie,FA·방출·비MLB
+670810,AAA,SL,Slider,슬라이더,10.3,86.4,139.0,98,950,Logan Gillaspie,FA·방출·비MLB
+670810,AAA,FC,Cutter,커터,10.1,92.0,148.0,96,950,Logan Gillaspie,FA·방출·비MLB
+670810,AAA,ST,Sweeper,스위퍼,9.9,83.0,133.6,94,950,Logan Gillaspie,FA·방출·비MLB
+670810,AAA,CU,Curveball,커브,9.3,82.4,132.7,88,950,Logan Gillaspie,FA·방출·비MLB
+670810,AAA,SI,Sinker,싱커,7.4,93.1,149.8,70,950,Logan Gillaspie,FA·방출·비MLB
+671109,AAA,FF,Four-seam FB,포심,53.5,92.3,148.5,601,1123,Jake Eder,마이너 계약(4A)
+671109,AAA,CH,Changeup,체인지업,16.8,84.5,135.9,189,1123,Jake Eder,마이너 계약(4A)
+671109,AAA,SL,Slider,슬라이더,14.9,86.0,138.4,167,1123,Jake Eder,마이너 계약(4A)
+671109,AAA,ST,Sweeper,스위퍼,14.7,82.0,132.0,165,1123,Jake Eder,마이너 계약(4A)
+671109,AAA,SI,Sinker,싱커,0.1,92.9,149.5,1,1123,Jake Eder,마이너 계약(4A)
+671212,AAA,FF,Four-seam FB,포심,51.4,98.0,157.8,708,1377,Joe Boyle,MLB 40인 로스터
+671212,AAA,SL,Slider,슬라이더,35.4,90.7,145.9,488,1377,Joe Boyle,MLB 40인 로스터
+671212,AAA,FS,Splitter,스플리터,13.1,92.7,149.3,180,1377,Joe Boyle,MLB 40인 로스터
+671212,AAA,SI,Sinker,싱커,0.1,98.4,158.4,1,1377,Joe Boyle,MLB 40인 로스터
+671936,AAA,FF,Four-seam FB,포심,46.6,93.0,149.7,519,1113,Adam Macko,MLB 40인 로스터
+671936,AAA,SL,Slider,슬라이더,29.2,84.6,136.1,325,1113,Adam Macko,MLB 40인 로스터
+671936,AAA,KC,Knuckle Curve,너클커브,14.5,76.9,123.7,161,1113,Adam Macko,MLB 40인 로스터
+671936,AAA,CH,Changeup,체인지업,9.7,83.5,134.5,108,1113,Adam Macko,MLB 40인 로스터
+672710,AAA,FF,Four-seam FB,포심,37.1,94.7,152.4,552,1489,Roansy Contreras,FA·방출·비MLB
+672710,AAA,SL,Slider,슬라이더,25.2,82.8,133.3,375,1489,Roansy Contreras,FA·방출·비MLB
+672710,AAA,SI,Sinker,싱커,12.9,94.0,151.4,192,1489,Roansy Contreras,FA·방출·비MLB
+672710,AAA,CH,Changeup,체인지업,12.6,87.5,140.8,187,1489,Roansy Contreras,FA·방출·비MLB
+672710,AAA,CU,Curveball,커브,9.1,77.9,125.3,135,1489,Roansy Contreras,FA·방출·비MLB
+672710,AAA,ST,Sweeper,스위퍼,3.2,79.8,128.4,48,1489,Roansy Contreras,FA·방출·비MLB
+673820,AAA,SL,Slider,슬라이더,30.3,83.5,134.4,327,1080,Robinson Piña,FA·방출·비MLB
+673820,AAA,FF,Four-seam FB,포심,24.1,93.3,150.1,260,1080,Robinson Piña,FA·방출·비MLB
+673820,AAA,SI,Sinker,싱커,24.1,92.8,149.4,260,1080,Robinson Piña,FA·방출·비MLB
+673820,AAA,FS,Splitter,스플리터,21.0,84.2,135.5,227,1080,Robinson Piña,FA·방출·비MLB
+673820,AAA,CU,Curveball,커브,0.6,77.7,125.1,6,1080,Robinson Piña,FA·방출·비MLB
+674072,AAA,FF,Four-seam FB,포심,39.8,89.0,143.2,380,955,Tommy Henry,FA·방출·비MLB
+674072,AAA,SL,Slider,슬라이더,21.9,83.8,134.8,209,955,Tommy Henry,FA·방출·비MLB
+674072,AAA,CU,Curveball,커브,17.4,77.4,124.6,166,955,Tommy Henry,FA·방출·비MLB
+674072,AAA,CH,Changeup,체인지업,15.6,81.8,131.6,149,955,Tommy Henry,FA·방출·비MLB
+674072,AAA,SI,Sinker,싱커,5.3,88.9,143.1,51,955,Tommy Henry,FA·방출·비MLB
+674681,AAA,FF,Four-seam FB,포심,31.0,88.5,142.5,516,1662,Michael Plassmeyer,FA·방출·비MLB
+674681,AAA,SL,Slider,슬라이더,19.7,76.4,123.0,328,1662,Michael Plassmeyer,FA·방출·비MLB
+674681,AAA,SI,Sinker,싱커,17.4,88.4,142.3,289,1662,Michael Plassmeyer,FA·방출·비MLB
+674681,AAA,CH,Changeup,체인지업,16.8,83.1,133.7,279,1662,Michael Plassmeyer,FA·방출·비MLB
+674681,AAA,FC,Cutter,커터,15.0,85.0,136.8,250,1662,Michael Plassmeyer,FA·방출·비MLB
+674841,AAA,FF,Four-seam FB,포심,27.7,91.5,147.2,560,2022,Andrew Alvarez,MLB 40인 로스터
+674841,AAA,CU,Curveball,커브,22.5,83.0,133.6,455,2022,Andrew Alvarez,MLB 40인 로스터
+674841,AAA,SL,Slider,슬라이더,21.6,83.5,134.4,436,2022,Andrew Alvarez,MLB 40인 로스터
+674841,AAA,CH,Changeup,체인지업,14.1,85.9,138.2,286,2022,Andrew Alvarez,MLB 40인 로스터
+674841,AAA,SI,Sinker,싱커,13.4,91.1,146.7,271,2022,Andrew Alvarez,MLB 40인 로스터
+674841,AAA,CS,Slow Curve,슬로우커브,0.7,78.3,126.0,14,2022,Andrew Alvarez,MLB 40인 로스터
+675375,AAA,KN,Knuckleball,너클볼,33.9,83.6,134.6,522,1541,Cory Lewis,마이너 유망주(25세↓)
+675375,AAA,FF,Four-seam FB,포심,28.4,90.0,144.8,438,1541,Cory Lewis,마이너 유망주(25세↓)
+675375,AAA,SL,Slider,슬라이더,16.4,80.8,130.0,253,1541,Cory Lewis,마이너 유망주(25세↓)
+675375,AAA,CU,Curveball,커브,11.1,79.5,128.0,171,1541,Cory Lewis,마이너 유망주(25세↓)
+675375,AAA,FC,Cutter,커터,6.6,86.4,139.1,102,1541,Cory Lewis,마이너 유망주(25세↓)
+675375,AAA,CH,Changeup,체인지업,3.6,81.8,131.7,55,1541,Cory Lewis,마이너 유망주(25세↓)
+675540,AAA,FF,Four-seam FB,포심,55.6,91.3,146.9,479,861,Xzavion Curry,FA·방출·비MLB
+675540,AAA,SL,Slider,슬라이더,23.2,82.5,132.7,200,861,Xzavion Curry,FA·방출·비MLB
+675540,AAA,CU,Curveball,커브,10.7,73.6,118.4,92,861,Xzavion Curry,FA·방출·비MLB
+675540,AAA,FS,Splitter,스플리터,8.2,85.2,137.0,71,861,Xzavion Curry,FA·방출·비MLB
+675540,AAA,ST,Sweeper,스위퍼,2.1,79.4,127.8,18,861,Xzavion Curry,FA·방출·비MLB
+675540,AAA,SI,Sinker,싱커,0.1,87.7,141.2,1,861,Xzavion Curry,FA·방출·비MLB
+676206,AAA,FF,Four-seam FB,포심,31.8,95.6,153.9,347,1091,Freddy Tarnok,FA·방출·비MLB
+676206,AAA,SL,Slider,슬라이더,28.3,85.8,138.1,309,1091,Freddy Tarnok,FA·방출·비MLB
+676206,AAA,CH,Changeup,체인지업,14.9,83.4,134.2,163,1091,Freddy Tarnok,FA·방출·비MLB
+676206,AAA,CU,Curveball,커브,12.8,79.2,127.4,140,1091,Freddy Tarnok,FA·방출·비MLB
+676206,AAA,SI,Sinker,싱커,12.1,94.2,151.6,132,1091,Freddy Tarnok,FA·방출·비MLB
+676265,AAA,FF,Four-seam FB,포심,52.7,91.5,147.3,717,1361,Cory Abbott,FA·방출·비MLB
+676265,AAA,KC,Knuckle Curve,너클커브,31.9,84.1,135.3,434,1361,Cory Abbott,FA·방출·비MLB
+676265,AAA,ST,Sweeper,스위퍼,10.8,84.0,135.2,147,1361,Cory Abbott,FA·방출·비MLB
+676265,AAA,SL,Slider,슬라이더,4.5,87.1,140.2,61,1361,Cory Abbott,FA·방출·비MLB
+676265,AAA,SI,Sinker,싱커,0.1,88.9,143.1,1,1361,Cory Abbott,FA·방출·비MLB
+676265,AAA,FA,Fastball,포심,0.1,72.2,116.1,1,1361,Cory Abbott,FA·방출·비MLB
+676272,AAA,FF,Four-seam FB,포심,32.0,98.1,157.9,533,1665,Bobby Miller,MLB 40인 로스터
+676272,AAA,SI,Sinker,싱커,21.2,98.0,157.7,353,1665,Bobby Miller,MLB 40인 로스터
+676272,AAA,CU,Curveball,커브,20.1,80.2,129.1,335,1665,Bobby Miller,MLB 40인 로스터
+676272,AAA,CH,Changeup,체인지업,13.9,86.7,139.5,231,1665,Bobby Miller,MLB 40인 로스터
+676272,AAA,SL,Slider,슬라이더,12.6,90.6,145.8,210,1665,Bobby Miller,MLB 40인 로스터
+676272,AAA,ST,Sweeper,스위퍼,0.2,82.4,132.6,3,1665,Bobby Miller,MLB 40인 로스터
+676345,AAA,FF,Four-seam FB,포심,39.9,90.5,145.7,533,1336,Aaron Brown,FA·방출·비MLB
+676345,AAA,CH,Changeup,체인지업,20.1,80.1,128.9,268,1336,Aaron Brown,FA·방출·비MLB
+676345,AAA,FC,Cutter,커터,15.3,86.3,138.8,204,1336,Aaron Brown,FA·방출·비MLB
+676345,AAA,SL,Slider,슬라이더,12.9,80.3,129.3,172,1336,Aaron Brown,FA·방출·비MLB
+676345,AAA,CU,Curveball,커브,11.9,77.4,124.5,159,1336,Aaron Brown,FA·방출·비MLB
+676498,AAA,FC,Cutter,커터,34.0,87.2,140.4,528,1555,Alex Cornwell,마이너 계약(4A)
+676498,AAA,FF,Four-seam FB,포심,29.3,91.8,147.7,456,1555,Alex Cornwell,마이너 계약(4A)
+676498,AAA,CU,Curveball,커브,23.8,79.3,127.6,370,1555,Alex Cornwell,마이너 계약(4A)
+676498,AAA,CH,Changeup,체인지업,8.3,84.9,136.7,129,1555,Alex Cornwell,마이너 계약(4A)
+676498,AAA,SI,Sinker,싱커,4.6,91.5,147.2,72,1555,Alex Cornwell,마이너 계약(4A)
+676606,AAA,FF,Four-seam FB,포심,55.8,91.7,147.6,666,1193,Nick Margevicius,FA·방출·비MLB
+676606,AAA,FC,Cutter,커터,21.0,88.4,142.3,250,1193,Nick Margevicius,FA·방출·비MLB
+676606,AAA,SV,Slurve,슬러브,10.2,79.0,127.2,122,1193,Nick Margevicius,FA·방출·비MLB
+676606,AAA,FS,Splitter,스플리터,10.1,81.8,131.6,121,1193,Nick Margevicius,FA·방출·비MLB
+676606,AAA,SL,Slider,슬라이더,2.8,85.2,137.1,34,1193,Nick Margevicius,FA·방출·비MLB
+676768,AAA,SI,Sinker,싱커,44.2,90.7,146.0,725,1642,Andrew Quezada,FA·방출·비MLB
+676768,AAA,CH,Changeup,체인지업,17.9,84.6,136.2,294,1642,Andrew Quezada,FA·방출·비MLB
+676768,AAA,SL,Slider,슬라이더,17.1,80.8,130.0,281,1642,Andrew Quezada,FA·방출·비MLB
+676768,AAA,FF,Four-seam FB,포심,11.6,91.7,147.5,191,1642,Andrew Quezada,FA·방출·비MLB
+676768,AAA,CU,Curveball,커브,8.0,75.9,122.2,131,1642,Andrew Quezada,FA·방출·비MLB
+676768,AAA,ST,Sweeper,스위퍼,0.8,78.0,125.6,13,1642,Andrew Quezada,FA·방출·비MLB
+676768,AAA,FC,Cutter,커터,0.4,89.2,143.6,7,1642,Andrew Quezada,FA·방출·비MLB
+676785,AAA,FF,Four-seam FB,포심,47.0,92.6,149.0,594,1265,Bryce Conley,마이너 계약(4A)
+676785,AAA,SL,Slider,슬라이더,24.9,85.7,138.0,315,1265,Bryce Conley,마이너 계약(4A)
+676785,AAA,CU,Curveball,커브,19.8,78.8,126.8,250,1265,Bryce Conley,마이너 계약(4A)
+676785,AAA,FC,Cutter,커터,5.5,88.2,141.9,69,1265,Bryce Conley,마이너 계약(4A)
+676785,AAA,CH,Changeup,체인지업,2.8,83.4,134.2,36,1265,Bryce Conley,마이너 계약(4A)
+676785,AAA,ST,Sweeper,스위퍼,0.1,80.4,129.4,1,1265,Bryce Conley,마이너 계약(4A)
+676917,AAA,KC,Knuckle Curve,너클커브,34.4,84.3,135.6,370,1077,Cade Cavalli,MLB 40인 로스터
+676917,AAA,FF,Four-seam FB,포심,30.2,95.9,154.3,325,1077,Cade Cavalli,MLB 40인 로스터
+676917,AAA,CH,Changeup,체인지업,13.6,88.1,141.7,146,1077,Cade Cavalli,MLB 40인 로스터
+676917,AAA,SI,Sinker,싱커,12.5,95.6,153.9,135,1077,Cade Cavalli,MLB 40인 로스터
+676917,AAA,FC,Cutter,커터,9.3,93.0,149.7,100,1077,Cade Cavalli,MLB 40인 로스터
+676917,AAA,SL,Slider,슬라이더,0.1,86.8,139.8,1,1077,Cade Cavalli,MLB 40인 로스터
+677976,AAA,SI,Sinker,싱커,32.1,91.6,147.4,577,1798,Randy Dobnak,MLB 40인 로스터
+677976,AAA,SL,Slider,슬라이더,22.7,82.2,132.2,409,1798,Randy Dobnak,MLB 40인 로스터
+677976,AAA,CH,Changeup,체인지업,16.7,85.1,137.0,300,1798,Randy Dobnak,MLB 40인 로스터
+677976,AAA,FF,Four-seam FB,포심,14.8,92.5,148.9,266,1798,Randy Dobnak,MLB 40인 로스터
+677976,AAA,ST,Sweeper,스위퍼,13.7,82.7,133.1,246,1798,Randy Dobnak,MLB 40인 로스터
+678016,AAA,FF,Four-seam FB,포심,43.0,92.0,148.0,418,971,Ian Bedell,FA·방출·비MLB
+678016,AAA,SL,Slider,슬라이더,34.5,81.6,131.3,335,971,Ian Bedell,FA·방출·비MLB
+678016,AAA,FC,Cutter,커터,11.6,86.7,139.6,113,971,Ian Bedell,FA·방출·비MLB
+678016,AAA,CH,Changeup,체인지업,10.8,85.1,137.0,105,971,Ian Bedell,FA·방출·비MLB
+678316,AAA,FF,Four-seam FB,포심,56.8,91.4,147.1,852,1499,Omar Cruz,마이너 계약(4A)
+678316,AAA,CH,Changeup,체인지업,31.4,81.0,130.4,470,1499,Omar Cruz,마이너 계약(4A)
+678316,AAA,CU,Curveball,커브,10.3,76.1,122.5,154,1499,Omar Cruz,마이너 계약(4A)
+678316,AAA,SL,Slider,슬라이더,1.5,80.1,129.0,22,1499,Omar Cruz,마이너 계약(4A)
+678316,AAA,SI,Sinker,싱커,0.1,93.3,150.1,1,1499,Omar Cruz,마이너 계약(4A)
+679712,AAA,FF,Four-seam FB,포심,34.8,89.5,144.1,523,1501,Lael Lockhart,마이너 계약(4A)
+679712,AAA,SL,Slider,슬라이더,21.8,83.8,134.9,327,1501,Lael Lockhart,마이너 계약(4A)
+679712,AAA,FS,Splitter,스플리터,16.9,81.3,130.8,254,1501,Lael Lockhart,마이너 계약(4A)
+679712,AAA,CU,Curveball,커브,14.9,77.8,125.2,223,1501,Lael Lockhart,마이너 계약(4A)
+679712,AAA,SI,Sinker,싱커,11.5,89.4,143.9,173,1501,Lael Lockhart,마이너 계약(4A)
+679712,AAA,FC,Cutter,커터,0.1,81.4,131.0,1,1501,Lael Lockhart,마이너 계약(4A)
+679883,AAA,CU,Curveball,커브,36.8,81.7,131.5,341,927,Luinder Avila,MLB 40인 로스터
+679883,AAA,FF,Four-seam FB,포심,28.6,95.0,152.8,265,927,Luinder Avila,MLB 40인 로스터
+679883,AAA,SI,Sinker,싱커,22.0,95.1,153.0,204,927,Luinder Avila,MLB 40인 로스터
+679883,AAA,CH,Changeup,체인지업,9.5,88.1,141.8,88,927,Luinder Avila,MLB 40인 로스터
+679883,AAA,SL,Slider,슬라이더,3.1,84.5,136.0,29,927,Luinder Avila,MLB 40인 로스터
+679928,AAA,CH,Changeup,체인지업,30.8,79.8,128.5,422,1369,Evan McKendry,FA·방출·비MLB
+679928,AAA,FF,Four-seam FB,포심,28.8,90.8,146.2,394,1369,Evan McKendry,FA·방출·비MLB
+679928,AAA,FC,Cutter,커터,17.6,84.7,136.3,241,1369,Evan McKendry,FA·방출·비MLB
+679928,AAA,ST,Sweeper,스위퍼,13.3,74.6,120.0,182,1369,Evan McKendry,FA·방출·비MLB
+679928,AAA,SI,Sinker,싱커,9.5,89.8,144.5,130,1369,Evan McKendry,FA·방출·비MLB
+680232,AAA,FF,Four-seam FB,포심,30.5,90.3,145.3,547,1791,Jackson Wolf,마이너 계약(4A)
+680232,AAA,FC,Cutter,커터,18.5,84.6,136.1,331,1791,Jackson Wolf,마이너 계약(4A)
+680232,AAA,SL,Slider,슬라이더,16.8,78.1,125.7,301,1791,Jackson Wolf,마이너 계약(4A)
+680232,AAA,SI,Sinker,싱커,16.6,89.9,144.7,298,1791,Jackson Wolf,마이너 계약(4A)
+680232,AAA,CU,Curveball,커브,9.7,75.4,121.4,173,1791,Jackson Wolf,마이너 계약(4A)
+680232,AAA,CH,Changeup,체인지업,7.9,85.9,138.2,141,1791,Jackson Wolf,마이너 계약(4A)
+680436,AAA,SL,Slider,슬라이더,45.0,79.2,127.5,435,966,Trenton Wallace,FA·방출·비MLB
+680436,AAA,SI,Sinker,싱커,32.3,88.0,141.6,312,966,Trenton Wallace,FA·방출·비MLB
+680436,AAA,CH,Changeup,체인지업,14.2,79.7,128.3,137,966,Trenton Wallace,FA·방출·비MLB
+680436,AAA,FC,Cutter,커터,8.2,84.0,135.2,79,966,Trenton Wallace,FA·방출·비MLB
+680436,AAA,CU,Curveball,커브,0.2,77.1,124.0,2,966,Trenton Wallace,FA·방출·비MLB
+680436,AAA,FS,Splitter,스플리터,0.1,75.0,120.7,1,966,Trenton Wallace,FA·방출·비MLB
+680572,AAA,SI,Sinker,싱커,35.2,90.7,146.0,506,1437,Adam Kloffenstein,마이너 유망주(25세↓)
+680572,AAA,ST,Sweeper,스위퍼,20.3,79.9,128.6,292,1437,Adam Kloffenstein,마이너 유망주(25세↓)
+680572,AAA,FC,Cutter,커터,20.1,87.7,141.2,289,1437,Adam Kloffenstein,마이너 유망주(25세↓)
+680572,AAA,CH,Changeup,체인지업,18.0,86.2,138.8,258,1437,Adam Kloffenstein,마이너 유망주(25세↓)
+680572,AAA,FF,Four-seam FB,포심,4.9,91.9,147.9,71,1437,Adam Kloffenstein,마이너 유망주(25세↓)
+680572,AAA,CU,Curveball,커브,1.5,76.2,122.6,21,1437,Adam Kloffenstein,마이너 유망주(25세↓)
+680604,AAA,SI,Sinker,싱커,32.1,93.1,149.8,650,2022,Blas Castaño,마이너 계약(4A)
+680604,AAA,ST,Sweeper,스위퍼,28.9,82.1,132.1,585,2022,Blas Castaño,마이너 계약(4A)
+680604,AAA,FC,Cutter,커터,20.7,89.2,143.6,419,2022,Blas Castaño,마이너 계약(4A)
+680604,AAA,CH,Changeup,체인지업,15.3,87.7,141.2,309,2022,Blas Castaño,마이너 계약(4A)
+680604,AAA,FF,Four-seam FB,포심,2.9,93.4,150.4,59,2022,Blas Castaño,마이너 계약(4A)
+680691,AAA,FF,Four-seam FB,포심,52.7,93.0,149.6,484,919,Justin Jarvis,FA·방출·비MLB
+680691,AAA,FC,Cutter,커터,19.9,88.9,143.1,183,919,Justin Jarvis,FA·방출·비MLB
+680691,AAA,FS,Splitter,스플리터,18.6,83.6,134.6,171,919,Justin Jarvis,FA·방출·비MLB
+680691,AAA,CU,Curveball,커브,6.3,75.7,121.8,58,919,Justin Jarvis,FA·방출·비MLB
+680691,AAA,ST,Sweeper,스위퍼,2.5,84.5,136.1,23,919,Justin Jarvis,FA·방출·비MLB
+680951,AAA,FF,Four-seam FB,포심,36.6,90.7,146.0,555,1518,Doug Nikhazy,마이너 계약(4A)
+680951,AAA,SL,Slider,슬라이더,29.1,86.8,139.7,441,1518,Doug Nikhazy,마이너 계약(4A)
+680951,AAA,CH,Changeup,체인지업,14.0,83.1,133.8,212,1518,Doug Nikhazy,마이너 계약(4A)
+680951,AAA,CU,Curveball,커브,11.9,78.8,126.8,181,1518,Doug Nikhazy,마이너 계약(4A)
+680951,AAA,ST,Sweeper,스위퍼,8.4,81.8,131.6,127,1518,Doug Nikhazy,마이너 계약(4A)
+680951,AAA,SI,Sinker,싱커,0.1,88.1,141.7,1,1518,Doug Nikhazy,마이너 계약(4A)
+680951,AAA,FA,Fastball,포심,0.1,77.2,124.3,1,1518,Doug Nikhazy,마이너 계약(4A)
+681751,AAA,FF,Four-seam FB,포심,51.5,93.0,149.6,904,1754,Lazaro Estrada,마이너 계약(4A)
+681751,AAA,SL,Slider,슬라이더,26.3,85.5,137.6,461,1754,Lazaro Estrada,마이너 계약(4A)
+681751,AAA,CU,Curveball,커브,13.8,74.9,120.6,242,1754,Lazaro Estrada,마이너 계약(4A)
+681751,AAA,FS,Splitter,스플리터,8.3,83.6,134.5,146,1754,Lazaro Estrada,마이너 계약(4A)
+681867,AAA,CH,Changeup,체인지업,29.5,84.5,135.9,328,1110,Cooper Criswell,MLB 40인 로스터
+681867,AAA,SI,Sinker,싱커,28.2,89.5,144.0,313,1110,Cooper Criswell,MLB 40인 로스터
+681867,AAA,FC,Cutter,커터,24.2,86.9,139.8,269,1110,Cooper Criswell,MLB 40인 로스터
+681867,AAA,ST,Sweeper,스위퍼,18.0,76.6,123.3,200,1110,Cooper Criswell,MLB 40인 로스터
+681890,AAA,FF,Four-seam FB,포심,35.0,94.6,152.2,269,769,Troy Watson,FA·방출·비MLB
+681890,AAA,ST,Sweeper,스위퍼,25.5,82.6,133.0,196,769,Troy Watson,FA·방출·비MLB
+681890,AAA,FC,Cutter,커터,16.3,87.3,140.5,125,769,Troy Watson,FA·방출·비MLB
+681890,AAA,SI,Sinker,싱커,12.6,93.4,150.4,97,769,Troy Watson,FA·방출·비MLB
+681890,AAA,CH,Changeup,체인지업,10.7,85.6,137.7,82,769,Troy Watson,FA·방출·비MLB
+682044,AAA,ST,Sweeper,스위퍼,39.7,78.8,126.7,865,2177,Sean Boyle,FA·방출·비MLB
+682044,AAA,SI,Sinker,싱커,29.1,90.1,145.1,633,2177,Sean Boyle,FA·방출·비MLB
+682044,AAA,CH,Changeup,체인지업,23.3,85.9,138.2,508,2177,Sean Boyle,FA·방출·비MLB
+682044,AAA,FF,Four-seam FB,포심,6.4,90.5,145.7,140,2177,Sean Boyle,FA·방출·비MLB
+682044,AAA,FC,Cutter,커터,1.4,88.7,142.7,31,2177,Sean Boyle,FA·방출·비MLB
+682077,AAA,SI,Sinker,싱커,33.2,90.8,146.2,484,1460,Gabe Mosser,FA·방출·비MLB
+682077,AAA,ST,Sweeper,스위퍼,23.6,80.4,129.4,344,1460,Gabe Mosser,FA·방출·비MLB
+682077,AAA,FC,Cutter,커터,21.2,87.9,141.5,309,1460,Gabe Mosser,FA·방출·비MLB
+682077,AAA,SL,Slider,슬라이더,14.7,85.0,136.8,215,1460,Gabe Mosser,FA·방출·비MLB
+682077,AAA,KN,Knuckleball,너클볼,3.9,81.2,130.7,57,1460,Gabe Mosser,FA·방출·비MLB
+682077,AAA,FF,Four-seam FB,포심,2.7,90.8,146.1,40,1460,Gabe Mosser,FA·방출·비MLB
+682077,AAA,CH,Changeup,체인지업,0.8,85.9,138.2,11,1460,Gabe Mosser,FA·방출·비MLB
+682989,AAA,SI,Sinker,싱커,45.0,94.3,151.8,651,1446,Victor Mederos,MLB 40인 로스터
+682989,AAA,SL,Slider,슬라이더,37.6,88.5,142.5,544,1446,Victor Mederos,MLB 40인 로스터
+682989,AAA,ST,Sweeper,스위퍼,12.2,82.0,131.9,177,1446,Victor Mederos,MLB 40인 로스터
+682989,AAA,CH,Changeup,체인지업,5.0,86.9,139.9,72,1446,Victor Mederos,MLB 40인 로스터
+682989,AAA,FF,Four-seam FB,포심,0.1,92.7,149.3,2,1446,Victor Mederos,MLB 40인 로스터
+682995,AAA,FF,Four-seam FB,포심,56.4,93.0,149.7,725,1286,Hunter Barco,MLB 40인 로스터
+682995,AAA,SL,Slider,슬라이더,26.8,81.6,131.4,345,1286,Hunter Barco,MLB 40인 로스터
+682995,AAA,FS,Splitter,스플리터,11.6,84.1,135.4,149,1286,Hunter Barco,MLB 40인 로스터
+682995,AAA,FC,Cutter,커터,4.2,85.1,137.0,54,1286,Hunter Barco,MLB 40인 로스터
+682995,AAA,CH,Changeup,체인지업,0.6,86.6,139.3,8,1286,Hunter Barco,MLB 40인 로스터
+682995,AAA,ST,Sweeper,스위퍼,0.4,82.8,133.2,5,1286,Hunter Barco,MLB 40인 로스터
+683155,AAA,FF,Four-seam FB,포심,41.3,92.6,149.0,527,1276,Joey Estes,마이너 유망주(25세↓)
+683155,AAA,ST,Sweeper,스위퍼,19.9,78.1,125.7,254,1276,Joey Estes,마이너 유망주(25세↓)
+683155,AAA,SL,Slider,슬라이더,16.1,83.0,133.6,205,1276,Joey Estes,마이너 유망주(25세↓)
+683155,AAA,SI,Sinker,싱커,13.8,91.5,147.3,176,1276,Joey Estes,마이너 유망주(25세↓)
+683155,AAA,CH,Changeup,체인지업,8.9,85.8,138.1,114,1276,Joey Estes,마이너 유망주(25세↓)
+683627,AAA,FF,Four-seam FB,포심,57.9,94.9,152.7,766,1322,Anthony Molina,MLB 40인 로스터
+683627,AAA,SL,Slider,슬라이더,19.7,87.4,140.6,260,1322,Anthony Molina,MLB 40인 로스터
+683627,AAA,CH,Changeup,체인지업,16.3,85.9,138.3,215,1322,Anthony Molina,MLB 40인 로스터
+683627,AAA,CU,Curveball,커브,3.9,82.8,133.2,52,1322,Anthony Molina,MLB 40인 로스터
+683627,AAA,FC,Cutter,커터,1.9,91.4,147.1,25,1322,Anthony Molina,MLB 40인 로스터
+683627,AAA,SI,Sinker,싱커,0.3,94.2,151.6,4,1322,Anthony Molina,MLB 40인 로스터
+683742,AAA,FF,Four-seam FB,포심,52.1,95.3,153.4,478,918,Jose Franco,MLB 40인 로스터
+683742,AAA,SL,Slider,슬라이더,39.0,84.5,136.0,358,918,Jose Franco,MLB 40인 로스터
+683742,AAA,CH,Changeup,체인지업,8.8,88.9,143.1,81,918,Jose Franco,MLB 40인 로스터
+683742,AAA,SI,Sinker,싱커,0.1,96.0,154.5,1,918,Jose Franco,MLB 40인 로스터
+685068,AAA,FF,Four-seam FB,포심,54.0,92.6,149.1,816,1510,Carson Ragsdale,FA·방출·비MLB
+685068,AAA,CU,Curveball,커브,29.5,79.0,127.1,445,1510,Carson Ragsdale,FA·방출·비MLB
+685068,AAA,FS,Splitter,스플리터,8.5,86.9,139.8,128,1510,Carson Ragsdale,FA·방출·비MLB
+685068,AAA,SL,Slider,슬라이더,7.0,86.7,139.5,106,1510,Carson Ragsdale,FA·방출·비MLB
+685068,AAA,SI,Sinker,싱커,1.0,91.9,147.9,15,1510,Carson Ragsdale,FA·방출·비MLB
+686249,AAA,FF,Four-seam FB,포심,31.6,92.5,148.8,570,1806,Nathan Wiles,FA·방출·비MLB
+686249,AAA,FC,Cutter,커터,31.3,85.7,137.9,565,1806,Nathan Wiles,FA·방출·비MLB
+686249,AAA,CH,Changeup,체인지업,29.5,83.4,134.2,533,1806,Nathan Wiles,FA·방출·비MLB
+686249,AAA,SL,Slider,슬라이더,6.5,80.8,130.0,118,1806,Nathan Wiles,FA·방출·비MLB
+686249,AAA,SI,Sinker,싱커,1.1,90.8,146.2,20,1806,Nathan Wiles,FA·방출·비MLB
+686599,AAA,FF,Four-seam FB,포심,44.3,92.4,148.7,647,1462,Kyle Brnovich,FA·방출·비MLB
+686599,AAA,KC,Knuckle Curve,너클커브,26.1,83.3,134.0,381,1462,Kyle Brnovich,FA·방출·비MLB
+686599,AAA,CH,Changeup,체인지업,14.4,84.9,136.7,210,1462,Kyle Brnovich,FA·방출·비MLB
+686599,AAA,SL,Slider,슬라이더,6.5,85.9,138.2,95,1462,Kyle Brnovich,FA·방출·비MLB
+686599,AAA,SI,Sinker,싱커,4.6,91.8,147.8,67,1462,Kyle Brnovich,FA·방출·비MLB
+686599,AAA,FC,Cutter,커터,4.2,89.7,144.3,62,1462,Kyle Brnovich,FA·방출·비MLB
+686610,AAA,FF,Four-seam FB,포심,62.3,91.6,147.5,682,1095,Ken Waldichuk,마이너 계약(4A)
+686610,AAA,CH,Changeup,체인지업,13.8,83.3,134.0,151,1095,Ken Waldichuk,마이너 계약(4A)
+686610,AAA,CU,Curveball,커브,13.2,79.0,127.2,144,1095,Ken Waldichuk,마이너 계약(4A)
+686610,AAA,ST,Sweeper,스위퍼,10.7,80.9,130.2,117,1095,Ken Waldichuk,마이너 계약(4A)
+686610,AAA,SI,Sinker,싱커,0.1,93.7,150.8,1,1095,Ken Waldichuk,마이너 계약(4A)
+686678,AAA,FF,Four-seam FB,포심,39.6,92.2,148.4,745,1882,Chase Solesky,마이너 계약(4A)
+686678,AAA,ST,Sweeper,스위퍼,14.2,81.0,130.3,267,1882,Chase Solesky,마이너 계약(4A)
+686678,AAA,CU,Curveball,커브,13.4,78.3,126.0,252,1882,Chase Solesky,마이너 계약(4A)
+686678,AAA,CH,Changeup,체인지업,13.4,86.2,138.8,253,1882,Chase Solesky,마이너 계약(4A)
+686678,AAA,SI,Sinker,싱커,10.8,91.0,146.5,204,1882,Chase Solesky,마이너 계약(4A)
+686678,AAA,FC,Cutter,커터,8.5,88.4,142.2,160,1882,Chase Solesky,마이너 계약(4A)
+686678,AAA,SL,Slider,슬라이더,0.1,79.9,128.6,1,1882,Chase Solesky,마이너 계약(4A)
+686790,AAA,SI,Sinker,싱커,48.6,93.1,149.9,1123,2310,Trevor McDonald,MLB 40인 로스터
+686790,AAA,SL,Slider,슬라이더,33.5,83.5,134.4,774,2310,Trevor McDonald,MLB 40인 로스터
+686790,AAA,CH,Changeup,체인지업,7.8,85.5,137.6,181,2310,Trevor McDonald,MLB 40인 로스터
+686790,AAA,FF,Four-seam FB,포심,7.2,93.5,150.5,167,2310,Trevor McDonald,MLB 40인 로스터
+686790,AAA,FC,Cutter,커터,2.8,86.9,139.9,65,2310,Trevor McDonald,MLB 40인 로스터
+686826,AAA,FF,Four-seam FB,포심,37.7,93.4,150.3,542,1437,Bryce Jarvis,마이너 계약(4A)
+686826,AAA,SL,Slider,슬라이더,28.7,84.5,136.0,412,1437,Bryce Jarvis,마이너 계약(4A)
+686826,AAA,CH,Changeup,체인지업,19.8,81.7,131.5,285,1437,Bryce Jarvis,마이너 계약(4A)
+686826,AAA,SI,Sinker,싱커,5.8,92.2,148.3,84,1437,Bryce Jarvis,마이너 계약(4A)
+686826,AAA,FC,Cutter,커터,4.2,88.9,143.1,61,1437,Bryce Jarvis,마이너 계약(4A)
+686826,AAA,CU,Curveball,커브,3.7,82.6,132.9,53,1437,Bryce Jarvis,마이너 계약(4A)
+686930,AAA,FF,Four-seam FB,포심,58.3,94.1,151.5,1268,2176,Mason Barnett,MLB 40인 로스터
+686930,AAA,ST,Sweeper,스위퍼,21.6,85.2,137.1,469,2176,Mason Barnett,MLB 40인 로스터
+686930,AAA,CH,Changeup,체인지업,10.8,84.9,136.6,234,2176,Mason Barnett,MLB 40인 로스터
+686930,AAA,CU,Curveball,커브,9.3,78.1,125.6,203,2176,Mason Barnett,MLB 40인 로스터
+686930,AAA,SL,Slider,슬라이더,0.1,86.4,139.1,2,2176,Mason Barnett,MLB 40인 로스터
+687003,AAA,CH,Changeup,체인지업,39.2,84.3,135.7,584,1489,Brian Van Belle,마이너 계약(4A)
+687003,AAA,SI,Sinker,싱커,29.6,90.2,145.2,440,1489,Brian Van Belle,마이너 계약(4A)
+687003,AAA,ST,Sweeper,스위퍼,12.5,81.0,130.3,186,1489,Brian Van Belle,마이너 계약(4A)
+687003,AAA,SL,Slider,슬라이더,9.8,85.6,137.7,146,1489,Brian Van Belle,마이너 계약(4A)
+687003,AAA,FF,Four-seam FB,포심,8.9,90.7,146.0,133,1489,Brian Van Belle,마이너 계약(4A)
+687075,AAA,FF,Four-seam FB,포심,25.8,96.7,155.6,516,2002,Brandon Sproat,MLB 40인 로스터
+687075,AAA,SI,Sinker,싱커,21.3,95.7,154.0,426,2002,Brandon Sproat,MLB 40인 로스터
+687075,AAA,ST,Sweeper,스위퍼,16.0,84.3,135.7,320,2002,Brandon Sproat,MLB 40인 로스터
+687075,AAA,SL,Slider,슬라이더,15.2,88.2,142.0,304,2002,Brandon Sproat,MLB 40인 로스터
+687075,AAA,CH,Changeup,체인지업,15.0,90.6,145.9,300,2002,Brandon Sproat,MLB 40인 로스터
+687075,AAA,CU,Curveball,커브,6.8,80.2,129.1,136,2002,Brandon Sproat,MLB 40인 로스터
+687134,AAA,FF,Four-seam FB,포심,52.3,94.0,151.3,593,1133,Bradley Blalock,FA·방출·비MLB
+687134,AAA,SL,Slider,슬라이더,16.8,85.4,137.4,190,1133,Bradley Blalock,FA·방출·비MLB
+687134,AAA,FS,Splitter,스플리터,14.4,85.9,138.3,163,1133,Bradley Blalock,FA·방출·비MLB
+687134,AAA,CU,Curveball,커브,9.1,80.3,129.2,103,1133,Bradley Blalock,FA·방출·비MLB
+687134,AAA,FC,Cutter,커터,7.4,88.8,142.9,84,1133,Bradley Blalock,FA·방출·비MLB
+687223,AAA,FF,Four-seam FB,포심,56.9,91.0,146.4,764,1343,Carson Palmquist,마이너 유망주(25세↓)
+687223,AAA,ST,Sweeper,스위퍼,19.2,74.2,119.5,258,1343,Carson Palmquist,마이너 유망주(25세↓)
+687223,AAA,FC,Cutter,커터,14.3,82.3,132.5,192,1343,Carson Palmquist,마이너 유망주(25세↓)
+687223,AAA,SI,Sinker,싱커,5.1,89.8,144.4,68,1343,Carson Palmquist,마이너 유망주(25세↓)
+687223,AAA,CH,Changeup,체인지업,4.5,82.8,133.3,61,1343,Carson Palmquist,마이너 유망주(25세↓)
+687273,AAA,FF,Four-seam FB,포심,38.6,93.1,149.8,666,1726,Quinn Mathews,MLB 40인 로스터
+687273,AAA,SL,Slider,슬라이더,23.8,85.1,136.9,411,1726,Quinn Mathews,MLB 40인 로스터
+687273,AAA,CH,Changeup,체인지업,21.3,81.6,131.3,368,1726,Quinn Mathews,MLB 40인 로스터
+687273,AAA,CU,Curveball,커브,9.4,76.0,122.3,163,1726,Quinn Mathews,MLB 40인 로스터
+687273,AAA,SI,Sinker,싱커,6.8,92.7,149.2,118,1726,Quinn Mathews,MLB 40인 로스터
+687287,AAA,FF,Four-seam FB,포심,24.4,90.1,145.1,357,1465,Patrick Monteverde,마이너 계약(4A)
+687287,AAA,FC,Cutter,커터,21.8,85.5,137.5,320,1465,Patrick Monteverde,마이너 계약(4A)
+687287,AAA,CH,Changeup,체인지업,17.4,82.7,133.1,255,1465,Patrick Monteverde,마이너 계약(4A)
+687287,AAA,CU,Curveball,커브,16.2,77.1,124.1,238,1465,Patrick Monteverde,마이너 계약(4A)
+687287,AAA,SL,Slider,슬라이더,15.4,80.8,130.0,226,1465,Patrick Monteverde,마이너 계약(4A)
+687287,AAA,SI,Sinker,싱커,4.7,89.5,144.0,69,1465,Patrick Monteverde,마이너 계약(4A)
+687312,AAA,FF,Four-seam FB,포심,52.7,91.2,146.8,568,1078,Gabriel Hughes,MLB 40인 로스터
+687312,AAA,CU,Curveball,커브,14.6,77.6,124.8,157,1078,Gabriel Hughes,MLB 40인 로스터
+687312,AAA,SL,Slider,슬라이더,12.2,85.7,137.9,132,1078,Gabriel Hughes,MLB 40인 로스터
+687312,AAA,CH,Changeup,체인지업,10.8,85.4,137.5,116,1078,Gabriel Hughes,MLB 40인 로스터
+687312,AAA,SI,Sinker,싱커,9.2,92.3,148.6,99,1078,Gabriel Hughes,MLB 40인 로스터
+687312,AAA,CS,Slow Curve,슬로우커브,0.6,73.8,118.7,6,1078,Gabriel Hughes,MLB 40인 로스터
+687589,AAA,FF,Four-seam FB,포심,29.7,92.9,149.6,347,1167,Dom Hamel,마이너 계약(4A)
+687589,AAA,FC,Cutter,커터,18.4,88.4,142.2,215,1167,Dom Hamel,마이너 계약(4A)
+687589,AAA,SL,Slider,슬라이더,15.5,84.7,136.3,181,1167,Dom Hamel,마이너 계약(4A)
+687589,AAA,ST,Sweeper,스위퍼,15.3,81.5,131.2,179,1167,Dom Hamel,마이너 계약(4A)
+687589,AAA,SI,Sinker,싱커,11.1,92.3,148.6,129,1167,Dom Hamel,마이너 계약(4A)
+687589,AAA,CU,Curveball,커브,5.4,75.9,122.1,63,1167,Dom Hamel,마이너 계약(4A)
+687589,AAA,CH,Changeup,체인지업,4.5,84.8,136.5,53,1167,Dom Hamel,마이너 계약(4A)
+687721,AAA,SI,Sinker,싱커,35.8,91.1,146.7,866,2418,Cameron Weston,마이너 유망주(25세↓)
+687721,AAA,SL,Slider,슬라이더,24.3,82.7,133.1,587,2418,Cameron Weston,마이너 유망주(25세↓)
+687721,AAA,ST,Sweeper,스위퍼,19.1,77.7,125.0,461,2418,Cameron Weston,마이너 유망주(25세↓)
+687721,AAA,FS,Splitter,스플리터,12.4,80.8,130.0,301,2418,Cameron Weston,마이너 유망주(25세↓)
+687721,AAA,CH,Changeup,체인지업,8.1,82.5,132.8,195,2418,Cameron Weston,마이너 유망주(25세↓)
+687721,AAA,FF,Four-seam FB,포심,0.3,91.3,147.0,8,2418,Cameron Weston,마이너 유망주(25세↓)
+687922,AAA,FF,Four-seam FB,포심,43.6,93.3,150.2,476,1092,Easton Lucas,FA·방출·비MLB
+687922,AAA,FC,Cutter,커터,15.4,89.3,143.6,168,1092,Easton Lucas,FA·방출·비MLB
+687922,AAA,ST,Sweeper,스위퍼,14.4,80.1,128.8,157,1092,Easton Lucas,FA·방출·비MLB
+687922,AAA,CH,Changeup,체인지업,13.4,86.8,139.6,146,1092,Easton Lucas,FA·방출·비MLB
+687922,AAA,SL,Slider,슬라이더,13.3,84.2,135.5,145,1092,Easton Lucas,FA·방출·비MLB
+687931,AAA,FF,Four-seam FB,포심,46.1,92.3,148.5,783,1698,Carson Whisenhunt,MLB 40인 로스터
+687931,AAA,CH,Changeup,체인지업,36.7,79.7,128.2,623,1698,Carson Whisenhunt,MLB 40인 로스터
+687931,AAA,SL,Slider,슬라이더,17.2,81.5,131.2,292,1698,Carson Whisenhunt,MLB 40인 로스터
+689017,AAA,FF,Four-seam FB,포심,46.2,93.0,149.6,841,1819,Landon Knack,MLB 40인 로스터
+689017,AAA,CH,Changeup,체인지업,24.2,83.8,134.9,440,1819,Landon Knack,MLB 40인 로스터
+689017,AAA,SL,Slider,슬라이더,19.2,85.5,137.6,350,1819,Landon Knack,MLB 40인 로스터
+689017,AAA,KC,Knuckle Curve,너클커브,9.6,80.5,129.6,175,1819,Landon Knack,MLB 40인 로스터
+689017,AAA,FC,Cutter,커터,0.7,88.7,142.7,12,1819,Landon Knack,MLB 40인 로스터
+689017,AAA,SI,Sinker,싱커,0.1,93.6,150.6,1,1819,Landon Knack,MLB 40인 로스터
+689434,AAA,FF,Four-seam FB,포심,37.1,93.7,150.7,445,1199,Anders Tolhurst,FA·방출·비MLB
+689434,AAA,FC,Cutter,커터,32.3,87.9,141.4,387,1199,Anders Tolhurst,FA·방출·비MLB
+689434,AAA,CH,Changeup,체인지업,12.9,85.0,136.7,155,1199,Anders Tolhurst,FA·방출·비MLB
+689434,AAA,CU,Curveball,커브,10.3,78.4,126.2,124,1199,Anders Tolhurst,FA·방출·비MLB
+689434,AAA,SI,Sinker,싱커,6.8,94.6,152.3,82,1199,Anders Tolhurst,FA·방출·비MLB
+689434,AAA,FS,Splitter,스플리터,0.5,83.4,134.2,6,1199,Anders Tolhurst,FA·방출·비MLB
+690939,AAA,FF,Four-seam FB,포심,38.8,90.3,145.4,834,2148,Connor Noland,마이너 계약(4A)
+690939,AAA,ST,Sweeper,스위퍼,30.0,82.1,132.1,645,2148,Connor Noland,마이너 계약(4A)
+690939,AAA,CU,Curveball,커브,11.2,79.8,128.5,241,2148,Connor Noland,마이너 계약(4A)
+690939,AAA,SI,Sinker,싱커,11.0,90.1,144.9,237,2148,Connor Noland,마이너 계약(4A)
+690939,AAA,CH,Changeup,체인지업,8.9,85.7,138.0,191,2148,Connor Noland,마이너 계약(4A)
+690953,AAA,FF,Four-seam FB,포심,45.8,95.7,154.0,696,1518,Mick Abel,MLB 40인 로스터
+690953,AAA,CU,Curveball,커브,17.9,81.7,131.5,271,1518,Mick Abel,MLB 40인 로스터
+690953,AAA,SL,Slider,슬라이더,16.9,86.6,139.3,257,1518,Mick Abel,MLB 40인 로스터
+690953,AAA,SI,Sinker,싱커,10.5,94.7,152.4,160,1518,Mick Abel,MLB 40인 로스터
+690953,AAA,CH,Changeup,체인지업,7.3,88.2,141.9,111,1518,Mick Abel,MLB 40인 로스터
+690953,AAA,ST,Sweeper,스위퍼,1.5,84.3,135.6,23,1518,Mick Abel,MLB 40인 로스터
+690986,AAA,FF,Four-seam FB,포심,51.9,94.1,151.5,720,1388,Kyle Harrison,MLB 40인 로스터
+690986,AAA,SV,Slurve,슬러브,20.5,81.7,131.5,284,1388,Kyle Harrison,MLB 40인 로스터
+690986,AAA,FC,Cutter,커터,12.8,87.9,141.4,177,1388,Kyle Harrison,MLB 40인 로스터
+690986,AAA,CH,Changeup,체인지업,11.2,86.3,138.9,155,1388,Kyle Harrison,MLB 40인 로스터
+690986,AAA,SI,Sinker,싱커,3.7,93.7,150.8,52,1388,Kyle Harrison,MLB 40인 로스터
+690997,AAA,ST,Sweeper,스위퍼,28.4,85.6,137.7,387,1363,Nolan McLean,MLB 40인 로스터
+690997,AAA,SI,Sinker,싱커,22.8,94.4,151.8,311,1363,Nolan McLean,MLB 40인 로스터
+690997,AAA,FF,Four-seam FB,포심,20.8,95.0,152.9,283,1363,Nolan McLean,MLB 40인 로스터
+690997,AAA,FC,Cutter,커터,11.1,89.6,144.2,151,1363,Nolan McLean,MLB 40인 로스터
+690997,AAA,CU,Curveball,커브,8.7,79.3,127.6,119,1363,Nolan McLean,MLB 40인 로스터
+690997,AAA,CH,Changeup,체인지업,8.2,87.4,140.7,112,1363,Nolan McLean,MLB 40인 로스터
+691009,AAA,FF,Four-seam FB,포심,48.8,93.2,150.0,720,1476,Dylan Ray,MLB 40인 로스터
+691009,AAA,SL,Slider,슬라이더,22.4,86.5,139.3,331,1476,Dylan Ray,MLB 40인 로스터
+691009,AAA,CH,Changeup,체인지업,21.5,86.0,138.3,317,1476,Dylan Ray,MLB 40인 로스터
+691009,AAA,CU,Curveball,커브,7.3,79.0,127.1,108,1476,Dylan Ray,MLB 40인 로스터
+691094,AAA,FF,Four-seam FB,포심,30.7,89.2,143.6,260,848,Randy Wynne,FA·방출·비MLB
+691094,AAA,FC,Cutter,커터,22.3,85.1,137.0,189,848,Randy Wynne,FA·방출·비MLB
+691094,AAA,SI,Sinker,싱커,15.8,89.3,143.7,134,848,Randy Wynne,FA·방출·비MLB
+691094,AAA,CH,Changeup,체인지업,14.6,79.3,127.6,124,848,Randy Wynne,FA·방출·비MLB
+691094,AAA,SL,Slider,슬라이더,10.6,79.5,128.0,90,848,Randy Wynne,FA·방출·비MLB
+691094,AAA,CU,Curveball,커브,6.0,75.5,121.5,51,848,Randy Wynne,FA·방출·비MLB
+691739,AAA,FF,Four-seam FB,포심,48.5,92.4,148.7,677,1395,Will Sanders,마이너 유망주(25세↓)
+691739,AAA,FS,Splitter,스플리터,18.8,84.9,136.6,262,1395,Will Sanders,마이너 유망주(25세↓)
+691739,AAA,SL,Slider,슬라이더,14.1,83.3,134.1,197,1395,Will Sanders,마이너 유망주(25세↓)
+691739,AAA,CU,Curveball,커브,11.3,79.2,127.4,157,1395,Will Sanders,마이너 유망주(25세↓)
+691739,AAA,CH,Changeup,체인지업,4.7,85.6,137.8,66,1395,Will Sanders,마이너 유망주(25세↓)
+691739,AAA,FC,Cutter,커터,1.9,86.9,139.8,27,1395,Will Sanders,마이너 유망주(25세↓)
+691739,AAA,SI,Sinker,싱커,0.6,91.8,147.7,9,1395,Will Sanders,마이너 유망주(25세↓)
+692230,AAA,FF,Four-seam FB,포심,30.2,92.3,148.5,406,1343,Carlos Rodriguez,마이너 유망주(25세↓)
+692230,AAA,CH,Changeup,체인지업,22.3,85.4,137.4,299,1343,Carlos Rodriguez,마이너 유망주(25세↓)
+692230,AAA,FC,Cutter,커터,13.0,88.1,141.8,175,1343,Carlos Rodriguez,마이너 유망주(25세↓)
+692230,AAA,ST,Sweeper,스위퍼,11.3,79.5,127.9,152,1343,Carlos Rodriguez,마이너 유망주(25세↓)
+692230,AAA,CU,Curveball,커브,9.5,74.9,120.6,127,1343,Carlos Rodriguez,마이너 유망주(25세↓)
+692230,AAA,SI,Sinker,싱커,7.7,92.2,148.4,103,1343,Carlos Rodriguez,마이너 유망주(25세↓)
+692230,AAA,SL,Slider,슬라이더,6.0,81.8,131.6,81,1343,Carlos Rodriguez,마이너 유망주(25세↓)
+693313,AAA,SI,Sinker,싱커,47.3,96.2,154.8,630,1333,Carson Seymour,MLB 40인 로스터
+693313,AAA,CU,Curveball,커브,20.6,85.3,137.3,274,1333,Carson Seymour,MLB 40인 로스터
+693313,AAA,FF,Four-seam FB,포심,13.7,96.8,155.8,183,1333,Carson Seymour,MLB 40인 로스터
+693313,AAA,FC,Cutter,커터,12.2,93.6,150.6,162,1333,Carson Seymour,MLB 40인 로스터
+693313,AAA,SL,Slider,슬라이더,4.4,85.9,138.3,58,1333,Carson Seymour,MLB 40인 로스터
+693313,AAA,CH,Changeup,체인지업,1.9,88.5,142.4,25,1333,Carson Seymour,MLB 40인 로스터
+693313,AAA,FA,Fastball,포심,0.1,80.0,128.8,1,1333,Carson Seymour,MLB 40인 로스터
+693855,AAA,FF,Four-seam FB,포심,37.0,90.9,146.3,504,1364,Ian Seymour,MLB 40인 로스터
+693855,AAA,CH,Changeup,체인지업,30.7,82.1,132.1,419,1364,Ian Seymour,MLB 40인 로스터
+693855,AAA,FC,Cutter,커터,16.6,86.7,139.6,226,1364,Ian Seymour,MLB 40인 로스터
+693855,AAA,SL,Slider,슬라이더,5.4,83.4,134.3,73,1364,Ian Seymour,MLB 40인 로스터
+693855,AAA,ST,Sweeper,스위퍼,4.6,78.6,126.5,63,1364,Ian Seymour,MLB 40인 로스터
+693855,AAA,CU,Curveball,커브,4.6,72.9,117.3,63,1364,Ian Seymour,MLB 40인 로스터
+693855,AAA,SI,Sinker,싱커,1.0,89.9,144.7,14,1364,Ian Seymour,MLB 40인 로스터
+694298,AAA,FF,Four-seam FB,포심,49.0,91.9,147.9,589,1202,Nick Dombkowski,마이너 계약(4A)
+694298,AAA,CH,Changeup,체인지업,20.0,84.8,136.4,240,1202,Nick Dombkowski,마이너 계약(4A)
+694298,AAA,SL,Slider,슬라이더,15.2,82.9,133.5,183,1202,Nick Dombkowski,마이너 계약(4A)
+694298,AAA,FC,Cutter,커터,10.6,87.0,139.9,128,1202,Nick Dombkowski,마이너 계약(4A)
+694298,AAA,CU,Curveball,커브,5.2,79.0,127.2,62,1202,Nick Dombkowski,마이너 계약(4A)
+694312,AAA,FF,Four-seam FB,포심,46.2,92.9,149.5,1113,2410,Logan Workman,마이너 계약(4A)
+694312,AAA,SL,Slider,슬라이더,30.2,85.9,138.2,727,2410,Logan Workman,마이너 계약(4A)
+694312,AAA,CH,Changeup,체인지업,22.9,83.8,134.8,551,2410,Logan Workman,마이너 계약(4A)
+694312,AAA,FC,Cutter,커터,0.8,91.8,147.7,19,2410,Logan Workman,마이너 계약(4A)
+694341,AAA,FF,Four-seam FB,포심,41.7,91.7,147.7,508,1219,Brendan Beck,MLB 40인 로스터
+694341,AAA,SL,Slider,슬라이더,34.7,83.1,133.8,423,1219,Brendan Beck,MLB 40인 로스터
+694341,AAA,CU,Curveball,커브,14.6,76.7,123.4,178,1219,Brendan Beck,MLB 40인 로스터
+694341,AAA,SI,Sinker,싱커,5.0,91.6,147.4,61,1219,Brendan Beck,MLB 40인 로스터
+694341,AAA,FS,Splitter,스플리터,3.0,82.4,132.6,37,1219,Brendan Beck,MLB 40인 로스터
+694341,AAA,ST,Sweeper,스위퍼,0.9,83.4,134.3,11,1219,Brendan Beck,MLB 40인 로스터
+694341,AAA,CH,Changeup,체인지업,0.1,83.3,134.1,1,1219,Brendan Beck,MLB 40인 로스터
+694462,AAA,SL,Slider,슬라이더,27.2,87.4,140.7,422,1552,Hurston Waldrep,MLB 40인 로스터
+694462,AAA,FF,Four-seam FB,포심,25.1,95.3,153.3,390,1552,Hurston Waldrep,MLB 40인 로스터
+694462,AAA,FS,Splitter,스플리터,17.3,86.0,138.5,268,1552,Hurston Waldrep,MLB 40인 로스터
+694462,AAA,CU,Curveball,커브,13.1,81.5,131.1,203,1552,Hurston Waldrep,MLB 40인 로스터
+694462,AAA,SI,Sinker,싱커,13.0,95.5,153.7,201,1552,Hurston Waldrep,MLB 40인 로스터
+694462,AAA,FC,Cutter,커터,4.4,92.1,148.3,68,1552,Hurston Waldrep,MLB 40인 로스터
+694646,AAA,FF,Four-seam FB,포심,42.8,94.5,152.1,473,1105,Chayce McDermott,MLB 40인 로스터
+694646,AAA,SL,Slider,슬라이더,18.4,83.8,134.9,203,1105,Chayce McDermott,MLB 40인 로스터
+694646,AAA,FS,Splitter,스플리터,10.7,84.3,135.7,118,1105,Chayce McDermott,MLB 40인 로스터
+694646,AAA,FC,Cutter,커터,10.0,88.8,143.0,111,1105,Chayce McDermott,MLB 40인 로스터
+694646,AAA,ST,Sweeper,스위퍼,9.1,81.3,130.8,101,1105,Chayce McDermott,MLB 40인 로스터
+694646,AAA,CU,Curveball,커브,9.0,76.2,122.7,99,1105,Chayce McDermott,MLB 40인 로스터
+694918,AAA,FF,Four-seam FB,포심,27.5,95.7,154.0,443,1608,Blade Tidwell,MLB 40인 로스터
+694918,AAA,ST,Sweeper,스위퍼,25.6,82.6,133.0,411,1608,Blade Tidwell,MLB 40인 로스터
+694918,AAA,SI,Sinker,싱커,19.1,94.4,152.0,307,1608,Blade Tidwell,MLB 40인 로스터
+694918,AAA,SL,Slider,슬라이더,14.8,87.4,140.7,238,1608,Blade Tidwell,MLB 40인 로스터
+694918,AAA,CH,Changeup,체인지업,9.4,83.9,135.0,151,1608,Blade Tidwell,MLB 40인 로스터
+694918,AAA,FC,Cutter,커터,3.1,90.6,145.9,50,1608,Blade Tidwell,MLB 40인 로스터
+694918,AAA,CU,Curveball,커브,0.5,81.6,131.3,8,1608,Blade Tidwell,MLB 40인 로스터
+695034,AAA,SI,Sinker,싱커,37.4,94.5,152.0,605,1617,Kade Morris,MLB 40인 로스터
+695034,AAA,FF,Four-seam FB,포심,19.1,95.0,152.9,309,1617,Kade Morris,MLB 40인 로스터
+695034,AAA,SL,Slider,슬라이더,16.5,87.9,141.5,266,1617,Kade Morris,MLB 40인 로스터
+695034,AAA,ST,Sweeper,스위퍼,14.4,80.8,130.0,233,1617,Kade Morris,MLB 40인 로스터
+695034,AAA,CU,Curveball,커브,7.2,77.3,124.5,116,1617,Kade Morris,MLB 40인 로스터
+695034,AAA,CH,Changeup,체인지업,5.4,87.4,140.7,88,1617,Kade Morris,MLB 40인 로스터
+695049,AAA,FF,Four-seam FB,포심,49.2,90.9,146.3,884,1797,Brett Kerry,마이너 계약(4A)
+695049,AAA,SL,Slider,슬라이더,18.7,83.0,133.6,336,1797,Brett Kerry,마이너 계약(4A)
+695049,AAA,CH,Changeup,체인지업,16.5,80.4,129.4,296,1797,Brett Kerry,마이너 계약(4A)
+695049,AAA,ST,Sweeper,스위퍼,9.5,78.4,126.2,171,1797,Brett Kerry,마이너 계약(4A)
+695049,AAA,FC,Cutter,커터,4.6,89.9,144.7,83,1797,Brett Kerry,마이너 계약(4A)
+695049,AAA,CU,Curveball,커브,1.5,77.0,123.9,27,1797,Brett Kerry,마이너 계약(4A)
+696131,AAA,FF,Four-seam FB,포심,47.8,92.9,149.5,980,2049,Mason Black,마이너 계약(4A)
+696131,AAA,ST,Sweeper,스위퍼,19.1,82.2,132.2,392,2049,Mason Black,마이너 계약(4A)
+696131,AAA,SI,Sinker,싱커,11.8,92.8,149.3,242,2049,Mason Black,마이너 계약(4A)
+696131,AAA,FC,Cutter,커터,8.9,90.3,145.3,183,2049,Mason Black,마이너 계약(4A)
+696131,AAA,SL,Slider,슬라이더,6.7,86.8,139.7,138,2049,Mason Black,마이너 계약(4A)
+696131,AAA,CH,Changeup,체인지업,5.6,87.3,140.5,114,2049,Mason Black,마이너 계약(4A)
+696136,AAA,FF,Four-seam FB,포심,41.8,92.7,149.2,499,1193,Jordan Wicks,MLB 40인 로스터
+696136,AAA,CH,Changeup,체인지업,25.4,81.4,131.0,303,1193,Jordan Wicks,MLB 40인 로스터
+696136,AAA,SI,Sinker,싱커,12.1,91.9,147.8,144,1193,Jordan Wicks,MLB 40인 로스터
+696136,AAA,SL,Slider,슬라이더,9.6,86.2,138.7,114,1193,Jordan Wicks,MLB 40인 로스터
+696136,AAA,ST,Sweeper,스위퍼,5.7,81.5,131.2,68,1193,Jordan Wicks,MLB 40인 로스터
+696136,AAA,CU,Curveball,커브,5.4,79.1,127.2,65,1193,Jordan Wicks,MLB 40인 로스터
+697812,AAA,FF,Four-seam FB,포심,34.6,92.3,148.5,541,1562,Joe Rock,마이너 유망주(25세↓)
+697812,AAA,SL,Slider,슬라이더,27.4,83.9,135.1,428,1562,Joe Rock,마이너 유망주(25세↓)
+697812,AAA,CH,Changeup,체인지업,19.5,86.1,138.5,305,1562,Joe Rock,마이너 유망주(25세↓)
+697812,AAA,SI,Sinker,싱커,18.4,92.3,148.5,288,1562,Joe Rock,마이너 유망주(25세↓)
+699044,AAA,FF,Four-seam FB,포심,42.2,93.0,149.6,877,2076,Miguel Ullola,MLB 40인 로스터
+699044,AAA,SL,Slider,슬라이더,23.4,88.3,142.1,485,2076,Miguel Ullola,MLB 40인 로스터
+699044,AAA,CU,Curveball,커브,12.4,80.1,128.8,258,2076,Miguel Ullola,MLB 40인 로스터
+699044,AAA,CH,Changeup,체인지업,11.0,87.0,140.0,229,2076,Miguel Ullola,MLB 40인 로스터
+699044,AAA,ST,Sweeper,스위퍼,8.9,81.9,131.8,184,2076,Miguel Ullola,MLB 40인 로스터
+699044,AAA,SI,Sinker,싱커,2.1,92.7,149.3,43,2076,Miguel Ullola,MLB 40인 로스터
+700413,AAA,FF,Four-seam FB,포심,32.6,93.2,150.0,498,1529,Tyler Uberstine,MLB 40인 로스터
+700413,AAA,CH,Changeup,체인지업,24.3,85.7,137.9,371,1529,Tyler Uberstine,MLB 40인 로스터
+700413,AAA,ST,Sweeper,스위퍼,18.8,82.0,131.9,287,1529,Tyler Uberstine,MLB 40인 로스터
+700413,AAA,FC,Cutter,커터,12.4,87.4,140.6,189,1529,Tyler Uberstine,MLB 40인 로스터
+700413,AAA,SI,Sinker,싱커,10.1,91.5,147.3,154,1529,Tyler Uberstine,MLB 40인 로스터
+700413,AAA,SL,Slider,슬라이더,2.0,85.6,137.8,30,1529,Tyler Uberstine,MLB 40인 로스터
+701474,AAA,FF,Four-seam FB,포심,37.1,91.2,146.7,414,1115,Duncan Davitt,MLB 40인 로스터
+701474,AAA,SL,Slider,슬라이더,21.9,86.0,138.4,244,1115,Duncan Davitt,MLB 40인 로스터
+701474,AAA,CU,Curveball,커브,17.7,81.7,131.4,197,1115,Duncan Davitt,MLB 40인 로스터
+701474,AAA,ST,Sweeper,스위퍼,12.3,79.9,128.6,137,1115,Duncan Davitt,MLB 40인 로스터
+701474,AAA,CH,Changeup,체인지업,10.9,85.6,137.8,121,1115,Duncan Davitt,MLB 40인 로스터
+701474,AAA,FC,Cutter,커터,0.2,91.4,147.1,2,1115,Duncan Davitt,MLB 40인 로스터
+701656,AAA,FF,Four-seam FB,포심,53.3,92.8,149.4,647,1213,Logan Henderson,MLB 40인 로스터
+701656,AAA,CH,Changeup,체인지업,26.6,82.2,132.3,323,1213,Logan Henderson,MLB 40인 로스터
+701656,AAA,SL,Slider,슬라이더,10.1,83.4,134.2,122,1213,Logan Henderson,MLB 40인 로스터
+701656,AAA,FC,Cutter,커터,10.0,87.6,140.9,121,1213,Logan Henderson,MLB 40인 로스터
+702021,AAA,FF,Four-seam FB,포심,41.8,90.4,145.6,722,1729,Will Dion,MLB 40인 로스터
+702021,AAA,FC,Cutter,커터,20.8,86.8,139.6,359,1729,Will Dion,MLB 40인 로스터
+702021,AAA,CH,Changeup,체인지업,14.6,82.1,132.1,252,1729,Will Dion,MLB 40인 로스터
+702021,AAA,CU,Curveball,커브,12.8,78.2,125.8,221,1729,Will Dion,MLB 40인 로스터
+702021,AAA,SL,Slider,슬라이더,7.8,82.0,131.9,134,1729,Will Dion,MLB 40인 로스터
+702021,AAA,SI,Sinker,싱커,2.4,89.4,143.8,41,1729,Will Dion,MLB 40인 로스터
+702126,AAA,SL,Slider,슬라이더,37.2,85.6,137.8,591,1588,Aaron Davenport,마이너 유망주(25세↓)
+702126,AAA,FF,Four-seam FB,포심,28.9,91.1,146.7,459,1588,Aaron Davenport,마이너 유망주(25세↓)
+702126,AAA,CH,Changeup,체인지업,17.3,77.4,124.6,275,1588,Aaron Davenport,마이너 유망주(25세↓)
+702126,AAA,CU,Curveball,커브,12.1,76.9,123.8,192,1588,Aaron Davenport,마이너 유망주(25세↓)
+702126,AAA,SI,Sinker,싱커,4.5,90.1,145.0,71,1588,Aaron Davenport,마이너 유망주(25세↓)
+702193,AAA,FF,Four-seam FB,포심,26.7,95.5,153.7,407,1526,Andrew Morris,MLB 40인 로스터
+702193,AAA,FC,Cutter,커터,21.9,90.0,144.8,334,1526,Andrew Morris,MLB 40인 로스터
+702193,AAA,SI,Sinker,싱커,20.2,95.2,153.3,309,1526,Andrew Morris,MLB 40인 로스터
+702193,AAA,CH,Changeup,체인지업,12.0,88.2,141.9,183,1526,Andrew Morris,MLB 40인 로스터
+702193,AAA,ST,Sweeper,스위퍼,10.3,84.1,135.3,157,1526,Andrew Morris,MLB 40인 로스터
+702193,AAA,CU,Curveball,커브,8.9,75.0,120.6,136,1526,Andrew Morris,MLB 40인 로스터
+800048,AAA,FF,Four-seam FB,포심,49.0,92.6,149.1,775,1582,Parker Messick,MLB 40인 로스터
+800048,AAA,CH,Changeup,체인지업,21.5,84.9,136.6,340,1582,Parker Messick,MLB 40인 로스터
+800048,AAA,SL,Slider,슬라이더,12.4,86.1,138.6,196,1582,Parker Messick,MLB 40인 로스터
+800048,AAA,CU,Curveball,커브,9.7,77.0,123.9,153,1582,Parker Messick,MLB 40인 로스터
+800048,AAA,SI,Sinker,싱커,7.5,91.1,146.6,118,1582,Parker Messick,MLB 40인 로스터
+800049,AAA,FF,Four-seam FB,포심,30.6,94.1,151.5,524,1713,Adam Mazur,MLB 40인 로스터
+800049,AAA,SL,Slider,슬라이더,25.8,86.1,138.6,442,1713,Adam Mazur,MLB 40인 로스터
+800049,AAA,SI,Sinker,싱커,12.2,93.9,151.1,209,1713,Adam Mazur,MLB 40인 로스터
+800049,AAA,CH,Changeup,체인지업,12.1,88.8,142.9,208,1713,Adam Mazur,MLB 40인 로스터
+800049,AAA,CU,Curveball,커브,10.2,81.9,131.9,175,1713,Adam Mazur,MLB 40인 로스터
+800049,AAA,ST,Sweeper,스위퍼,9.0,83.5,134.4,155,1713,Adam Mazur,MLB 40인 로스터
+801517,AAA,SI,Sinker,싱커,24.5,88.0,141.5,361,1473,Spencer Giesting,MLB 40인 로스터
+801517,AAA,FF,Four-seam FB,포심,20.7,89.5,144.0,305,1473,Spencer Giesting,MLB 40인 로스터
+801517,AAA,CU,Curveball,커브,19.9,76.3,122.7,293,1473,Spencer Giesting,MLB 40인 로스터
+801517,AAA,ST,Sweeper,스위퍼,17.2,79.7,128.2,253,1473,Spencer Giesting,MLB 40인 로스터
+801517,AAA,SL,Slider,슬라이더,17.1,86.0,138.4,252,1473,Spencer Giesting,MLB 40인 로스터
+801517,AAA,CH,Changeup,체인지업,0.5,84.6,136.1,7,1473,Spencer Giesting,MLB 40인 로스터
+801517,AAA,FC,Cutter,커터,0.1,84.4,135.8,2,1473,Spencer Giesting,MLB 40인 로스터
+802419,AAA,FF,Four-seam FB,포심,40.3,92.4,148.7,650,1612,Thomas Harrington,MLB 40인 로스터
+802419,AAA,FS,Splitter,스플리터,17.4,84.0,135.2,281,1612,Thomas Harrington,MLB 40인 로스터
+802419,AAA,ST,Sweeper,스위퍼,14.0,82.2,132.3,225,1612,Thomas Harrington,MLB 40인 로스터
+802419,AAA,FC,Cutter,커터,10.9,88.5,142.5,175,1612,Thomas Harrington,MLB 40인 로스터
+802419,AAA,CU,Curveball,커브,7.4,79.4,127.7,120,1612,Thomas Harrington,MLB 40인 로스터
+802419,AAA,SL,Slider,슬라이더,5.6,83.1,133.7,91,1612,Thomas Harrington,MLB 40인 로스터
+802419,AAA,SI,Sinker,싱커,4.3,91.1,146.6,70,1612,Thomas Harrington,MLB 40인 로스터
+804926,AAA,FF,Four-seam FB,포심,31.0,92.2,148.3,446,1438,Austin Peterson,MLB 40인 로스터
+804926,AAA,FC,Cutter,커터,23.4,87.3,140.5,336,1438,Austin Peterson,MLB 40인 로스터
+804926,AAA,ST,Sweeper,스위퍼,20.1,80.2,129.1,289,1438,Austin Peterson,MLB 40인 로스터
+804926,AAA,CH,Changeup,체인지업,9.9,87.5,140.8,142,1438,Austin Peterson,MLB 40인 로스터
+804926,AAA,SI,Sinker,싱커,9.5,92.8,149.3,136,1438,Austin Peterson,MLB 40인 로스터
+804926,AAA,CU,Curveball,커브,6.2,76.9,123.7,89,1438,Austin Peterson,MLB 40인 로스터
+805123,AAA,FF,Four-seam FB,포심,46.5,93.5,150.4,812,1748,AJ Blubaugh,MLB 40인 로스터
+805123,AAA,ST,Sweeper,스위퍼,21.3,81.4,130.9,372,1748,AJ Blubaugh,MLB 40인 로스터
+805123,AAA,CH,Changeup,체인지업,14.7,84.4,135.8,257,1748,AJ Blubaugh,MLB 40인 로스터
+805123,AAA,FC,Cutter,커터,9.2,85.9,138.3,161,1748,AJ Blubaugh,MLB 40인 로스터
+805123,AAA,CU,Curveball,커브,8.3,77.3,124.4,145,1748,AJ Blubaugh,MLB 40인 로스터
+805123,AAA,EP,Eephus Pitch,이퍼스,0.1,34.9,56.2,1,1748,AJ Blubaugh,MLB 40인 로스터
+805326,AAA,FF,Four-seam FB,포심,47.5,92.7,149.1,426,897,Tyler Schweitzer,MLB 40인 로스터
+805326,AAA,SL,Slider,슬라이더,24.4,85.4,137.4,219,897,Tyler Schweitzer,MLB 40인 로스터
+805326,AAA,CU,Curveball,커브,15.7,80.3,129.2,141,897,Tyler Schweitzer,MLB 40인 로스터
+805326,AAA,CH,Changeup,체인지업,11.9,86.7,139.5,107,897,Tyler Schweitzer,MLB 40인 로스터
+805326,AAA,ST,Sweeper,스위퍼,0.4,81.4,131.0,4,897,Tyler Schweitzer,MLB 40인 로스터

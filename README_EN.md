@@ -63,13 +63,14 @@ python tests/test_app.py
 
 Exported as `UTF-8-SIG` CSVs for zero-encoding-issue loading in Tableau Desktop and Excel:
 
-- `exports/board_2026_pitchers.csv` — 144 candidate starters (2-stage `FIP-` + 90% PI, projected K%/BB%, PCL share, top-3 historical KBO foreign comps)
-- `exports/board_2026_batters.csv` — 355 candidate hitters (validated K%/BB% + 90% PI, PCL-adjusted OPS+, archetype, top-3 KBO comps)
+- `exports/board_2026_pitchers.csv` — 144 candidate starters (2-stage `FIP-` + 90% PI, live MLB 40-man / MiLB 4A / FA feasibility tier, 2025 AAA pitch mix & fastball km/h, data-driven pros/cons/improvement plans, top-3 historical KBO foreign comps)
+- `exports/pitcher_arsenal_2026.csv` — Pitch-type usage, average velocity (mph & km/h), and pitch counts across all 144 pitcher candidates (100% coverage, 804 rows)
+- `exports/board_2026_batters.csv` — 355 candidate hitters (validated K%/BB% + 90% PI, PCL-adjusted OPS+, live roster feasibility tier, data-driven pros/cons/improvement plans, top-3 KBO comps)
 - `exports/historical_foreign_pitchers.csv` / `historical_foreign_batters.csv` — 2015–2025 historical foreign debuts with out-of-fold predictions
 - `exports/league_env_batting.csv` / `league_env_pitching.csv` — 2012–2025 KBO, MLB, PCL, IL, and AA league baselines
 
 ## Limitations
 
 - **Small-N & Range Restriction**: Across 11 seasons, only 70 foreign hitters (≥100 PA) and 140 pitchers (≥40 IP) qualify, all pre-selected by pro scouts—shrinking cross-player spread on composite stats (`OPS+`, `ERA-`).
-- **No 40-Man Roster / Contract Status**: Public Stats API pools include some top MLB prospects alongside realistic 4A KBO targets; scouts should combine age filters (e.g., ≥27) with roster/free-agency status.
+- **Contract Clause Nuance**: Live 30-team MLB 40-man rosters, MiLB affiliations, and FA/release status are fetched via the official MLB Stats API and filtered out by default; however, private buyout fees, KBO opt-out clauses, and $1M new-foreigner salary cap market demand require direct front-office checks.
 - **Raw Data Excluded**: Raw fetched CSVs and `kbo_scouting.db` are gitignored and fully reproducible via `python pipeline.py`.

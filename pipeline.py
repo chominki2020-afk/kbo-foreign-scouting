@@ -20,6 +20,7 @@ STEPS = [
     ("db", "SQLite DB 구축 및 외국인 선수 3자 ID 매칭", ["build_db.py"]),
     ("sql", "SQL 리그 환경 보정·정규화·외국인 패널·2026 후보 뷰 생성", ["build_sql_views.py"]),
     ("model", "경험적 베이즈·2단계 스킬 분해 전환 모델 학습 및 시간 순서 검증", ["build_translation.py"]),
+    ("roster", "후보 40인 로스터·FA/계약 상태 및 2025 AAA 투수 구종·구속 수집", ["fetch_roster_arsenal.py"]),
     ("board", "2026 영입 후보 스카우팅 보드 및 Tableau 연계 CSV 내보내기", ["scouting_board.py"]),
 ]
 

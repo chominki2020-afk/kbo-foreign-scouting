@@ -63,13 +63,14 @@ python tests/test_app.py
 
 Tableau Desktop·Excel에서 한글 깨짐 없이 바로 열 수 있도록 `UTF-8-SIG`로 내보낸다.
 
-- `exports/board_2026_pitchers.csv` — 2026 투수 후보 144명 (2단계 `FIP-` [90% 구간], 예상 K%·BB%, PCL 비중, 과거 유사 KBO 외인 Top 3)
-- `exports/board_2026_batters.csv` — 2026 타자 후보 355명 (검증된 K%·BB% [90% 구간], PCL 보정 OPS+, 타자 유형, 과거 유사 KBO 외인 Top 3)
+- `exports/board_2026_pitchers.csv` — 2026 투수 후보 144명 (2단계 `FIP-` [90% 구간], 실시간 40인 로스터·FA/4A 구분, 2025 AAA 구종·직구 구속 km/h, 강점·단점·보완 포인트, 과거 유사 KBO 외인 Top 3)
+- `exports/pitcher_arsenal_2026.csv` — 2026 투수 후보 144명 전원(100%)의 구종별 구사율·평균 구속(mph/km/h)·투구 수 상세 테이블 (804행)
+- `exports/board_2026_batters.csv` — 2026 타자 후보 355명 (검증된 K%·BB% [90% 구간], PCL 보정 OPS+, 실시간 40인 로스터·FA/4A 구분, 강점·단점·보완 포인트, 과거 유사 KBO 외인 Top 3)
 - `exports/historical_foreign_pitchers.csv` / `historical_foreign_batters.csv` — 2015~2025 실제 외국인 성적 + OOF 검증 예측
 - `exports/league_env_batting.csv` / `league_env_pitching.csv` — 2012~2025 KBO·MLB·PCL·IL·AA 환경 비교표
 
 ## 한계 및 참고
 
 - **표본 크기와 선발 편향**: KBO 외국인 타자(PA≥100)는 11년간 70명, 투수(IP≥40)는 140명이다. 이미 각 구단이 선별한 상위권 선수들만 모인 표본이라 종합 성적(`OPS+`, `ERA-`) 예측 분산이 크다.
-- **40인 로스터·계약 상태 미포함**: 2026 후보 풀은 공개 API의 2025 AAA·MLB 기록 기준이라 MLB 상위 유망주도 함께 잡힌다. 실제 영입 검토 시 나이(예: 27세 이상) 필터와 계약·방출 현황을 함께 봐야 한다.
+- **세부 계약 조건 한계**: MLB 30개 구단 실시간 40인 로스터·마이너 소속·FA/방출 여부는 공식 Stats API로 반영해 40인 로스터 선수를 기본 제외한다. 다만 KBO 신규 외국인 연봉 상한(100만 달러) 대비 실제 시장가, 마이너 계약의 해외 옵트아웃/이적료 조항은 공개 API에 없어 최종 영입 검토 시 별도 확인이 필요하다.
 - **원천 데이터 제외**: KBO·MLB·Savant 원천 CSV와 `kbo_scouting.db`는 `.gitignore`로 제외했으며 `python pipeline.py`로 재현할 수 있다.

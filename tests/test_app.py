@@ -15,7 +15,11 @@ def main():
     assert not at.exception, f"Initial render exceptions: {[e.value for e in at.exception]}"
     assert len(at.tabs) == 4, f"Expected 4 tabs, got {len(at.tabs)}"
     assert len(at.dataframe) >= 3, f"Expected dataframes across tabs, got {len(at.dataframe)}"
-    # 투수 나이 필터 조정 후 재실행 확인
+    # 투수 로스터·구종·나이 필터 조정 후 재실행 확인
+    at.multiselect(key="p_tier").select("MLB 40인 로스터").run()
+    assert not at.exception, f"After pitcher tier toggle exceptions: {[e.value for e in at.exception]}"
+    at.slider(key="p_velo").set_value(147.0).run()
+    assert not at.exception, f"After pitcher velo filter exceptions: {[e.value for e in at.exception]}"
     at.slider(key="p_age").set_value(29).run()
     assert not at.exception, f"After pitcher filter exceptions: {[e.value for e in at.exception]}"
     # 타자 필터 조정 후 재실행 확인

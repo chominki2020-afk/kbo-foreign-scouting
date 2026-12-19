@@ -402,6 +402,14 @@ def main():
     sav_bat.to_sql("savant_batting", con, index=False)
     sav_pit.to_sql("savant_pitching", con, index=False)
     cw.to_sql("foreign_crosswalk", con, index=False)
+    prof_csv = os.path.join(DATA_DIR, "candidate_profiles.csv")
+    ars_csv = os.path.join(DATA_DIR, "candidate_pitch_arsenal.csv")
+    if os.path.exists(prof_csv):
+        pd.read_csv(prof_csv).to_sql("candidate_profiles", con, index=False)
+        con.execute("CREATE INDEX idx_cprof_id ON candidate_profiles(mlbam_id)")
+    if os.path.exists(ars_csv):
+        pd.read_csv(ars_csv).to_sql("candidate_pitch_arsenal", con, index=False)
+        con.execute("CREATE INDEX idx_cars_id ON candidate_pitch_arsenal(mlbam_id)")
 
     # 조회 성능을 위한 인덱스
     idx_sql = [

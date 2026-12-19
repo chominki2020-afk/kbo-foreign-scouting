@@ -5,6 +5,8 @@
 > KBO 공식 기록실(2015~2025) · 공식 MLB Stats API(MLB·AAA·AA) · Baseball Savant Statcast를 SQLite 관계형 DB로 통합해 만든 외국인 선수 리그 전환 모델과 2026 영입 스카우팅 보드.
 > `baseball-ai`와 같은 검증 원칙(**시간 순서 검증 · 불확실성 구간 · 틀린 가설 기각**)으로 설계했다.
 
+**▶ 온라인 데모: [kbo-foreign-scouting.streamlit.app](https://kbo-foreign-scouting-f3zmsk2lrv78ijgrl2wkzx.streamlit.app/)** (설치 없이 브라우저에서 2026 영입 보드·구종 차트·40인 로스터 필터 바로 실행)
+
 ## 한눈에 보기
 
 | 질문 | 답 (2019~2025 확장 윈도우 · 2023~2025 블라인드 홀드아웃 검증) |

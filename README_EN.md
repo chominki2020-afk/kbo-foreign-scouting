@@ -5,6 +5,8 @@
 > Foreign-player league translation models and a 2026 KBO scouting board integrating official KBO stats (2015–2025), official MLB Stats API (MLB, Triple-A PCL/IL, Double-A), and Baseball Savant leaderboards into a relational SQLite warehouse.
 > Built under the same validation-first standards as `baseball-ai`: **strict temporal validation, honest prediction intervals, and explicit rejection of hypotheses that fail out-of-sample.**
 
+**▶ Live Demo: [kbo-foreign-scouting.streamlit.app](https://kbo-foreign-scouting-f3zmsk2lrv78ijgrl2wkzx.streamlit.app/)** (interactive 2026 scouting board, pitch-arsenal charts, and 40-man roster filters directly in your browser)
+
 ## At a Glance
 
 | Question | Answer (2019–2025 Expanding Window & 2023–2025 Blind Holdout) |

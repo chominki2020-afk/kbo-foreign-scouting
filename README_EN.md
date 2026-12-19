@@ -18,8 +18,10 @@
 | Can pre-KBO stats predict mid-season release / low-volume failure? | **No.** Batter AUC `0.450`, pitcher AUC `0.376` (below chance). Injuries, cultural/zone adaptation, and club patience aren't predictable from box scores → **exit-risk classifier discarded** |
 | Does adding partial MLB Statcast (`EV`, barrel%, velo) improve accuracy? | Most 4A candidates have little or no MLB sample; adding Statcast did not reduce out-of-sample error → kept out of the core model |
 | **How did the frozen model perform on the real 2026 KBO season (zero-leakage blind)?** | Frozen 2015–2025 model → 2026 KBO foreign rookies: **Pitcher 2-stage `FIP-` RMSE `18.7` (vs. `20.3` baseline) · `r = +0.483` · `BB% r = +0.563` (100% 90% PI)**; **Batter `K% r = +0.436` · `BB% r = +0.494` (100% PI) · PCL-adj `OPS+` rank `ρ = +0.690`** (board `#23` Sam Hilliard `.967 OPS` · `#36` Harold Castro `.928 OPS`, `validate_kbo_2026.py`) |
+| **What should KBO clubs trust for Year-1 → Year-2 re-signing decisions?** | Across 2015–2026 consecutive foreign seasons (94 pitcher pairs, 47 batter pairs): pitcher **`ERA-` stability is only `r = +0.065`** vs. `BB% (+0.437)`, `K% (+0.421)`, `FIP- (+0.240)`, and **`(ERA − FIP)` predicts next-year ERA change at `r = −0.389`** (lucky group `+0.44` worse). Hitters retain **`K% (+0.888)`, `BB% (+0.629)`, `ISO (+0.571)`** while `BABIP (+0.239)` regresses → **2027 Re-Signing Diagnostic Board** (`validate_deep_dives.py`) |
+| **Among US `HR/9`, recent decline, and pitch tracking, what actually adds signal?** | US `HR/9` (`r = −0.111`), `GB%` (`+0.031`), and 1-year decline (`+0.145`) were **rejected** as model features; across 36 2024–2026 debuts (57.9k pitches), **only 4-seam `IVB` significantly predicted KBO `K%` (`r = +0.324 [+0.05, +0.56]`, `≥16 in` group `+3.8%p` surge)** |
 
-Full diagnostic write-ups—including rejected hypotheses—are documented in [Case Studies (4 Deep Dives)](docs/CASE_STUDY_EN.md).
+Full diagnostic write-ups—including rejected hypotheses—are documented in [Case Studies (6 Deep Dives)](docs/CASE_STUDY_EN.md).
 
 ## Architecture
 

@@ -230,6 +230,11 @@ DATA_FILES = {
     "val_s": ("results", "val_skill_translation.csv"),
     "val26_p": ("exports", "val_2026_blind_pitchers.csv"),
     "val26_b": ("exports", "val_2026_blind_batters.csv"),
+    "park_hr": ("exports", "kbo_park_hr_env.csv"),
+    "yoy_stab": ("exports", "val_kbo_yoy_stability.csv"),
+    "resign_p": ("exports", "kbo_2027_resign_pitchers.csv"),
+    "resign_b": ("exports", "kbo_2027_resign_batters.csv"),
+    "trk2426": ("exports", "val_tracking_2426_pitchers.csv"),
 }
 
 
@@ -812,11 +817,26 @@ with tab3:
                          labels={"season": "시즌", "lg_era": "리그 평균 ERA", "league_group": "리그"})
         st.plotly_chart(_style_plotly(fig_ep, height=390), width="stretch")
 
+    if len(D["park_hr"]) > 0:
+        st.markdown("#### 🏟️ KBO 구단별 투수 피홈런(`HR/9`) 환경 (2019~2026 전체 투수)")
+        pk = D["park_hr"].copy()
+        fig_pk = px.bar(
+            pk, x="team_name", y="hr9", text=pk["hr9"].map(lambda v: f"{v:.2f}"),
+            color="hr_idx", color_continuous_scale=["#2563EB", "#94A3B8", "#DC2626"],
+            title="구단별 평균 피홈런(HR/9) — 라팍(0.96)·문학(0.95) vs 잠실(0.70), +36% 격차",
+            labels={"team_name": "구단", "hr9": "9이닝당 피홈런 (HR/9)", "hr_idx": "리그=100"},
+        )
+        fig_pk.update_traces(textposition="outside")
+        fig_pk.update_coloraxes(showscale=False)
+        fig_pk.update_yaxes(range=[0, max(float(pk["hr9"].max()) * 1.18, 1.1)])
+        st.plotly_chart(_style_plotly(fig_pk, height=330), width="stretch")
+        st.caption("참고: 미국 HR/9(r=−0.111)·GB%(r=+0.031)는 KBO HR/9로 전환되지 않아 3단계 FIP- 모델은 기각했습니다. 구장 HR 환경은 투수 영입 후 기대치 해석 맥락으로만 활용합니다.")
+
 # ------------------------------------------------------------------ Tab 4: 검증 & 현역 대조
 with tab4:
     val_view = st.segmented_control(
         "검증 보기",
-        ["🆕 2026 KBO 완전 블라인드", "🔎 2019~2025 역대·현역 대조", "📐 모델 비교 & 기각 가설"],
+        ["🆕 2026 KBO 완전 블라인드", "🔄 2027 재계약 진단 & 심화 검증", "🔎 2019~2025 역대·현역 대조", "📐 모델 비교 & 기각 가설"],
         default="🆕 2026 KBO 완전 블라인드",
         key="val_view",
         label_visibility="collapsed",
@@ -950,6 +970,108 @@ with tab4:
                     "실제 KBO OPS+": st.column_config.NumberColumn(format="%.1f"),
                 },
             )
+
+    elif val_view == "🔄 2027 재계약 진단 & 심화 검증":
+        st.markdown(
+            '<div class="section-note">'
+            '<b>KBO 외국인 재계약 vs 교체 실증 분석 (2015~2026, 투수 94쌍 · 타자 47쌍)</b>: '
+            '투수는 올해 <code>ERA-</code> 유지력이 <b>r = +0.065</b>에 불과한 반면 <b>BB%(+0.437)·K%(+0.421)·FIP-(+0.240)</b>가 유지되며, '
+            '<code>(ERA − FIP)</code> 행운 격차가 클수록 내년 ERA가 악화됩니다(<b>r = −0.389 [−0.55, −0.18]</b>, 행운 그룹 평균 <b>+0.44</b> 악화 vs 불운 그룹 <b>−0.91</b> 반등). '
+            '타자는 <b>K%(+0.888)·BB%(+0.629)·ISO(+0.571)</b>가 강하게 유지되고 <code>BABIP(+0.239)</code>은 회귀합니다.'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+        ys = D["yoy_stab"].copy()
+        trk24 = D["trk2426"].copy()
+        dc1, dc2 = st.columns(2, gap="large")
+        with dc1:
+            if len(ys) > 0:
+                ys["label"] = ys["role"] + " " + ys["metric"]
+                fig_ys = px.bar(
+                    ys, x="r", y="label", orientation="h", color="role",
+                    error_x=ys["r_hi"] - ys["r"], error_x_minus=ys["r"] - ys["r_lo"],
+                    color_discrete_map={"투수": "#0F172A", "타자": "#2563EB"},
+                    title="KBO 외국인 1년차 → 2년차 지표별 유지력 (95% CI)",
+                    labels={"r": "연도 간 상관계수 (r)", "label": "", "role": "구분"},
+                )
+                fig_ys.add_vline(x=0, line_color="#64748b")
+                fig_ys.update_yaxes(autorange="reversed")
+                st.plotly_chart(_style_plotly(fig_ys, height=390), width="stretch")
+        with dc2:
+            if len(trk24) > 0:
+                tff = trk24.dropna(subset=["ff_ivb_in"]).copy()
+                r_ivb = float(tff["ff_ivb_in"].corr(tff["act_k_pct"]))
+                fig_ivb = go.Figure()
+                fig_ivb.add_trace(go.Scatter(
+                    x=tff["ff_ivb_in"], y=tff["act_k_pct"],
+                    mode="markers+text", text=tff["player_name_ko"], textposition="top center",
+                    marker=dict(size=9.5, color="#2563EB", line=dict(width=1.2, color="#FFFFFF")),
+                    customdata=tff[["debut_season", "kbo_team", "fb_velo_kmh", "k_surge", "act_fip_minus"]].to_numpy(),
+                    hovertemplate=(
+                        "<b>%{text}</b> (%{customdata[0]} %{customdata[1]})<br>"
+                        "미국 포심 IVB: %{x:+.1f} in · 직구 %{customdata[2]:.1f} km/h<br>"
+                        "실제 KBO K%: %{y:.1f}% (예측 대비 %{customdata[3]:+.1f}%p) · FIP- %{customdata[4]:.1f}<extra></extra>"
+                    ),
+                ))
+                fig_ivb.add_vline(x=16.0, line_dash="dash", line_color="#94A3B8", annotation_text="하이 IVB(16in)")
+                fig_ivb.update_layout(
+                    title=f"2024~2026 신규 투수: 포심 IVB vs 실제 KBO K% (n={len(tff)}, r={r_ivb:+.3f})",
+                    xaxis_title="미국 입단 전 포심 수직 무브먼트 IVB (인치)",
+                    yaxis_title="실제 KBO 데뷔 K% (%)",
+                )
+                st.plotly_chart(_style_plotly(fig_ivb, height=390), width="stretch")
+
+        rp27 = D["resign_p"].copy()
+        rb27 = D["resign_b"].copy()
+        if len(rp27) > 0:
+            st.markdown(f"#### ⚾ 2026 현역 외국인 투수 → 2027 재계약 · 회귀 진단표 ({len(rp27)}명, 50IP+)")
+            st.dataframe(
+                rp27[["player_name_ko", "team_name", "ip", "era", "fip", "era_minus_fip", "fip_minus", "k_pct_100", "bb_pct_100", "hr9", "resign_note"]].rename(columns={
+                    "player_name_ko": "선수", "team_name": "팀", "ip": "26 IP", "era": "ERA", "fip": "FIP",
+                    "era_minus_fip": "ERA−FIP", "fip_minus": "FIP-", "k_pct_100": "K%", "bb_pct_100": "BB%",
+                    "hr9": "HR/9", "resign_note": "2027 재계약 · 회귀 진단",
+                }),
+                hide_index=True, width="stretch",
+                column_config={
+                    "26 IP": st.column_config.NumberColumn(format="%.1f"),
+                    "ERA": st.column_config.NumberColumn(format="%.2f"),
+                    "FIP": st.column_config.NumberColumn(format="%.2f"),
+                    "ERA−FIP": st.column_config.NumberColumn(format="%+.2f"),
+                    "FIP-": st.column_config.NumberColumn(format="%.1f"),
+                    "K%": st.column_config.NumberColumn(format="%.1f%%"),
+                    "BB%": st.column_config.NumberColumn(format="%.1f%%"),
+                    "HR/9": st.column_config.NumberColumn(format="%.2f"),
+                },
+            )
+        if len(rb27) > 0:
+            st.markdown(f"#### 🏏 2026 현역 외국인 타자 → 2027 재계약 · 회귀 진단표 ({len(rb27)}명, 150PA+)")
+            st.dataframe(
+                rb27[["player_name_ko", "team_name", "pa", "ops", "ops_plus", "iso", "babip", "k_pct_100", "bb_pct_100", "resign_note"]].rename(columns={
+                    "player_name_ko": "선수", "team_name": "팀", "pa": "26 PA", "ops": "OPS", "ops_plus": "OPS+",
+                    "iso": "ISO", "babip": "BABIP", "k_pct_100": "K%", "bb_pct_100": "BB%",
+                    "resign_note": "2027 재계약 · 회귀 진단",
+                }),
+                hide_index=True, width="stretch",
+                column_config={
+                    "26 PA": st.column_config.NumberColumn(format="%d"),
+                    "OPS": st.column_config.NumberColumn(format="%.3f"),
+                    "OPS+": st.column_config.NumberColumn(format="%.1f"),
+                    "ISO": st.column_config.NumberColumn(format="%.3f"),
+                    "BABIP": st.column_config.NumberColumn(format="%.3f"),
+                    "K%": st.column_config.NumberColumn(format="%.1f%%"),
+                    "BB%": st.column_config.NumberColumn(format="%.1f%%"),
+                },
+            )
+        st.markdown(
+            _scout_box_html(
+                "scout-con",
+                "심화 검증에서 기각한 추가 가설 3가지 (과적합 차단)",
+                "3단계 HR/9·GB% 추가(주제 1): 미국 HR/9→KBO HR/9 r=−0.111 · GB% r=+0.031로 전환력 0, 확장/홀드아웃 RMSE 개선 없어 기각(기존 2단계 유지) · "
+                "최근 1년 급락 모델 피처 투입(주제 2): ΔFIP- vs 예측 잔차 r=+0.145 [−0.16, +0.44] 비유의 → 모델 미포함(참고 경고로만 활용) · "
+                "단순 구속·RPM·익스텐션(주제 4): 2024~2026 36명(5.8만구) 검증에서 포심 IVB(r=+0.324 [+0.05,+0.56])만 유의, 구속(−0.177)·RPM(+0.040)은 비유의",
+            ),
+            unsafe_allow_html=True,
+        )
 
     elif val_view == "🔎 2019~2025 역대·현역 대조":
         st.markdown(

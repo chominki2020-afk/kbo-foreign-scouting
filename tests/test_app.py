@@ -41,6 +41,8 @@ def main():
     # Tab 4: 2026 블라인드 검증 / 2019~2025 역대·현역 대조 / 모델 비교 전환 확인
     at.checkbox(key="v26_small").set_value(True).run()
     assert not at.exception, f"2026 small-sample toggle exceptions: {[e.value for e in at.exception]}"
+    at.segmented_control(key="val_view").set_value("🔄 2027 재계약 진단 & 심화 검증").run()
+    assert not at.exception, f"2027 resign & deep-dive exceptions: {[e.value for e in at.exception]}"
     at.segmented_control(key="val_view").set_value("🔎 2019~2025 역대·현역 대조").run()
     assert not at.exception, f"Historical pitcher OOF exceptions: {[e.value for e in at.exception]}"
     at.text_input(key="hist_q").set_value("치리노스").run()

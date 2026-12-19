@@ -68,6 +68,14 @@ def test_exports_and_results():
     hp = pd.read_csv(os.path.join("exports", "historical_foreign_pitchers.csv"))
     hb = pd.read_csv(os.path.join("exports", "historical_foreign_batters.csv"))
     assert hp["oof_pred_k_pct"].notna().sum() >= 50 and hb["oof_pred_k_pct"].notna().sum() >= 30
+    # 심화 검증 4건 및 2027 재계약 진단 산출물 무결성 확인
+    pk = pd.read_csv(os.path.join("exports", "kbo_park_hr_env.csv"))
+    ys = pd.read_csv(os.path.join("exports", "val_kbo_yoy_stability.csv"))
+    rp27 = pd.read_csv(os.path.join("exports", "kbo_2027_resign_pitchers.csv"))
+    rb27 = pd.read_csv(os.path.join("exports", "kbo_2027_resign_batters.csv"))
+    trk = pd.read_csv(os.path.join("exports", "val_tracking_2426_pitchers.csv"))
+    assert len(pk) == 10 and len(ys) == 12
+    assert len(rp27) >= 15 and len(rb27) >= 8 and len(trk) >= 30
 
 
 if __name__ == "__main__":

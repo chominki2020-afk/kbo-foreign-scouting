@@ -4,7 +4,7 @@
 
 [← Back to README](../README_EN.md)
 
-Dec 19, 2026
+Dec 21, 2026
 
 ## Overview
 
@@ -76,9 +76,22 @@ Querying `sql/01_league_env.sql` revealed two major environmental distortions:
 
 ---
 
-## Case 6. Four Follow-Up Studies — Rejecting `HR/9`/Momentum vs. Adopting Re-Signing Regression & 4-Seam `IVB` (`validate_deep_dives.py`)
+## Case 6. Five Follow-Up Studies — Rejecting `HR/9`/Momentum & False-Alarm Signals vs. Re-Signing Regression & 4-Seam `IVB` (`validate_deep_dives.py`)
 
 1. **3-Stage `HR/9`/`GB%` Model (Rejected) & Park HR Context (Kept)**: US `HR/9 → KBO HR/9` correlated at **`r = −0.111 [−0.241, +0.017]`** and US `GB% → KBO HR/9` at **`+0.031`** (`n = 140`); 3-stage `FIP-` failed to beat 2-stage on expanding (`17.59→17.57`) or holdout (`17.27→17.27`) RMSE → **2-stage kept**. Meanwhile, 2019–2026 KBO park pitching `HR/9` spans a **+36% gap** (Samsung `0.96` · SSG `0.95` vs. LG `0.70`), displayed as park context in Tab 3.
 2. **Recent-Year Decline Feature (Rejected)**: `ΔFIP-` (`t-1` vs `t-2/3`) correlated with out-of-sample residuals at **`r = +0.145 [−0.164, +0.436]`** (`n = 74`, non-significant) → kept out of the regression model.
 3. **KBO Year-1 → Year-2 Re-Signing & Regression Analysis (Adopted)**: Across 2015–2026 consecutive foreign seasons (**94 pitcher pairs, 47 batter pairs**), pitcher `ERA-` stability is essentially zero (**`r = +0.065 [−0.13, +0.24]`**), whereas **`BB% (+0.437)`**, **`K% (+0.421)`**, and **`FIP- (+0.240)`** persist. Year-1 **`(ERA − FIP)` strongly predicts Year-2 ERA change (`r = −0.389 [−0.553, −0.184]`)**: lucky pitchers (`ERA < FIP − 0.45`, `n = 44`) regressed by **`+0.44` ERA** the next season while unlucky pitchers (`n = 5`) rebounded by **`−0.91`**. Among hitters, **`K% (+0.888)`**, **`BB% (+0.629)`**, and **`ISO (+0.571)`** persist strongly while **`BABIP (+0.239)`** regresses → deployed as a **2026 Active Foreign Players → 2027 Re-Signing Diagnostic Board** in Tab 4.
 4. **2024–2026 Debut Pitch Tracking vs. KBO `K%` Surge (`36/39` pitchers, `57,943` pitches)**: Among 7 pre-KBO tracking metrics, **only 4-seam vertical break (`IVB`, `n = 33`) correlated significantly with actual KBO `K%` (`r = +0.324 [+0.05, +0.56]`; `K%` surge `+0.273`; `≥16 in` group averaged `+3.8%p` surge)**, whereas raw velocity (`−0.177`), spin rate (`+0.040`), and extension (`+0.055`) showed no signal—consistent with KBO's high-zone ABS reward for riding fastballs (exploratory `n = 33` caveat noted).
+5. **Out-of-Sample Backtest of 90% PI Outlier Signals (`pi90_signal`, `exports/val_pi90_backtest.csv`)**: Every heuristic outlier flag displayed on scouting cards was backtested against 2019–2026 out-of-sample debuts (100 pitchers, 33 tracked pitchers, 54 batters) via Mann-Whitney U tests, **pruning 3 false-alarm rules** that lacked signal or reversed via mean reversion.
+
+| Role | Candidate Outlier Rule | Sample | Flagged vs. Rest Actual KBO Outcome | p-value | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Pitcher | 4-seam `IVB ≥ 16.0 in` (usage ≥ 15%) | 2024–2026 (`n=33`) | `K% 24.6% (+3.7%p) · FIP- 79.3 (−9.2)` vs. `21.5% (+1.2%p) · 86.5 (−3.4)` | `0.033` | **Adopted (Upside)** |
+| Pitcher | Same-level prior-year `FIP-` dip (`≥110` or `≥100·Δ+15`) | 2019–2026 (`n=100`) | `FIP- 91.9` (`11.5%` downside miss) vs. `86.2` (`5.4%`) | `0.434` | Reference note (directional, n.s.) |
+| Pitcher | US `HR/9 ≥ 1.35` | 2019–2026 (`n=100`) | `FIP- 86.9` (resid `−1.4`) vs. `88.2` (`−2.8`) | `0.749` | **Rejected (Pruned)** |
+| Batter | AA share `≥ 50%` or total `PA < 300` | 2019–2026 (`n=54`) | `OPS+ 94.7` vs. `118.6` | `0.066` | **Kept (Borderline Caution)** |
+| Batter | Same-level prior-year `OPS+ ≥ 125` & `Δ ≥ +10` | 2019–2026 (`n=54`) | `OPS+ 127.5` vs. `114.4` | `0.242` | Reference note (directional, n.s.) |
+| Batter | MLB call-up `30+ PA` & `K% ≥ 32%` | 2019–2026 (`n=54`) | `OPS+ 118.4` (`K%` resid `+0.0%p`) vs. `116.4` (`−0.9%p`) | `0.935` | **Rejected (Pruned)** |
+| Batter | Same-level prior-year `OPS+` dip (`≤95` or `≤105·Δ−15`) | 2019–2026 (`n=54`) | `OPS+ 124.4` (`K%` resid `−3.6%p`) vs. `114.2` (`+0.4%p`) | `0.319` | **Rejected (Mean Reversion · Pruned)** |
+
+**2027 Scouting Board Deployment.** Combining these backtested signals with 2026 US stats, Statcast tracking, and defensive innings upgraded the board to **2027 targets (435 pitchers, 642 batters; 100% pitch/batted-ball/fielding coverage)**, separating high-salaried **MLB Veteran FAs** above KBO's $1M newcomer cap, computing **sinker/2-seam IVB percentiles within fastball type** (lower = better sink), and auto-tagging **2026/2027 KBO signings**.

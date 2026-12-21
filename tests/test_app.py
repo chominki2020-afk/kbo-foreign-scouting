@@ -19,18 +19,18 @@ def main():
     assert any("전체 투수 후보" in m.value and "지표별 상위 %" in m.value for m in at.markdown), "Missing pitcher percentile card"
     assert any("전체 타자 후보" in m.value and "지표별 상위 %" in m.value for m in at.markdown), "Missing batter percentile card"
     # 투수·타자 검색 하이라이트(차트·순위표·상세 리포트 자동 선택) 동작 확인
-    at.text_input(key="p_search").set_value("Richardson, Velasquez").run()
+    at.text_input(key="p_search").set_value("Lyon Richardson, Velasquez").run()
     assert not at.exception, f"Pitcher search highlight exceptions: {[e.value for e in at.exception]}"
     assert any("Lyon Richardson" in s.value for s in at.success), "Expected Richardson highlight banner"
     assert at.selectbox(key="p_sel").value in ("Lyon Richardson", "Vince Velasquez")
-    at.text_input(key="p_search").set_value("elvin rodriguez").run()
+    at.text_input(key="p_search").set_value("jose suarez").run()
     assert not at.exception, f"Accent-insensitive pitcher search exceptions: {[e.value for e in at.exception]}"
-    assert any("Elvin Rodríguez" in s.value for s in at.success), "Expected accent-insensitive Rodriguez match"
+    assert any("José Suarez" in s.value for s in at.success), "Expected accent-insensitive Suarez match"
     at.text_input(key="p_search").set_value("").run()
-    at.text_input(key="b_search").set_value("Severino").run()
+    at.text_input(key="b_search").set_value("Hinds").run()
     assert not at.exception, f"Batter search highlight exceptions: {[e.value for e in at.exception]}"
-    assert any("Yunior Severino" in s.value for s in at.success), "Expected Severino highlight banner"
-    assert at.selectbox(key="b_sel").value == "Yunior Severino"
+    assert any("Rece Hinds" in s.value for s in at.success), "Expected Rece Hinds highlight banner"
+    assert at.selectbox(key="b_sel").value == "Rece Hinds"
     at.text_input(key="b_search").set_value("").run()
     # 투수 로스터·구종·나이 필터 조정 후 재실행 확인
     at.multiselect(key="p_tier").select("MLB 40인 로스터").run()
@@ -47,16 +47,16 @@ def main():
     assert not at.exception, f"After pitcher IP/GS filter exceptions: {[e.value for e in at.exception]}"
     at.slider(key="p_prob").set_value(70).run()
     assert not at.exception, f"After pitcher prob filter exceptions: {[e.value for e in at.exception]}"
-    at.multiselect(key="p_pi90").set_value(["✅ 구간 안정", "⬆️ 상방 잠재(하이IVB)"]).run()
+    at.multiselect(key="p_pi90").set_value(["✅ 구간 안정", "⬆️ 상방 잠재(포심 하이IVB)"]).run()
     assert not at.exception, f"After pitcher pi90 filter exceptions: {[e.value for e in at.exception]}"
     at.multiselect(key="b_pos").set_value(["코너 외야 (LF/RF)", "중견수 (CF)"]).run()
     assert not at.exception, f"After batter position filter exceptions: {[e.value for e in at.exception]}"
     at.slider(key="b_ev").set_value(140.0).run()
     assert not at.exception, f"After batter EV filter exceptions: {[e.value for e in at.exception]}"
-    at.multiselect(key="b_pi90").set_value(["✅ 구간 안정", "⬆️ 상방 잠재(강타·상승세)"]).run()
+    at.multiselect(key="b_pi90").set_value(["✅ 구간 안정", "🔎 강타·상승 참고(EV·추세)"]).run()
     assert not at.exception, f"After batter pi90 filter exceptions: {[e.value for e in at.exception]}"
-    # 불펜 전환(25년 0선발) 전용 필터에서도 NaN 크래시 없이 렌더링되는지 확인
-    at.multiselect(key="p_stam").set_value(["불펜 전환 (25년 0선발 · 과거 선발)"]).run()
+    # 불펜 전환(26년 0선발) 전용 필터에서도 NaN 크래시 없이 렌더링되는지 확인
+    at.multiselect(key="p_stam").set_value(["불펜 전환 (26년 0선발 · 과거 선발)"]).run()
     assert not at.exception, f"Bullpen-convert only filter exceptions: {[e.value for e in at.exception]}"
     # 빈 결과 필터(0명) 안전 처리 확인
     at.slider(key="p_k").set_value(28.0)

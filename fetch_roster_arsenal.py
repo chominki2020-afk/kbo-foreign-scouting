@@ -10,6 +10,7 @@
 실행:
   python fetch_roster_arsenal.py
 """
+import argparse
 import os
 import sqlite3
 import time
@@ -138,8 +139,8 @@ def classify_roster(pid, age, person, forty_map, affiliated_teams):
     return 0, "FA·방출·비MLB", "즉시 협상 가능", org_label, last_tx_date, last_tx_desc
 
 
-def extract_arsenal_rows(pid, person, sess):
-    """2025 AAA pitchArsenal 추출 (AAA 누락 시 2025 MLB pitchArsenal 보완)"""
+def extract_arsenal_rows(pid, person, sess, stat_year=2025):
+    """stat_year AAA pitchArsenal 추출 (AAA 누락 시 MLB pitchArsenal 보완)"""
     def _parse(stats_list, level_tag):
         rows = []
         for st in stats_list or []:
@@ -173,7 +174,7 @@ def extract_arsenal_rows(pid, person, sess):
         d = _get_json(
             sess,
             f"https://statsapi.mlb.com/api/v1/people/{pid}/stats",
-            {"stats": "pitchArsenal", "group": "pitching", "season": 2025, "sportId": 1},
+            {"stats": "pitchArsenal", "group": "pitching", "season": stat_year, "sportId": 1},
         )
         rows = _parse(d.get("stats"), "MLB")
     return rows
@@ -205,9 +206,16 @@ def summarize_arsenal(rows):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", type=int, default=2027, help="대상 KBO 영입 시즌 (2026 또는 2027)")
+    args = ap.parse_args()
+    target_yr = args.target
+    stat_year = target_yr - 1
+    sfx = "" if target_yr == 2026 else f"_{target_yr}"
+
     con = sqlite3.connect(DB_PATH)
-    cp = pd.read_sql("SELECT mlbam_id, name_en, debut_age FROM v_candidates_2026_pit", con)
-    cb = pd.read_sql("SELECT mlbam_id, name_en, debut_age FROM v_candidates_2026_bat", con)
+    cp = pd.read_sql(f"SELECT mlbam_id, name_en, debut_age FROM v_candidates_{target_yr}_pit", con)
+    cb = pd.read_sql(f"SELECT mlbam_id, name_en, debut_age FROM v_candidates_{target_yr}_bat", con)
     con.close()
 
     pit_ids = set(cp["mlbam_id"].astype(int).tolist())
@@ -218,7 +226,7 @@ def main():
     sess = requests.Session()
     sess.headers.update({"User-Agent": "kbo-foreign-scouting/1.0"})
 
-    print("1) MLB·산하 마이너 팀 디렉터리 및 30개 구단 40인 로스터 조회...")
+    print(f"1) MLB·산하 마이너 팀 디렉터리 및 30개 구단 40인 로스터 조회 (대상={target_yr}, 구종={stat_year})...")
     affiliated_teams, mlb_team_ids = fetch_affiliated_teams(sess)
     forty_map = fetch_40man_map(sess, mlb_team_ids, affiliated_teams)
     print(f"   소속 팀 {len(affiliated_teams)}개 / 현역 40인 로스터 {len(forty_map)}명 확인")
@@ -229,7 +237,7 @@ def main():
     def process_batch(ids_chunk, include_arsenal):
         hyd = "currentTeam,rosterEntries,transactions"
         if include_arsenal:
-            hyd += ",stats(group=[pitching],type=[pitchArsenal],season=2025,sportId=11)"
+            hyd += f",stats(group=[pitching],type=[pitchArsenal],season={stat_year},sportId=11)"
         d = _get_json(
             sess,
             "https://statsapi.mlb.com/api/v1/people",
@@ -246,7 +254,7 @@ def main():
             eff_cnt = 0
             ars_sum = pitch_tags = ""
             if include_arsenal:
-                a_rows = extract_arsenal_rows(pid, p, sess)
+                a_rows = extract_arsenal_rows(pid, p, sess, stat_year=stat_year)
                 arsenal_rows.extend(a_rows)
                 fb_code, fb_mph, fb_kmh, eff_cnt, ars_sum, pitch_tags = summarize_arsenal(a_rows)
 
@@ -284,19 +292,21 @@ def main():
     df_prof = pd.DataFrame(profile_rows).sort_values("mlbam_id").reset_index(drop=True)
     df_ars = pd.DataFrame(arsenal_rows).sort_values(["mlbam_id", "usage_pct"], ascending=[True, False]).reset_index(drop=True)
 
-    df_prof.to_csv(os.path.join(DATA_DIR, "candidate_profiles.csv"), index=False, encoding="utf-8-sig")
-    df_ars.to_csv(os.path.join(DATA_DIR, "candidate_pitch_arsenal.csv"), index=False, encoding="utf-8-sig")
+    prof_tbl = f"candidate_profiles{sfx}"
+    ars_tbl = f"candidate_pitch_arsenal{sfx}"
+    df_prof.to_csv(os.path.join(DATA_DIR, f"{prof_tbl}.csv"), index=False, encoding="utf-8-sig")
+    df_ars.to_csv(os.path.join(DATA_DIR, f"{ars_tbl}.csv"), index=False, encoding="utf-8-sig")
 
     con = sqlite3.connect(DB_PATH)
-    df_prof.to_sql("candidate_profiles", con, if_exists="replace", index=False)
-    df_ars.to_sql("candidate_pitch_arsenal", con, if_exists="replace", index=False)
-    con.execute("CREATE INDEX IF NOT EXISTS idx_cprof_id ON candidate_profiles(mlbam_id)")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_cars_id ON candidate_pitch_arsenal(mlbam_id)")
+    df_prof.to_sql(prof_tbl, con, if_exists="replace", index=False)
+    df_ars.to_sql(ars_tbl, con, if_exists="replace", index=False)
+    con.execute(f"CREATE INDEX IF NOT EXISTS idx_{prof_tbl}_id ON {prof_tbl}(mlbam_id)")
+    con.execute(f"CREATE INDEX IF NOT EXISTS idx_{ars_tbl}_id ON {ars_tbl}(mlbam_id)")
     con.commit()
     con.close()
 
     pit_cov = df_prof[df_prof["mlbam_id"].isin(pit_ids)]["arsenal_summary"].ne("").sum()
-    print(f"\n저장 완료: candidate_profiles({len(df_prof)}명), candidate_pitch_arsenal({len(df_ars)}행)")
+    print(f"\n저장 완료: {prof_tbl}({len(df_prof)}명), {ars_tbl}({len(df_ars)}행)")
     print(f"투수 구종 확보: {pit_cov}/{len(pit_ids)}명 ({pit_cov / len(pit_ids) * 100:.1f}%)")
     print("\n[투수 후보 로스터·영입 현실성 분포]")
     print(df_prof[df_prof["mlbam_id"].isin(pit_ids)]["roster_tier"].value_counts().to_string())

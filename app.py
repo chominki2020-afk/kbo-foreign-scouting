@@ -22,24 +22,27 @@ st.set_page_config(
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
-TIER_ORDER = ["FA·방출·비MLB", "마이너 계약(4A)", "마이너 유망주(25세↓)", "MLB 40인 로스터"]
+TIER_ORDER = ["FA·방출·비MLB", "마이너 계약(4A)", "마이너 유망주(25세↓)", "MLB 베테랑 FA (고액 예상)", "MLB 40인 로스터"]
 DEFAULT_TIERS = ["FA·방출·비MLB", "마이너 계약(4A)"]
 TIER_COLORS = {
     "FA·방출·비MLB": "#16a34a",
     "마이너 계약(4A)": "#2563eb",
     "마이너 유망주(25세↓)": "#d97706",
+    "MLB 베테랑 FA (고액 예상)": "#7c3aed",
     "MLB 40인 로스터": "#64748b",
 }
 TIER_BADGE = {
     "FA·방출·비MLB": ("#DCFCE7", "#166534"),
     "마이너 계약(4A)": ("#DBEAFE", "#1E40AF"),
     "마이너 유망주(25세↓)": ("#FEF3C7", "#92400E"),
+    "MLB 베테랑 FA (고액 예상)": ("#EDE9FE", "#5B21B6"),
     "MLB 40인 로스터": ("#F1F5F9", "#475569"),
 }
 STAMINA_ORDER = [
     "이닝이터 (미국 5.0+)",
     "선발 적합 (미국 4.3~5.0)",
     "선발 전환·스윙맨 (미국 4.3↓)",
+    "불펜 전환 (26년 0선발 · 과거 선발)",
     "불펜 전환 (25년 0선발 · 과거 선발)",
     "미확인",
 ]
@@ -293,9 +296,9 @@ button[data-baseweb="tab"] {
 
 
 DATA_FILES = {
-    "cand_p": ("exports", "board_2026_pitchers.csv"),
-    "cand_b": ("exports", "board_2026_batters.csv"),
-    "ars_p": ("exports", "pitcher_arsenal_2026.csv"),
+    "cand_p": ("exports", "board_2027_pitchers.csv"),
+    "cand_b": ("exports", "board_2027_batters.csv"),
+    "ars_p": ("exports", "pitcher_arsenal_2027.csv"),
     "hist_p": ("exports", "historical_foreign_pitchers.csv"),
     "hist_b": ("exports", "historical_foreign_batters.csv"),
     "env_b": ("exports", "league_env_batting.csv"),
@@ -309,6 +312,7 @@ DATA_FILES = {
     "resign_p": ("exports", "kbo_2027_resign_pitchers.csv"),
     "resign_b": ("exports", "kbo_2027_resign_batters.csv"),
     "trk2426": ("exports", "val_tracking_2426_pitchers.csv"),
+    "val_pi90": ("exports", "val_pi90_backtest.csv"),
 }
 
 
@@ -380,12 +384,25 @@ BAT_PCT_SPECS = [
 ]
 
 
-def _add_top_pct_cols(df_in, specs):
+def _add_top_pct_cols(df_in, specs, group_ivb_by_fb=False):
     out = df_in.copy()
     for col, higher_better, _, _ in specs:
         if col not in out.columns:
             continue
         s = pd.to_numeric(out[col], errors="coerce")
+        if group_ivb_by_fb and col == "fb_ivb_in" and "primary_fb_type" in out.columns:
+            # 포심은 높을수록(라이징), 싱커/투심은 낮을수록(가라앉는 무브) 우수하도록 동일 구종 그룹 내 계산
+            pct_s = pd.Series(pd.NA, index=out.index, dtype="Float64")
+            for fb_t, idx in out.groupby("primary_fb_type").groups.items():
+                sub = s.loc[idx]
+                nv = int(sub.notna().sum())
+                if nv == 0:
+                    continue
+                hb = False if fb_t in ("싱커", "투심") else True
+                br = sub.rank(ascending=not hb, method="min")
+                pct_s.loc[idx] = (br / nv * 100.0).clip(lower=1.0, upper=100.0).round(0)
+            out[f"{col}__top_pct"] = pct_s
+            continue
         n_valid = int(s.notna().sum())
         if n_valid == 0:
             out[f"{col}__top_pct"] = pd.NA
@@ -401,9 +418,11 @@ def _fmt_top_pct(val):
 
 def _pct_card_html(row, specs, pool_label, pool_n):
     rows_html = []
+    fb_t = str(row.get("primary_fb_type") or "직구")
     for col, _, label, fmt_fn in specs:
         val = row.get(col)
         tp = row.get(f"{col}__top_pct")
+        disp_lbl = f"직구 수직무브({fb_t}내)" if col == "fb_ivb_in" else label
         val_txt = fmt_fn(float(val)) if pd.notna(val) else "-"
         if pd.notna(tp):
             p = int(round(float(tp)))
@@ -421,17 +440,20 @@ def _pct_card_html(row, specs, pool_label, pool_n):
             bar_w, bar_col, bg, fg, badge_txt = 0, "#CBD5E1", "#F1F5F9", "#94A3B8", "-"
         rows_html.append(
             f'<div class="pct-row">'
-            f'<span class="pct-label">{html.escape(label)}</span>'
+            f'<span class="pct-label">{html.escape(disp_lbl)}</span>'
             f'<span class="pct-val">{html.escape(val_txt)}</span>'
             f'<div class="pct-track"><div class="pct-fill" style="width:{bar_w}%;background:{bar_col};"></div></div>'
             f'<span class="pct-badge" style="background:{bg};color:{fg};">{badge_txt}</span>'
             f'</div>'
         )
+    sub_hint = "빨강 상위 15%↑ · 주황 상위 35%↑ · 회색 중위 · 파랑 하위" + (
+        " (싱커 IVB는 낮을수록 상위)" if pool_label == "투수" else ""
+    )
     return (
         f'<div class="pct-card">'
         f'<div class="pct-card-head">'
         f'<span>📊 전체 {html.escape(pool_label)} 후보 {pool_n}명 중 지표별 상위 %</span>'
-        f'<span class="pct-card-sub">빨강 상위 15%↑ · 주황 상위 35%↑ · 회색 중위 · 파랑 하위</span>'
+        f'<span class="pct-card-sub">{sub_hint}</span>'
         f'</div>'
         f'<div class="pct-grid">{"".join(rows_html)}</div>'
         f'</div>'
@@ -479,8 +501,8 @@ D = load_data(_data_mtime_key())
 st.markdown(
     """
     <div class="hero-banner">
-      <h1>⚾ KBO Foreign Scouting — MLB/AAA → KBO 외국인 영입 보드</h1>
-      <p>KBO 공식 기록실(2015~2025) · MLB Stats API(MLB·AAA·AA, 실시간 40인 로스터 · 수비 포지션) · Baseball Savant 2025 AAA/MLB 트래킹(RPM·무브먼트·선발 체력·타구속도/방향)을 SQL과 경험적 베이즈로 통합했습니다.</p>
+      <h1>⚾ KBO Foreign Scouting — 2027 외국인 영입 보드 (MLB/AAA → KBO)</h1>
+      <p>KBO 공식 기록실(2015~2026) · MLB Stats API(2012~2026 MLB·AAA·AA, 실시간 40인 로스터 · 수비 포지션) · Baseball Savant 2026 AAA/MLB 트래킹(RPM·무브먼트·선발 체력·타구속도/방향)을 SQL과 경험적 베이즈로 통합했습니다.</p>
       <div class="hero-chips">
         <span class="hero-chip">투수 2단계 FIP- 홀드아웃 RMSE 17.2 (90% 구간 92%)</span>
         <span class="hero-chip">투수 구종별 RPM · IVB/HB 무브 · 선발 IP/GS 100% 확보</span>
@@ -492,23 +514,22 @@ st.markdown(
 )
 
 tab1, tab2, tab3, tab4 = st.tabs([
-    "🎯 2026 투수 영입 보드",
-    "🏏 2026 타자 영입 보드",
+    "🎯 2027 투수 영입 보드",
+    "🏏 2027 타자 영입 보드",
     "📊 PCL·IL & KBO 리그 환경",
     "🔬 검증 & 현역 대조 (2026 블라인드)",
 ])
 
 # ------------------------------------------------------------------ Tab 1: 투수 보드
 with tab1:
-    df = _add_top_pct_cols(D["cand_p"], PIT_PCT_SPECS)
+    df = _add_top_pct_cols(D["cand_p"], PIT_PCT_SPECS, group_ivb_by_fb=True)
     ars_all = D["ars_p"]
 
     st.markdown(
         f'<div class="section-note">'
-        f'<b>확장 후보 풀 {len(df)}명</b> (선발 · 스윙맨 · 2025 불펜 전환 과거 선발 포함) 중 기본값으로 '
-        f'<b>FA·방출·비MLB 및 마이너 4A 계약</b> 선수를 모두 표시합니다. '
-        f'(미국 AAA/MLB는 80~85구 제한으로 미국 4.3~5.0이닝 순수 선발이 KBO에서 5.5~6이닝급으로 확장: 페디 4.68→6.01, 하트 4.96→6.04. '
-        f'즉시 투입 가능한 검증 선발만 추리려면 아래 <b>선발 체력·역할</b> 필터에서 <code>이닝이터</code>·<code>선발 적합</code>만 남겨 보세요.)'
+        f'<b>2027 확장 후보 풀 {len(df)}명</b> (2024~2026 미국 성적 · 선발 · 스윙맨 · 2026 불펜 전환 과거 선발 포함) 중 기본값으로 '
+        f'<b>신규 외인 연봉 상한(100만$)권인 FA·방출·비MLB 및 마이너 4A 계약</b> 선수를 표시합니다(MLB 40인 로스터 · 고액 MLB 베테랑 FA는 상단 필터에서 원클릭 추가). '
+        f'즉시 투입 가능한 검증 선발만 추리려면 <b>선발 체력·역할</b> 필터에서 <code>이닝이터</code>·<code>선발 적합</code>만 남겨 보세요.'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -591,7 +612,7 @@ with tab1:
     k2.metric(
         "이닝이터 (미국 5.0+)",
         f"{n_ie}명",
-        f"평균 미국 IP/GS {f['ip_per_start'].mean():.2f}" if len(f) and "ip_per_start" in f.columns and f["ip_per_start"].notna().any() else "25년 0선발 (불펜 전환)",
+        f"평균 미국 IP/GS {f['ip_per_start'].mean():.2f}" if len(f) and "ip_per_start" in f.columns and f["ip_per_start"].notna().any() else "26년 0선발 (불펜 전환)",
     )
     k3.metric(
         "평균 직구 구속 · RPM",
@@ -759,7 +780,7 @@ with tab1:
         st.download_button(
             "📥 필터링된 투수 전체 스카우팅 보드 CSV 다운로드 (RPM·무브·체력·강점/단점 포함)",
             data=f.to_csv(index=False).encode("utf-8-sig"),
-            file_name="kbo_2026_pitchers_filtered.csv",
+            file_name="kbo_2027_pitchers_filtered.csv",
             mime="text/csv",
             key="dl_p",
         )
@@ -794,16 +815,19 @@ with tab1:
             if pd.notna(row.get("fb_hb_arm_in")) else "-"
         )
         m3.metric("직구 무브먼트 · 익스텐션", ivb_main, hb_sub)
+        gs_cur = row.get("gs_latest") if pd.notna(row.get("gs_latest")) else row.get("gs_2025")
+        ip_cur = row.get("ip_latest") if pd.notna(row.get("ip_latest")) else row.get("ip_2025")
+        g_cur = row.get("g_latest") if pd.notna(row.get("g_latest")) else row.get("g_2025")
         ip_main = (
             f"{row['ip_per_start']:.2f} 이닝/선발" if pd.notna(row.get("ip_per_start"))
-            else ("0선발 (불펜 전환)" if pd.notna(row.get("gs_2025")) and int(row["gs_2025"]) == 0 else "-")
+            else ("0선발 (불펜 전환)" if pd.notna(gs_cur) and int(gs_cur) == 0 else "-")
         )
         pc_sub = (
             f"{_fmt_top_pct(row.get('ip_per_start__top_pct'))} · 평균 {row['pitches_per_start']:.0f}구 (최대 {int(row['max_pitches_start'])}구)"
             if pd.notna(row.get("pitches_per_start"))
             else (
-                f"2025 {row['ip_2025']:.1f}IP · 3년 {int(row['gs_3y_tot'])}선발"
-                if pd.notna(row.get("ip_2025")) and pd.notna(row.get("gs_3y_tot")) else "-"
+                f"2026 {float(ip_cur):.1f}IP · 3년 {int(row['gs_3y_tot'])}선발"
+                if pd.notna(ip_cur) and pd.notna(row.get("gs_3y_tot")) else "-"
             )
         )
         m4.metric("미국 선발 체력 (IP/GS)", ip_main, pc_sub)
@@ -845,7 +869,7 @@ with tab1:
                 fig_mv.add_hline(y=0, line_dash="dot", line_color="#94A3B8")
                 fig_mv.add_vline(x=0, line_dash="dot", line_color="#94A3B8")
                 fig_mv.update_layout(
-                    title=f"2025 {lvl} 구종 무브먼트 맵 ({tot_tr:,}구 · 원 크기 = 구사율)",
+                    title=f"2026 {lvl} 구종 무브먼트 맵 ({tot_tr:,}구 · 원 크기 = 구사율)",
                     xaxis=dict(title="수평 무브 HB (in · +암사이드 / −글러브사이드)", range=[-22, 22]),
                     yaxis=dict(title="수직 무브 IVB (in · +라이징 / −드롭)", range=[-20, 24]),
                 )
@@ -882,16 +906,16 @@ with tab1:
             p5_txt = f"{row['pct_5ip_starts']:.0f}%" if pd.notna(row.get("pct_5ip_starts")) else "-"
             p6_txt = f"{row['pct_6ip_starts']:.0f}%" if pd.notna(row.get("pct_6ip_starts")) else "-"
             p85_txt = f"{row['pct_85p_starts']:.0f}%" if pd.notna(row.get("pct_85p_starts")) else "-"
-            ip25_s = f"{row['ip_2025']:.1f}" if pd.notna(row.get("ip_2025")) else "-"
-            gs25_s = f"{int(row['gs_2025'])}" if pd.notna(row.get("gs_2025")) else "-"
-            g25_s = f"{int(row['g_2025'])}" if pd.notna(row.get("g_2025")) else "-"
+            ip_cur_s = f"{float(ip_cur):.1f}" if pd.notna(ip_cur) else "-"
+            gs_cur_s = f"{int(gs_cur)}" if pd.notna(gs_cur) else "-"
+            g_cur_s = f"{int(g_cur)}" if pd.notna(g_cur) else "-"
             gs3y_s = f"{int(row['gs_3y_tot'])}" if pd.notna(row.get("gs_3y_tot")) else "-"
             ip3y_s = f"{row['ip_3y_avg']:.1f}" if pd.notna(row.get("ip_3y_avg")) else "-"
             stamina_items = (
-                f"2025 시즌 {ip25_s}이닝 ({gs25_s}선발 / {g25_s}경기) · "
+                f"2026 시즌 {ip_cur_s}이닝 ({gs_cur_s}선발 / {g_cur_s}경기) · "
                 f"5이닝+ 등판 {p5_txt} · 6이닝+ {p6_txt} · 85구+ {p85_txt} · "
                 f"후반(70구+ vs 1~25구) 직구 구속 변화: {lv_txt} · "
-                f"최근 3년(2023~25) 누적 {gs3y_s}선발 · 시즌 평균 {ip3y_s}이닝"
+                f"최근 3년(2024~26) 누적 {gs3y_s}선발 · 시즌 평균 {ip3y_s}이닝"
             )
             pi90_box = (
                 _scout_box_html("scout-neu", f"📐 90% 예측 구간 · 이탈 신호 ({row.get('pi90_signal', '-')})", row["pi90_detail"])
@@ -925,7 +949,7 @@ with tab2:
         '<div class="warn-note">'
         '<b>검증 원칙에 따른 표시 기준</b>: 외국인 타자는 구단 선발 편향(range restriction) 때문에 종합 <code>OPS+</code> 예측이 기준선(RMSE 28.5)을 넘지 못했습니다. '
         '대신 강하게 검증된 <b>삼진율(r = +0.604) · 볼넷률(r = +0.312) 전환 + PCL 보정 OPS+</b>에 '
-        '<b>2025 AAA/MLB 타구 속도(EV·HardHit%·Barrel%) · 타구 방향(Pull/Cent/Oppo%) · 실제 수비 포지션/이닝</b>을 결합해 탐색합니다.'
+        '<b>2026 AAA/MLB 타구 속도(EV·HardHit%·Barrel%) · 타구 방향(Pull/Cent/Oppo%) · 실제 수비 포지션/이닝</b>을 결합해 탐색합니다.'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -1124,7 +1148,7 @@ with tab2:
         st.download_button(
             "📥 필터링된 타자 전체 스카우팅 보드 CSV 다운로드 (EV·타구방향·수비이닝·강점/단점 포함)",
             data=fb.to_csv(index=False).encode("utf-8-sig"),
-            file_name="kbo_2026_batters_filtered.csv",
+            file_name="kbo_2027_batters_filtered.csv",
             mime="text/csv",
             key="dl_b",
         )
@@ -1162,9 +1186,10 @@ with tab2:
             if pd.notna(rb.get("hard_hit_pct")) else "-"
         )
         bm3.metric("타구 속도 (평균 EV)", ev_main, ev_sub)
+        def_inn_cur = rb.get("def_innings_latest") if pd.notna(rb.get("def_innings_latest")) else rb.get("def_innings_2025", 0)
         fld_sub = (
-            f"2025 수비 {rb['def_innings_2025']:.0f}이닝 · 수비율 {rb['def_fld_pct']:.3f}"
-            if pd.notna(rb.get("def_fld_pct")) else f"2025 수비 {rb.get('def_innings_2025', 0):.0f}이닝"
+            f"2026 수비 {float(def_inn_cur):.0f}이닝 · 수비율 {rb['def_fld_pct']:.3f}"
+            if pd.notna(rb.get("def_fld_pct")) else f"2026 수비 {float(def_inn_cur):.0f}이닝"
         )
         bm4.metric(f"주 포지션: {rb.get('primary_pos', '-')}", rb.get("pos_group", "-"), fld_sub)
         st.markdown(_pct_card_html(rb, BAT_PCT_SPECS, "타자", len(dfb)), unsafe_allow_html=True)
@@ -1182,7 +1207,7 @@ with tab2:
                     text=[f"{v:.1f}%" for v in vals], textposition="outside",
                 ))
                 fig_sp.update_layout(
-                    title=f"2025 {rb.get('tracking_level', 'AAA')} 타구 방향 분포 ({int(rb['n_bip_tracked'])}타구 · {rb['spray_type']})",
+                    title=f"2026 {rb.get('tracking_level', 'AAA')} 타구 방향 분포 ({int(rb['n_bip_tracked'])}타구 · {rb['spray_type']})",
                     xaxis=dict(title="비율 (%)", range=[0, max(vals) * 1.28]),
                     yaxis=dict(autorange="reversed"),
                 )
@@ -1229,7 +1254,7 @@ with tab2:
 with tab3:
     st.markdown(
         '<div class="section-note">'
-        '<b>왜 원시 성적을 그대로 비교하면 안 되나?</b> 최근 4년 평균 OPS는 <b>PCL 0.806 vs IL 0.765 (+41포인트)</b> vs MLB 0.718입니다. '
+        '<b>왜 원시 성적을 그대로 비교하면 안 되나?</b> 최근 4년(2023~2026) 평균 OPS는 <b>PCL 0.803 vs IL 0.767 (+36포인트)</b> vs MLB 0.721입니다. '
         'SQL(<code>01_league_env.sql</code>)로 연도·리그별 환경을 분리 보정해 PCL 타자 과대평가와 PCL 투수 과소평가를 바로잡았습니다.'
         '</div>',
         unsafe_allow_html=True,
@@ -1493,13 +1518,25 @@ with tab4:
                     "BB%": st.column_config.NumberColumn(format="%.1f%%"),
                 },
             )
+        bt90 = D["val_pi90"].copy()
+        if len(bt90) > 0:
+            st.markdown("#### 📐 신규 후보 90% 이탈 신호(`pi90_signal`) 2019~2026 외표본 백테스트")
+            st.dataframe(
+                bt90.rename(columns={
+                    "role": "구분", "signal_rule": "이탈 신호 후보 규칙", "sample_period": "검증 표본",
+                    "n_flag": "해당(명)", "n_rest": "비해당(명)", "flag_outcome": "해당 그룹 실제 KBO 성적",
+                    "rest_outcome": "비해당 그룹 실제 KBO 성적", "p_value": "p값", "verdict": "검증 판정",
+                }),
+                hide_index=True, width="stretch",
+                column_config={"p값": st.column_config.NumberColumn(format="%.3f")},
+            )
         st.markdown(
             _scout_box_html(
                 "scout-con",
-                "심화 검증에서 기각한 추가 가설 3가지 (과적합 차단)",
-                "3단계 HR/9·GB% 추가(주제 1): 미국 HR/9→KBO HR/9 r=−0.111 · GB% r=+0.031로 전환력 0, 확장/홀드아웃 RMSE 개선 없어 기각(기존 2단계 유지) · "
-                "최근 1년 급락 모델 피처 투입(주제 2): ΔFIP- vs 예측 잔차 r=+0.145 [−0.16, +0.44] 비유의 → 모델 미포함(참고 경고로만 활용) · "
-                "단순 구속·RPM·익스텐션(주제 4): 2024~2026 36명(5.8만구) 검증에서 포심 IVB(r=+0.324 [+0.05,+0.56])만 유의, 구속(−0.177)·RPM(+0.040)은 비유의",
+                "심화 검증 · 90% 이탈 신호 백테스트에서 기각한 가설 (과적합·오탐 차단)",
+                "3단계 HR/9·GB% 추가(주제 1): 미국 HR/9→KBO HR/9 r=−0.111 · GB% r=+0.031로 전환력 0, 기존 2단계 유지 · "
+                "최근 1년 급락 모델 피처 투입(주제 2): ΔFIP- vs 잔차 r=+0.145 비유의 → 모델 미포함(참고 주의로만 표기) · "
+                "이탈 신호 오탐 3종 제거(주제 5): 투수 미국 HR/9≥1.35(p=0.749) · 타자 MLB 콜업 고삼진(p=0.935) · 타자 직전연도 하락(평균회귀 반등 OPS+ 124.4 vs 114.2, K% 잔차 −3.6%p) 기각 후 검증된 포심 하이IVB와 경계 주의 AA·소표본만 보드에 유지",
             ),
             unsafe_allow_html=True,
         )

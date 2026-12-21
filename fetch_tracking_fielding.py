@@ -22,11 +22,12 @@
 실행:
   python fetch_tracking_fielding.py
 """
+import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import glob
 import io
 import os
 import sqlite3
-import sys
 import time
 
 import numpy as np
@@ -36,7 +37,6 @@ import requests
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(ROOT, "data")
 DB_PATH = os.path.join(DATA_DIR, "kbo_scouting.db")
-MLB_2025_CSV = os.path.join(os.path.dirname(ROOT), "statcast_2025-03-27_2025-09-28.csv")
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
@@ -109,8 +109,8 @@ def _savant_fetch_chunk(url, timeout=75, retries=3):
     return pd.DataFrame()
 
 
-def fetch_savant_minors_pitchers(pids):
-    """2025 마이너(주로 AAA) 투수 Statcast 투구 단위 데이터 일괄 수집 (10명 청크, 3워커)"""
+def fetch_savant_minors_pitchers(pids, stat_year=2026):
+    """stat_year 마이너(주로 AAA) 투수 Statcast 투구 단위 데이터 일괄 수집 (10명 청크, 3워커)"""
     chunks = [pids[i:i + 10] for i in range(0, len(pids), 10)]
     dfs = []
     usecols = [
@@ -124,7 +124,7 @@ def fetch_savant_minors_pitchers(pids):
         q = "&".join(f"pitchers_lookup%5B%5D={int(p)}" for p in ch)
         url = (
             "https://baseballsavant.mlb.com/statcast-search-minors/csv"
-            f"?all=true&player_type=pitcher&{q}&hfSea=2025%7C&hfGT=R%7C&minors=true&type=details"
+            f"?all=true&player_type=pitcher&{q}&hfSea={stat_year}%7C&hfGT=R%7C&minors=true&type=details"
         )
         df = _savant_fetch_chunk(url, timeout=85)
         if len(df) > 0:
@@ -139,12 +139,12 @@ def fetch_savant_minors_pitchers(pids):
             idx, n_ch, df = fut.result()
             if len(df) > 0:
                 dfs.append(df)
-            print(f"  [Savant AAA 투수] 청크 {idx + 1}/{len(chunks)} ({n_ch}명) → {len(df):,}구", flush=True)
+            print(f"  [Savant {stat_year} AAA 투수] 청크 {idx + 1}/{len(chunks)} ({n_ch}명) → {len(df):,}구", flush=True)
     return pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
 
 
-def fetch_savant_minors_batters(bids):
-    """2025 마이너(주로 AAA) 타자 인플레이 타구 Statcast 일괄 수집 (30명 청크, 3워커)"""
+def fetch_savant_minors_batters(bids, stat_year=2026):
+    """stat_year 마이너(주로 AAA) 타자 인플레이 타구 Statcast 일괄 수집 (30명 청크, 3워커)"""
     chunks = [bids[i:i + 30] for i in range(0, len(bids), 30)]
     dfs = []
     usecols = [
@@ -156,7 +156,7 @@ def fetch_savant_minors_batters(bids):
         q = "&".join(f"batters_lookup%5B%5D={int(b)}" for b in ch)
         url = (
             "https://baseballsavant.mlb.com/statcast-search-minors/csv"
-            f"?all=true&player_type=batter&{q}&hfSea=2025%7C&hfGT=R%7C&minors=true&type=details"
+            f"?all=true&player_type=batter&{q}&hfSea={stat_year}%7C&hfGT=R%7C&minors=true&type=details"
             "&metric_1=api_h_launch_speed&metric_1_gt=1"
         )
         df = _savant_fetch_chunk(url, timeout=75)
@@ -172,14 +172,16 @@ def fetch_savant_minors_batters(bids):
             idx, n_ch, df = fut.result()
             if len(df) > 0:
                 dfs.append(df)
-            print(f"  [Savant AAA 타자] 청크 {idx + 1}/{len(chunks)} ({n_ch}명) → {len(df):,}타구", flush=True)
+            print(f"  [Savant {stat_year} AAA 타자] 청크 {idx + 1}/{len(chunks)} ({n_ch}명) → {len(df):,}타구", flush=True)
     return pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame()
 
 
-def load_local_mlb_2025(pids_set, bids_set):
-    """로컬 2025 MLB Statcast CSV가 있으면 MLB 등판/타석 데이터 보완 (4A 후보 누락 방지)"""
-    if not os.path.exists(MLB_2025_CSV):
+def load_local_mlb_statcast(pids_set, bids_set, stat_year=2026):
+    """로컬 stat_year MLB Statcast CSV가 있으면 MLB 등판/타석 데이터 보완 (4A 후보 누락 방지)"""
+    matches = sorted(glob.glob(os.path.join(os.path.dirname(ROOT), f"statcast_{stat_year}-*.csv")))
+    if not matches:
         return pd.DataFrame(), pd.DataFrame()
+    csv_path = matches[-1]
     cols = [
         "game_type", "pitcher", "batter", "p_throws", "stand",
         "game_pk", "inning", "at_bat_number", "pitch_number",
@@ -188,28 +190,28 @@ def load_local_mlb_2025(pids_set, bids_set):
         "release_extension", "release_pos_z",
         "launch_speed", "launch_angle", "hc_x", "hc_y", "hit_distance_sc",
     ]
-    df = pd.read_csv(MLB_2025_CSV, usecols=cols, low_memory=False)
+    df = pd.read_csv(csv_path, usecols=cols, low_memory=False)
     df = df[df["game_type"] == "R"].copy()
     p_mlb = df[df["pitcher"].isin(pids_set)].copy()
     p_mlb["src_level"] = "MLB"
     b_mlb = df[(df["batter"].isin(bids_set)) & (df["type"] == "X") & df["launch_speed"].notna()].copy()
     b_mlb["src_level"] = "MLB"
-    print(f"  [로컬 2025 MLB Statcast 보완] 투수 {p_mlb['pitcher'].nunique()}명 ({len(p_mlb):,}구) · 타자 {b_mlb['batter'].nunique()}명 ({len(b_mlb):,}타구)", flush=True)
+    print(f"  [로컬 {stat_year} MLB Statcast 보완: {os.path.basename(csv_path)}] 투수 {p_mlb['pitcher'].nunique()}명 ({len(p_mlb):,}구) · 타자 {b_mlb['batter'].nunique()}명 ({len(b_mlb):,}타구)", flush=True)
     return p_mlb, b_mlb
 
 
-def summarize_pitchers(p_all, con, pids):
+def summarize_pitchers(p_all, con, pids, stat_year=2026):
     """구종별 RPM·무브·Whiff% 및 투수별 선발 체력·구위 요약 산출"""
-    # 1) SQLite 다년(2023~2025) 이닝·선발 등판 내구성
+    # 1) SQLite 다년(stat_year-2 ~ stat_year) 이닝·선발 등판 내구성
     mp = pd.read_sql(
-        "SELECT mlbam_id, season, level, g, gs, ip, tbf FROM mlb_milb_pitching WHERE season >= 2023",
+        f"SELECT mlbam_id, season, level, g, gs, ip, tbf FROM mlb_milb_pitching WHERE season BETWEEN {stat_year - 2} AND {stat_year}",
         con,
     )
     mp = mp[mp["mlbam_id"].isin(pids)].copy()
     mp_yr = mp.groupby(["mlbam_id", "season"], as_index=False).agg(
         g=("g", "sum"), gs=("gs", "sum"), ip=("ip", "sum"), tbf=("tbf", "sum")
     )
-    mp_25 = mp_yr[mp_yr["season"] == 2025].set_index("mlbam_id")
+    mp_cur = mp_yr[mp_yr["season"] == stat_year].set_index("mlbam_id")
     mp_3y = mp_yr.groupby("mlbam_id").agg(
         seasons_3y=("season", "nunique"),
         gs_3y_tot=("gs", "sum"),
@@ -336,18 +338,18 @@ def summarize_pitchers(p_all, con, pids):
             rec["best_sec_pitch"] = ""
             rec["best_sec_spin_rpm"] = rec["best_sec_hb_in"] = rec["best_sec_ivb_in"] = rec["best_sec_whiff_pct"] = np.nan
 
-        # 2025 공식 IP/GS + 다년 내구성 (순수 선발 비중 80%↑일 때만 총이닝/선발수 보완 허용)
-        if pid in mp_25.index:
-            r25 = mp_25.loc[pid]
-            rec["ip_2025"] = round(float(r25["ip"]), 1)
-            rec["gs_2025"] = int(r25["gs"])
-            rec["g_2025"] = int(r25["g"])
+        # stat_year 공식 IP/GS + 다년 내구성 (순수 선발 비중 80%↑일 때만 총이닝/선발수 보완 허용)
+        if pid in mp_cur.index:
+            r25 = mp_cur.loc[pid]
+            rec["ip_latest"] = round(float(r25["ip"]), 1)
+            rec["gs_latest"] = int(r25["gs"])
+            rec["g_latest"] = int(r25["g"])
             gs_ratio = float(r25["gs"]) / float(r25["g"]) if r25["g"] > 0 else 0.0
             raw_ip_gs = float(r25["ip"]) / float(r25["gs"]) if (r25["gs"] > 0 and gs_ratio >= 0.80) else np.nan
         else:
-            rec["ip_2025"] = np.nan
-            rec["gs_2025"] = 0
-            rec["g_2025"] = 0
+            rec["ip_latest"] = np.nan
+            rec["gs_latest"] = 0
+            rec["g_latest"] = 0
             gs_ratio = 0.0
             raw_ip_gs = np.nan
 
@@ -385,18 +387,19 @@ def summarize_pitchers(p_all, con, pids):
             rec["late_velo_delta_mph"] = rec["late_velo_delta_kmh"] = np.nan
             rec["n_late_starts"] = 0
 
-        # KBO 선발 체력·역할 등급 (2025 선발 횟수·비중 + 미국 IP/GS 기준)
+        # KBO 선발 체력·역할 등급 (직전 시즌 선발 횟수·비중 + 미국 IP/GS 기준)
         ip_s = rec["ip_per_start"]
         pc_s = rec["pitches_per_start"]
-        ip25 = rec["ip_2025"]
-        gs25 = rec["gs_2025"]
-        if gs25 == 0:
-            rec["stamina_grade"] = "불펜 전환 (25년 0선발 · 과거 선발)"
-        elif gs25 < 8 and gs_ratio < 0.50:
+        ip_cur = rec["ip_latest"]
+        gs_cur = rec["gs_latest"]
+        yr_s = str(stat_year)[-2:]
+        if gs_cur == 0:
+            rec["stamina_grade"] = f"불펜 전환 ({yr_s}년 0선발 · 과거 선발)"
+        elif gs_cur < 8 and gs_ratio < 0.50:
             rec["stamina_grade"] = "선발 전환·스윙맨 (미국 4.3↓)"
-        elif pd.notna(ip_s) and ip_s >= 5.0 and gs25 >= 8 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip25) and ip25 >= 115)):
+        elif pd.notna(ip_s) and ip_s >= 5.0 and gs_cur >= 8 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip_cur) and ip_cur >= 115)):
             rec["stamina_grade"] = "이닝이터 (미국 5.0+)"
-        elif pd.notna(ip_s) and ip_s >= 4.3 and gs25 >= 8:
+        elif pd.notna(ip_s) and ip_s >= 4.3 and gs_cur >= 8:
             rec["stamina_grade"] = "선발 적합 (미국 4.3~5.0)"
         elif pd.notna(ip_s):
             rec["stamina_grade"] = "선발 전환·스윙맨 (미국 4.3↓)"
@@ -488,13 +491,13 @@ def summarize_batters(b_all, bids):
     return pd.DataFrame(rows)
 
 
-def fetch_batter_fielding(bids):
-    """MLB Stats API(MLB·AAA·AA, 2024~2025)에서 타자 포지션별 수비 경기·이닝·수비율 수집"""
+def fetch_batter_fielding(bids, stat_year=2026):
+    """MLB Stats API(MLB·AAA·AA, 최근 2시즌)에서 타자 포지션별 수비 경기·이닝·수비율 수집"""
     bids_set = set(int(b) for b in bids)
     sess = requests.Session()
     sess.headers.update(HEADERS)
     raw_rows = []
-    for yr in (2025, 2024):
+    for yr in (stat_year, stat_year - 1):
         for sid, lvl in ((1, "MLB"), (11, "AAA"), (12, "AA")):
             offset = 0
             limit = 500
@@ -541,7 +544,7 @@ def fetch_batter_fielding(bids):
                 if offset >= total:
                     break
                 time.sleep(0.03)
-    print(f"  [StatsAPI 수비 기록] 2024~2025 타자 수비 분할 {len(raw_rows):,}행 수집", flush=True)
+    print(f"  [StatsAPI 수비 기록] {stat_year - 1}~{stat_year} 타자 수비 분할 {len(raw_rows):,}행 수집", flush=True)
     fdf = pd.DataFrame(raw_rows)
 
     def _pos_group(primary, def_inn):
@@ -562,11 +565,12 @@ def fetch_batter_fielding(bids):
         return "유틸리티"
 
     out_rows = []
+    span_tag = f"{str(stat_year - 1)[-2:]}~{str(stat_year)[-2:]}"
     for bid in bids:
-        sub25 = fdf[(fdf["mlbam_id"] == bid) & (fdf["season"] == 2025) & (~fdf["pos"].isin(["P", "DH"]))] if len(fdf) else pd.DataFrame()
+        sub_cur = fdf[(fdf["mlbam_id"] == bid) & (fdf["season"] == stat_year) & (~fdf["pos"].isin(["P", "DH"]))] if len(fdf) else pd.DataFrame()
         sub_all = fdf[(fdf["mlbam_id"] == bid) & (~fdf["pos"].isin(["P", "DH"]))] if len(fdf) else pd.DataFrame()
-        use = sub25 if (len(sub25) > 0 and sub25["innings"].sum() >= 30) else sub_all
-        yr_tag = "2025" if (len(sub25) > 0 and sub25["innings"].sum() >= 30) else "24~25"
+        use = sub_cur if (len(sub_cur) > 0 and sub_cur["innings"].sum() >= 30) else sub_all
+        yr_tag = str(stat_year) if (len(sub_cur) > 0 and sub_cur["innings"].sum() >= 30) else span_tag
 
         if len(use) == 0 or use["innings"].sum() < 10:
             out_rows.append({
@@ -574,7 +578,7 @@ def fetch_batter_fielding(bids):
                 "primary_pos": "DH",
                 "pos_group": "1B/DH 전담",
                 "playable_positions": "DH",
-                "def_innings_2025": 0.0,
+                "def_innings_latest": 0.0,
                 "def_fld_pct": np.nan,
                 "def_errors": 0,
                 "pos_summary": "DH/수비 이닝 매우 적음",
@@ -592,11 +596,11 @@ def fetch_batter_fielding(bids):
         primary = str(by_pos.iloc[0]["pos"])
         playable = by_pos[(by_pos["innings"] >= 45) | (by_pos["pos"] == primary)]["pos"].tolist()
         parts = [f"{r['pos']} {int(round(r['innings']))}이닝" for _, r in by_pos.head(4).iterrows() if r["innings"] >= 9]
-        if yr_tag == "24~25":
-            parts_txt = "(24~25) " + " · ".join(parts)
+        if yr_tag == span_tag:
+            parts_txt = f"({span_tag}) " + " · ".join(parts)
         else:
             parts_txt = " · ".join(parts)
-        inn25 = float(sub25["innings"].sum()) if len(sub25) else 0.0
+        inn_cur = float(sub_cur["innings"].sum()) if len(sub_cur) else 0.0
         fld_pct = round(1.0 - tot_err / tot_ch, 3) if tot_ch >= 20 else np.nan
 
         out_rows.append({
@@ -604,7 +608,7 @@ def fetch_batter_fielding(bids):
             "primary_pos": primary,
             "pos_group": _pos_group(primary, tot_inn),
             "playable_positions": ",".join(playable),
-            "def_innings_2025": round(inn25, 1),
+            "def_innings_latest": round(inn_cur, 1),
             "def_fld_pct": fld_pct,
             "def_errors": tot_err,
             "pos_summary": parts_txt or primary,
@@ -615,16 +619,29 @@ def fetch_batter_fielding(bids):
 
 def main():
     t0 = time.time()
-    full_refresh = "--full" in sys.argv
-    con = sqlite3.connect(DB_PATH)
-    pids = pd.read_sql("SELECT mlbam_id FROM v_candidates_2026_pit", con)["mlbam_id"].astype(int).tolist()
-    bids = pd.read_sql("SELECT mlbam_id FROM v_candidates_2026_bat", con)["mlbam_id"].astype(int).tolist()
-    print(f"대상 후보: 투수 {len(pids)}명 · 타자 {len(bids)}명 (full={full_refresh})", flush=True)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", type=int, default=2027, help="대상 KBO 영입 시즌 (2026 또는 2027)")
+    ap.add_argument("--full", action="store_true")
+    args = ap.parse_args()
+    target_yr = args.target
+    stat_year = target_yr - 1
+    full_refresh = args.full
+    sfx = "" if target_yr == 2026 else f"_{target_yr}"
 
-    p_ars_csv = os.path.join(DATA_DIR, "candidate_pitch_tracking.csv")
-    p_stm_csv = os.path.join(DATA_DIR, "candidate_pitcher_stamina.csv")
-    b_trk_csv = os.path.join(DATA_DIR, "candidate_batter_tracking.csv")
-    b_fld_csv = os.path.join(DATA_DIR, "candidate_batter_fielding.csv")
+    con = sqlite3.connect(DB_PATH)
+    pids = pd.read_sql(f"SELECT mlbam_id FROM v_candidates_{target_yr}_pit", con)["mlbam_id"].astype(int).tolist()
+    bids = pd.read_sql(f"SELECT mlbam_id FROM v_candidates_{target_yr}_bat", con)["mlbam_id"].astype(int).tolist()
+    print(f"대상 후보({target_yr} 보드 · {stat_year} 트래킹): 투수 {len(pids)}명 · 타자 {len(bids)}명 (full={full_refresh})", flush=True)
+
+    p_ars_tbl = f"candidate_pitch_tracking{sfx}"
+    p_stm_tbl = f"candidate_pitcher_stamina{sfx}"
+    b_trk_tbl = f"candidate_batter_tracking{sfx}"
+    b_fld_tbl = f"candidate_batter_fielding{sfx}"
+
+    p_ars_csv = os.path.join(DATA_DIR, f"{p_ars_tbl}.csv")
+    p_stm_csv = os.path.join(DATA_DIR, f"{p_stm_tbl}.csv")
+    b_trk_csv = os.path.join(DATA_DIR, f"{b_trk_tbl}.csv")
+    b_fld_csv = os.path.join(DATA_DIR, f"{b_fld_tbl}.csv")
 
     prev_ars = pd.read_csv(p_ars_csv) if (not full_refresh and os.path.exists(p_ars_csv)) else pd.DataFrame()
     prev_stm = pd.read_csv(p_stm_csv) if (not full_refresh and os.path.exists(p_stm_csv)) else pd.DataFrame()
@@ -636,22 +653,22 @@ def main():
     new_bids = [b for b in bids if b not in done_bids]
     print(f"증분 대상: 신규 투수 {len(new_pids)}명 (기존 재사용 {len(pids) - len(new_pids)}명) · 신규 타자 {len(new_bids)}명 (기존 재사용 {len(bids) - len(new_bids)}명)", flush=True)
 
-    # 1) 로컬 2025 MLB Statcast 보완 로드 (신규 대상만)
+    # 1) 로컬 stat_year MLB Statcast 보완 로드 (신규 대상만)
     if new_pids or new_bids:
-        p_mlb, b_mlb = load_local_mlb_2025(set(new_pids), set(new_bids))
+        p_mlb, b_mlb = load_local_mlb_statcast(set(new_pids), set(new_bids), stat_year=stat_year)
     else:
         p_mlb, b_mlb = pd.DataFrame(), pd.DataFrame()
 
-    # 2) Savant 2025 마이너(AAA) 투수·타자 트래킹 증분 수집
-    p_aaa = fetch_savant_minors_pitchers(new_pids) if new_pids else pd.DataFrame()
-    b_aaa = fetch_savant_minors_batters(new_bids) if new_bids else pd.DataFrame()
+    # 2) Savant stat_year 마이너(AAA) 투수·타자 트래킹 증분 수집
+    p_aaa = fetch_savant_minors_pitchers(new_pids, stat_year=stat_year) if new_pids else pd.DataFrame()
+    b_aaa = fetch_savant_minors_batters(new_bids, stat_year=stat_year) if new_bids else pd.DataFrame()
 
     p_all = pd.concat([d for d in (p_aaa, p_mlb) if len(d) > 0], ignore_index=True) if (len(p_aaa) or len(p_mlb)) else pd.DataFrame()
     b_all = pd.concat([d for d in (b_aaa, b_mlb) if len(d) > 0], ignore_index=True) if (len(b_aaa) or len(b_mlb)) else pd.DataFrame()
 
     # 3) 투수 구종 트래킹 + 선발 체력 집계 후 기존 데이터와 병합
     if new_pids:
-        new_ars, new_stm = summarize_pitchers(p_all, con, new_pids)
+        new_ars, new_stm = summarize_pitchers(p_all, con, new_pids, stat_year=stat_year)
     else:
         new_ars, new_stm = pd.DataFrame(), pd.DataFrame()
     keep_ars = prev_ars[prev_ars["mlbam_id"].isin(pids)] if len(prev_ars) else pd.DataFrame()
@@ -663,7 +680,7 @@ def main():
     new_btrk = summarize_batters(b_all, new_bids) if new_bids else pd.DataFrame()
     keep_btrk = prev_btrk[prev_btrk["mlbam_id"].isin(bids)] if len(prev_btrk) else pd.DataFrame()
     b_trk_df = pd.concat([d for d in (keep_btrk, new_btrk) if len(d) > 0], ignore_index=True).drop_duplicates(subset=["mlbam_id"], keep="last").sort_values("mlbam_id").reset_index(drop=True)
-    b_fld_df = fetch_batter_fielding(bids)
+    b_fld_df = fetch_batter_fielding(bids, stat_year=stat_year)
 
     # 5) CSV & SQLite 저장
     ars_df.to_csv(p_ars_csv, index=False, encoding="utf-8-sig")
@@ -671,10 +688,10 @@ def main():
     b_trk_df.to_csv(b_trk_csv, index=False, encoding="utf-8-sig")
     b_fld_df.to_csv(b_fld_csv, index=False, encoding="utf-8-sig")
 
-    ars_df.to_sql("candidate_pitch_tracking", con, if_exists="replace", index=False)
-    stam_df.to_sql("candidate_pitcher_stamina", con, if_exists="replace", index=False)
-    b_trk_df.to_sql("candidate_batter_tracking", con, if_exists="replace", index=False)
-    b_fld_df.to_sql("candidate_batter_fielding", con, if_exists="replace", index=False)
+    ars_df.to_sql(p_ars_tbl, con, if_exists="replace", index=False)
+    stam_df.to_sql(p_stm_tbl, con, if_exists="replace", index=False)
+    b_trk_df.to_sql(b_trk_tbl, con, if_exists="replace", index=False)
+    b_fld_df.to_sql(b_fld_tbl, con, if_exists="replace", index=False)
     con.close()
 
     p_cov = int(stam_df["fb_spin_rpm"].notna().sum())

@@ -1,19 +1,21 @@
 """
-2026 KBO 외국인 선수 영입 후보 스카우팅 보드 및 Tableau/BI 연계 마트 CSV 생성기.
+KBO 외국인 선수 영입 후보 스카우팅 보드 및 Tableau/BI 연계 마트 CSV 생성기 (기본 --target 2027).
 
 - 투수: 검증을 통과한 2단계 스킬 분해 KBO FIP- [90% 구간] + 예상 K%·BB%·K-BB% +
-        실시간 MLB 40인 로스터/계약 현실성 + 2025 AAA·MLB 구종(구속·RPM·IVB/HB 무브·헛스윙률) +
+        실시간 MLB 40인 로스터/계약 현실성 + 직전 시즌 AAA·MLB 구종(구속·RPM·IVB/HB 무브·헛스윙률) +
         선발 체력(IP/GS·투구수·후반 구속유지) + 데이터 기반 강점·단점·보완 포인트 + 과거 유사 KBO 외국인 Top 3
 - 타자: 검증된 KBO K%(r=0.604)·BB%(r=0.312) [90% 구간] + PCL 보정 OPS+ +
-        실시간 MLB 40인 로스터/계약 현실성 + 2025 AAA·MLB 타구속도(EV·HardHit·Barrel)·타구방향(Pull/Cent/Oppo) +
+        실시간 MLB 40인 로스터/계약 현실성 + 직전 시즌 AAA·MLB 타구속도(EV·HardHit·Barrel)·타구방향(Pull/Cent/Oppo) +
         실제 수비 포지션·이닝 + 데이터 기반 강점·단점·보완 포인트 + 과거 유사 KBO 외국인 Top 3
 
 실행:
-  python scouting_board.py
+  python scouting_board.py --target 2027
 """
+import argparse
 import os
 import pickle
 import sqlite3
+import unicodedata
 
 import numpy as np
 import pandas as pd
@@ -74,7 +76,7 @@ def _pit_archetype(k_pct, bb_pct, gb_rate):
     return "균형형"
 
 
-def _pit_scouting_notes(r):
+def _pit_scouting_notes(r, stat_year=2026):
     """투수 데이터 기반 강점 / 단점(리스크) / 코칭·적응 보완 포인트 생성 (구위·무브·체력 포함)"""
     pros, cons, tips = [], [], []
     k = float(r["pred_kbo_k_pct"])
@@ -138,11 +140,14 @@ def _pit_scouting_notes(r):
     # 단점 · 리스크
     if tier == "MLB 40인 로스터":
         cons.append(f"계약 장벽: MLB 40인 로스터 소속({org})")
+    elif tier == "MLB 베테랑 FA (고액 예상)":
+        cons.append("계약 장벽: MLB 주전급 베테랑 FA(신규 외인 연봉 상한 100만$ 초과 우려)")
     elif tier == "마이너 유망주(25세↓)":
         cons.append(f"계약 장벽: 저연차 유망주({age}세, 구단 이적 허용 불투명)")
-    if pd.notna(r.get("gs_2025")) and int(r["gs_2025"]) == 0:
+    gs_cur = r.get("gs_latest") if pd.notna(r.get("gs_latest")) else r.get("gs_2025")
+    if pd.notna(gs_cur) and int(gs_cur) == 0:
         gs3 = int(r["gs_3y_tot"]) if pd.notna(r.get("gs_3y_tot")) else 0
-        cons.append(f"2025년 불펜 전업(0선발 · 최근 3년 통산 {gs3}선발, 선발 재전환 빌드업 필요)")
+        cons.append(f"{stat_year}년 불펜 전업(0선발 · 최근 3년 통산 {gs3}선발, 선발 재전환 빌드업 필요)")
         tips.append("KBO 선발 복귀를 위한 스프링캠프 투구수 단계적 증량(70→100구) 및 3순환 구위 유지 검증 필수")
     elif pd.notna(ip_gs) and ip_gs < 4.3:
         pc_s = f", 평균 {pc_gs:.0f}구" if pd.notna(pc_gs) else ""
@@ -245,6 +250,8 @@ def _bat_scouting_notes(r):
     # 단점 · 리스크
     if tier == "MLB 40인 로스터":
         cons.append(f"계약 장벽: MLB 40인 로스터 소속({org})")
+    elif tier == "MLB 베테랑 FA (고액 예상)":
+        cons.append("계약 장벽: MLB 주전급 베테랑 FA(신규 외인 연봉 상한 100만$ 초과 우려)")
     elif tier == "마이너 유망주(25세↓)":
         cons.append(f"계약 장벽: 저연차 유망주({age}세, 구단 이적 허용 불투명)")
     if pos_grp == "포수 (C)":
@@ -286,34 +293,31 @@ def _bat_scouting_notes(r):
         tips.append("KBO 투수의 변화구 타이밍과 ABS 상·하단 존 적응, 홈구장 크기에 맞춘 타구 방향 최적화")
 
     return " · ".join(pros[:4]), " · ".join(cons[:4]), " · ".join(tips[:3])
-def _pit_pi90_assessment(r):
-    """90% 예측 구간 기반 확률(천장/바닥) 및 사례 5~6 실증 이탈 신호(하이IVB·피홈런·동일레벨 AAA 추세) 측정"""
+def _pit_pi90_assessment(r, stat_year=2026):
+    """90% 예측 구간 기반 확률(천장/바닥) 및 2019~2026 백테스트 반영 이탈 신호 측정"""
     lo, hi = float(r["fip_minus_lo90"]), float(r["fip_minus_hi90"])
     p_avg, p_ace = float(r["prob_kbo_above_avg"]), float(r["prob_kbo_ace"])
     k_lo, k_hi = float(r["k_pct_lo90"]), float(r["k_pct_hi90"])
     bb_lo, bb_hi = float(r["bb_pct_lo90"]), float(r["bb_pct_hi90"])
-    fb_type = str(r.get("primary_fb_type") or "")
-    fb_ivb = float(r["fb_ivb_in"]) if pd.notna(r.get("fb_ivb_in")) else np.nan
-    hr9 = float(r["pre_hr9"]) if pd.notna(r.get("pre_hr9")) else np.nan
-    f25 = float(r["aaa_fip_2025"]) if pd.notna(r.get("aaa_fip_2025")) else np.nan
-    dfip = float(r["aaa_fip_delta_1y"]) if pd.notna(r.get("aaa_fip_delta_1y")) else np.nan
+    ff_ivb = float(r["ff_ivb_in"]) if pd.notna(r.get("ff_ivb_in")) else np.nan
+    ff_use = float(r["ff_usage_pct"]) if pd.notna(r.get("ff_usage_pct")) else 0.0
+    rec_lvl = str(r.get("recent_level") or "AAA")
+    f_cur = float(r["recent_fip_latest"]) if pd.notna(r.get("recent_fip_latest")) else np.nan
+    dfip = float(r["recent_fip_delta_1y"]) if pd.notna(r.get("recent_fip_delta_1y")) else np.nan
+    yr_s = str(stat_year)[-2:]
+    prev_span = f"{str(stat_year - 2)[-2:]}~{str(stat_year - 1)[-2:]}"
 
-    up_ivb = pd.notna(fb_ivb) and fb_ivb >= 16.0 and fb_type in ("포심", "직구")
-    low_ivb = pd.notna(fb_ivb) and fb_ivb < 12.5 and fb_type == "포심"
-    high_hr = pd.notna(hr9) and hr9 >= 1.35
-    dn_hr = low_ivb or high_hr
-    dn_dec = (pd.notna(f25) and f25 >= 110.0) or (pd.notna(f25) and f25 >= 100.0 and pd.notna(dfip) and dfip >= 15.0)
+    # 백테스트 채택(24~26, n=33): 포심 IVB >= 16in (구사율 15%↑) 그룹 K% +3.7%p · FIP- -9.2점 상방
+    # 백테스트 기각(19~26, n=100): 미국 HR/9 >= 1.35 (p=0.749) · 저IVB(n=4)는 오탐 방지로 신호에서 제외
+    up_ivb = pd.notna(ff_ivb) and ff_ivb >= 16.0 and ff_use >= 15.0
+    dn_dec = (pd.notna(f_cur) and f_cur >= 110.0) or (pd.notna(f_cur) and f_cur >= 100.0 and pd.notna(dfip) and dfip >= 15.0)
 
-    if up_ivb and (dn_hr or dn_dec):
-        sig = "⬆️⬇️ 양면 변동(하이IVB·리스크)"
+    if up_ivb and dn_dec:
+        sig = f"⬆️🔎 양면(하이IVB·{yr_s}년 하락)"
     elif up_ivb:
-        sig = "⬆️ 상방 잠재(하이IVB)"
-    elif dn_hr and dn_dec:
-        sig = "⚠️ 하방 주의(급락·피홈런)"
+        sig = "⬆️ 상방 잠재(포심 하이IVB)"
     elif dn_dec:
-        sig = "⚠️ 하방 주의(25년 하락)"
-    elif dn_hr:
-        sig = "⚠️ 하방 주의(피홈런·저IVB)"
+        sig = f"🔎 참고 주의({yr_s}년 하락)"
     else:
         sig = "✅ 구간 안정"
 
@@ -323,57 +327,46 @@ def _pit_pi90_assessment(r):
     ]
     reasons = []
     if up_ivb:
-        reasons.append(f"포심 IVB {fb_ivb:+.1f}in(≥16in 그룹 KBO K% 평균 +3.8%p 급등)")
+        reasons.append(f"검증 상방 신호: 포심 IVB {ff_ivb:+.1f}in(구사율 {ff_use:.0f}%, 24~26 ≥16in 그룹 KBO K% 예측 대비 +3.7%p·FIP- −9.2점)")
     if dn_dec:
-        d_s = f", 23~24 AAA 대비 Δ{dfip:+.0f}" if pd.notna(dfip) else ""
-        reasons.append(f"2025 AAA FIP- {f25:.0f}{d_s}(직전 연도 부진·하락 추세 주의)")
-    if dn_hr:
-        hr_parts = []
-        if low_ivb:
-            hr_parts.append(f"포심 저IVB {fb_ivb:+.1f}in")
-        if high_hr:
-            hr_parts.append(f"미국 HR/9 {hr9:.2f}")
-        reasons.append(f"모델 미포함 피홈런·구위 변동 주의({', '.join(hr_parts)})")
+        d_s = f", {prev_span} {rec_lvl} 대비 Δ{dfip:+.0f}" if pd.notna(dfip) else ""
+        reasons.append(f"참고 주의: {stat_year} {rec_lvl} FIP- {f_cur:.0f}{d_s}(19~26 하방 이탈률 11.5% vs 5.4%, 비유의 p=0.43 참고용)")
     if not reasons:
-        f_s = f"2025 AAA FIP- {f25:.0f}" if pd.notna(f25) else "최근 추세 안정"
-        reasons.append(f"구간 이탈 특이 신호 없음({f_s})")
+        f_s = f"{stat_year} {rec_lvl} FIP- {f_cur:.0f}" if pd.notna(f_cur) else "최근 추세 안정"
+        ff_s = f" · 포심 IVB {ff_ivb:+.1f}in" if pd.notna(ff_ivb) and ff_use >= 15.0 else ""
+        reasons.append(f"구간 이탈 특이 신호 없음({f_s}{ff_s}, 단 모델 미포함 KBO 구장·피홈런 변동 유의)")
     parts.append("이탈 신호 진단: " + " / ".join(reasons))
     return sig, " · ".join(parts)
 
 
-def _bat_pi90_assessment(r):
-    """타자 90% 예측 구간(K%·BB%·참고 OPS+) 확률 및 사례 5 실증 이탈 신호 측정"""
+def _bat_pi90_assessment(r, stat_year=2026):
+    """타자 90% 예측 구간(K%·BB%·참고 OPS+) 확률 및 2019~2026 백테스트 반영 이탈 신호 측정"""
     k_lo, k_hi = float(r["k_pct_lo90"]), float(r["k_pct_hi90"])
     bb_lo, bb_hi = float(r["bb_pct_lo90"]), float(r["bb_pct_hi90"])
     o_lo, o_hi = float(r["ref_ops_lo90"]), float(r["ref_ops_hi90"])
     p_k22, p_bb9 = float(r["prob_k_under22"]), float(r["prob_bb_over9"])
-    o25 = float(r["aaa_ops_2025"]) if pd.notna(r.get("aaa_ops_2025")) else np.nan
-    dops = float(r["aaa_ops_delta_1y"]) if pd.notna(r.get("aaa_ops_delta_1y")) else np.nan
-    m25_pa = float(r["mlb_2025_pa"]) if pd.notna(r.get("mlb_2025_pa")) else 0.0
-    m25_k = float(r["mlb_2025_k_pct"]) if pd.notna(r.get("mlb_2025_k_pct")) else np.nan
+    rec_lvl = str(r.get("recent_level") or "AAA")
+    o_cur = float(r["recent_ops_latest"]) if pd.notna(r.get("recent_ops_latest")) else np.nan
+    dops = float(r["recent_ops_delta_1y"]) if pd.notna(r.get("recent_ops_delta_1y")) else np.nan
     aa_sh = float(r["aa_share"]) if pd.notna(r.get("aa_share")) else 0.0
     tot_pa = float(r["pre_tot_pa"]) if pd.notna(r.get("pre_tot_pa")) else 0.0
     ev = float(r["avg_ev_kmh"]) if pd.notna(r.get("avg_ev_kmh")) else np.nan
     brl = float(r["barrel_pct"]) if pd.notna(r.get("barrel_pct")) else np.nan
+    prev_span = f"{str(stat_year - 2)[-2:]}~{str(stat_year - 1)[-2:]}"
 
+    # 백테스트(19~26, n=54): AA·소표본 경계 유의(OPS+ 94.7 vs 118.6, p=0.066)만 주의 신호 유지
+    # 백테스트 기각: MLB고삼진(p=0.935) · 직전연도 하락(평균회귀 반등 OPS+ 124.4 vs 114.2)은 오탐 방지로 제거
     up_ev = pd.notna(ev) and ev >= 145.0 and pd.notna(brl) and brl >= 10.0
-    up_tr = pd.notna(o25) and o25 >= 125.0 and pd.notna(dops) and dops >= 10.0
+    up_tr = pd.notna(o_cur) and o_cur >= 125.0 and pd.notna(dops) and dops >= 10.0
     up_pow = up_ev or up_tr
-    dn_mlbk = m25_pa >= 30 and pd.notna(m25_k) and m25_k >= 32.0
-    dn_dec = (pd.notna(o25) and o25 <= 95.0) or (pd.notna(o25) and o25 <= 105.0 and pd.notna(dops) and dops <= -15.0)
     dn_smp = aa_sh >= 0.50 or tot_pa < 300
 
-    dn_any = dn_mlbk or dn_dec or dn_smp
-    if up_pow and dn_any:
-        sig = "⬆️⬇️ 양면 변동(강타·리스크)"
-    elif up_pow:
-        sig = "⬆️ 상방 잠재(강타·상승세)"
-    elif dn_mlbk:
-        sig = "⚠️ 하방 주의(MLB고삼진)"
-    elif dn_dec:
-        sig = "⚠️ 하방 주의(25년 하락)"
+    if up_pow and dn_smp:
+        sig = "🔎⚠️ 양면(강타·AA소표본)"
     elif dn_smp:
-        sig = "⚠️ 하방 주의(AA·소표본)"
+        sig = "⚠️ 표본·레벨 주의(AA·소표본)"
+    elif up_pow:
+        sig = "🔎 강타·상승 참고(EV·추세)"
     else:
         sig = "✅ 구간 안정"
 
@@ -382,19 +375,14 @@ def _bat_pi90_assessment(r):
         f"참고 OPS+ 90% 구간 [{o_lo:.0f}~{o_hi:.0f}] (선발 편향으로 폭 넓음)",
     ]
     reasons = []
-    if up_ev:
-        reasons.append(f"강한 타구 품질(EV {ev:.1f}km/h · Barrel {brl:.1f}%)")
-    if up_tr:
-        reasons.append(f"2025 AAA OPS+ {o25:.0f} 상승세(23~24 대비 Δ{dops:+.0f})")
-    if dn_mlbk:
-        reasons.append(f"2025 MLB 콜업 {int(m25_pa)}PA 고삼진(K% {m25_k:.1f}%, 상위 구종 대응 주의)")
-    if dn_dec:
-        d_s = f", 23~24 AAA 대비 Δ{dops:+.0f}" if pd.notna(dops) else ""
-        reasons.append(f"2025 AAA OPS+ {o25:.0f}{d_s}(직전 연도 침체 주의)")
     if dn_smp:
-        reasons.append(f"표본·레벨 이탈 주의(총 {int(tot_pa)}PA, AA 비중 {aa_sh*100:.0f}%)")
+        reasons.append(f"경계 주의: 표본·레벨 부족(총 {int(tot_pa)}PA, AA 비중 {aa_sh*100:.0f}% · 19~26 해당 그룹 OPS+ 94.7 vs 118.6, p=0.066)")
+    if up_ev:
+        reasons.append(f"강한 타구 품질 참고(EV {ev:.1f}km/h · Barrel {brl:.1f}%)")
+    if up_tr:
+        reasons.append(f"{stat_year} {rec_lvl} OPS+ {o_cur:.0f} 상승 추세 참고({prev_span} 대비 Δ{dops:+.0f}, 19~26 +13.1점 방향·비유의)")
     if not reasons:
-        o_s = f"2025 AAA OPS+ {o25:.0f}" if pd.notna(o25) else "최근 추세 안정"
+        o_s = f"{stat_year} {rec_lvl} OPS+ {o_cur:.0f}" if pd.notna(o_cur) else "최근 추세 안정"
         reasons.append(f"구간 이탈 특이 신호 없음({o_s})")
     parts.append("이탈 신호 진단: " + " / ".join(reasons))
     return sig, " · ".join(parts)
@@ -402,8 +390,6 @@ def _bat_pi90_assessment(r):
 
 def _merge_profiles(df, prof_df, is_pitcher):
     if prof_df is None or len(prof_df) == 0:
-        df["pitch_hand"] = ""
-        df["bat_side"] = ""
         df["hand_ko"] = "-"
         df["is_40man"] = 0
         df["roster_tier"] = "미확인"
@@ -411,20 +397,30 @@ def _merge_profiles(df, prof_df, is_pitcher):
         df["current_org"] = "-"
         df["last_tx_date"] = ""
         df["last_tx_desc"] = ""
-        df["primary_fb_type"] = None
-        df["fb_velo_mph"] = np.nan
-        df["fb_velo_kmh"] = np.nan
-        df["effective_pitch_count"] = 0
-        df["arsenal_summary"] = ""
-        df["pitch_types"] = ""
+        if is_pitcher:
+            df["pitch_hand"] = ""
+            df["primary_fb_type"] = None
+            df["fb_velo_mph"] = np.nan
+            df["fb_velo_kmh"] = np.nan
+            df["effective_pitch_count"] = 0
+            df["arsenal_summary"] = ""
+            df["pitch_types"] = ""
+        else:
+            df["bat_side"] = ""
         return df
 
-    keep_cols = [
-        "mlbam_id", "pitch_hand", "bat_side", "is_40man", "roster_tier",
+    base_cols = [
+        "mlbam_id", "is_40man", "roster_tier",
         "kbo_feasibility", "current_org", "last_tx_date", "last_tx_desc",
-        "primary_fb_type", "fb_velo_mph", "fb_velo_kmh",
-        "effective_pitch_count", "arsenal_summary", "pitch_types",
     ]
+    if is_pitcher:
+        keep_cols = base_cols + [
+            "pitch_hand", "primary_fb_type", "fb_velo_mph", "fb_velo_kmh",
+            "effective_pitch_count", "arsenal_summary", "pitch_types",
+        ]
+    else:
+        keep_cols = base_cols + ["bat_side"]
+
     m = df.merge(prof_df[keep_cols], on="mlbam_id", how="left")
     m["is_40man"] = m["is_40man"].fillna(0).astype(int)
     m["roster_tier"] = m["roster_tier"].fillna("미확인")
@@ -432,24 +428,39 @@ def _merge_profiles(df, prof_df, is_pitcher):
     m["current_org"] = m["current_org"].fillna("-")
     m["last_tx_date"] = m["last_tx_date"].fillna("")
     m["last_tx_desc"] = m["last_tx_desc"].fillna("")
-    m["effective_pitch_count"] = m["effective_pitch_count"].fillna(0).astype(int)
-    m["arsenal_summary"] = m["arsenal_summary"].fillna("")
-    m["pitch_types"] = m["pitch_types"].fillna("")
+
+    # KBO 신규 외인 연봉 상한(100만$) 초과가 유력한 MLB 주전급 베테랑 FA를 별도 티어로 분리
     if is_pitcher:
+        m["effective_pitch_count"] = m["effective_pitch_count"].fillna(0).astype(int)
+        m["arsenal_summary"] = m["arsenal_summary"].fillna("")
+        m["pitch_types"] = m["pitch_types"].fillna("")
         m["hand_ko"] = m["pitch_hand"].map(HAND_KO).fillna("-")
+        vet_fa = (m["roster_tier"] == "FA·방출·비MLB") & (m["mlb_share"] >= 0.70) & (m["pre_aaa_ip"] < 50.0)
     else:
         m["hand_ko"] = m["bat_side"].map(BAT_SIDE_KO).fillna("-")
+        vet_fa = (m["roster_tier"] == "FA·방출·비MLB") & (m["mlb_share"] >= 0.70) & (m["pre_aaa_pa"] < 150)
+
+    m.loc[vet_fa, "roster_tier"] = "MLB 베테랑 FA (고액 예상)"
+    m.loc[vet_fa, "kbo_feasibility"] = "연봉 상한(100만$) 초과 우려"
     return m
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--target", type=int, default=2027, help="대상 KBO 영입 시즌 (2026 또는 2027)")
+    args = ap.parse_args()
+    target_yr = args.target
+    stat_year = target_yr - 1
+    yr_s = str(stat_year)[-2:]
+    sfx = "" if target_yr == 2026 else f"_{target_yr}"
+
     os.makedirs(EXPORTS_DIR, exist_ok=True)
     with open(MODEL_PATH, "rb") as f:
         bundle = pickle.load(f)
     con = sqlite3.connect(DB_PATH)
 
-    cand_b = T.prep_df(pd.read_sql("SELECT * FROM v_candidates_2026_bat", con), "B")
-    cand_p = T.prep_df(pd.read_sql("SELECT * FROM v_candidates_2026_pit", con), "P")
+    cand_b = T.prep_df(pd.read_sql(f"SELECT * FROM v_candidates_{target_yr}_bat", con), "B")
+    cand_p = T.prep_df(pd.read_sql(f"SELECT * FROM v_candidates_{target_yr}_pit", con), "P")
     cand_b["pcl_share"] = cand_b["pcl_share"].fillna(0.0)
     cand_p["pcl_share"] = cand_p["pcl_share"].fillna(0.0)
     hist_b = T.prep_df(pd.read_sql("SELECT * FROM v_panel_batters", con), "B")
@@ -460,68 +471,127 @@ def main():
     us_p_env = pd.read_sql("SELECT season, level, league_group, lg_era, lg_k_pct, lg_bb_pct, lg_k_bb_pct, lg_hr9 FROM v_us_pit_env WHERE league_group != 'MEX'", con)
 
     existing_tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
-    prof_df = pd.read_sql("SELECT * FROM candidate_profiles", con) if "candidate_profiles" in existing_tables else None
-    ars_df = pd.read_sql("SELECT * FROM candidate_pitch_arsenal", con) if "candidate_pitch_arsenal" in existing_tables else None
-    ars_trk_df = pd.read_sql("SELECT * FROM candidate_pitch_tracking", con) if "candidate_pitch_tracking" in existing_tables else None
-    stam_df = pd.read_sql("SELECT * FROM candidate_pitcher_stamina", con) if "candidate_pitcher_stamina" in existing_tables else None
-    b_trk_df = pd.read_sql("SELECT * FROM candidate_batter_tracking", con) if "candidate_batter_tracking" in existing_tables else None
-    b_fld_df = pd.read_sql("SELECT * FROM candidate_batter_fielding", con) if "candidate_batter_fielding" in existing_tables else None
-    us_p_2325 = pd.read_sql("SELECT mlbam_id, season, level, ip, fip_minus FROM v_us_pit_norm WHERE season BETWEEN 2023 AND 2025", con)
-    us_b_2325 = pd.read_sql("SELECT mlbam_id, season, level, pa, ops_plus, k_pct FROM v_us_bat_norm WHERE season BETWEEN 2023 AND 2025", con)
+    def _load_tbl(base):
+        t = f"{base}{sfx}"
+        return pd.read_sql(f"SELECT * FROM {t}", con) if t in existing_tables else None
+    prof_df = _load_tbl("candidate_profiles")
+    ars_df = _load_tbl("candidate_pitch_arsenal")
+    ars_trk_df = _load_tbl("candidate_pitch_tracking")
+    stam_df = _load_tbl("candidate_pitcher_stamina")
+    b_trk_df = _load_tbl("candidate_batter_tracking")
+    b_fld_df = _load_tbl("candidate_batter_fielding")
+    us_p_3y = pd.read_sql(f"SELECT mlbam_id, season, level, ip, fip_minus FROM v_us_pit_norm WHERE season BETWEEN {stat_year - 2} AND {stat_year}", con)
+    us_b_3y = pd.read_sql(f"SELECT mlbam_id, season, level, pa, ops_plus, k_pct FROM v_us_bat_norm WHERE season BETWEEN {stat_year - 2} AND {stat_year}", con)
+    wiki_df = pd.read_sql("SELECT role, name_en, name_ko, debut_year FROM wiki_foreign_kbo", con) if "wiki_foreign_kbo" in existing_tables else pd.DataFrame()
     con.close()
 
-    # 2025 vs 2023~2024 동일 레벨(AAA) 추세 집계(승격·강등에 따른 레벨 왜곡 방지) + MLB 고삼진 진단
+    def _norm_en(s):
+        s = unicodedata.normalize("NFKD", str(s or ""))
+        return "".join(ch for ch in s if not unicodedata.combining(ch)).strip().lower()
+
+    # 2026~2027 KBO 기입단 선수 상태 맵 구축 (MLB API가 잡지 못하는 KBO 계약 표시)
+    kbo_signed_by_id = {}
+    for fn in ("val_2026_blind_pitchers.csv", "val_2026_blind_batters.csv"):
+        vp_path = os.path.join(EXPORTS_DIR, fn)
+        if os.path.exists(vp_path):
+            vdf = pd.read_csv(vp_path)
+            for _, vr in vdf.iterrows():
+                if pd.notna(vr.get("mlbam_id")):
+                    kbo_signed_by_id[int(vr["mlbam_id"])] = f"KBO 2026 입단 ({vr['team_name']} · {vr['player_name_ko']})"
+    wiki_new_by_name = {}
+    if len(wiki_df) > 0:
+        for _, wr in wiki_df[wiki_df["debut_year"].isna()].iterrows():
+            nm = _norm_en(wr.get("name_en"))
+            ko = str(wr.get("name_ko") or "").strip()
+            if nm:
+                wiki_new_by_name[nm] = f"KBO 2027 입단 ({ko})" if ko else "KBO 2027 입단"
+
+    def _apply_kbo_signed(df_in):
+        statuses = []
+        orgs = df_in["current_org"].tolist()
+        for idx, (_, r) in enumerate(df_in.iterrows()):
+            mid = int(r["mlbam_id"])
+            nm = _norm_en(r.get("name_en"))
+            st_txt = kbo_signed_by_id.get(mid) or wiki_new_by_name.get(nm, "")
+            statuses.append(st_txt)
+            if st_txt:
+                cur = str(orgs[idx])
+                if cur in ("FA (자유계약)", "방출 (FA)", "비소속/FA", "-"):
+                    orgs[idx] = st_txt
+                elif "KBO" not in cur:
+                    orgs[idx] = f"{cur} · {st_txt}"
+        df_in["kbo_signed_status"] = statuses
+        df_in["current_org"] = orgs
+        return df_in
+
+    # 직전 시즌(stat_year) vs 직전 2시즌 동일 레벨(AAA 우선, MLB 전용 선수는 MLB 보조) 추세 집계
     def _pit_recent_df(df_u):
         rows = []
         for mid, g in df_u.groupby("mlbam_id"):
-            ga = g[g["level"] == "AAA"]
-            g25 = ga[ga["season"] == 2025]
-            g23 = ga[ga["season"].isin([2023, 2024])]
-            f25 = float(np.average(g25["fip_minus"], weights=g25["ip"])) if len(g25) and g25["ip"].sum() >= 15 else np.nan
-            f23 = float(np.average(g23["fip_minus"], weights=g23["ip"])) if len(g23) and g23["ip"].sum() >= 15 else np.nan
-            rows.append({"mlbam_id": int(mid), "aaa_fip_2025": round(f25, 1) if pd.notna(f25) else np.nan,
-                         "aaa_fip_delta_1y": round(f25 - f23, 1) if pd.notna(f25) and pd.notna(f23) else np.nan})
+            rec_lvl, f_cur, f_prev = "", np.nan, np.nan
+            for lv in ("AAA", "MLB"):
+                gl = g[g["level"] == lv]
+                g1 = gl[gl["season"] == stat_year]
+                if len(g1) and g1["ip"].sum() >= 15:
+                    g23 = gl[gl["season"].isin([stat_year - 2, stat_year - 1])]
+                    rec_lvl = lv
+                    f_cur = float(np.average(g1["fip_minus"], weights=g1["ip"]))
+                    f_prev = float(np.average(g23["fip_minus"], weights=g23["ip"])) if len(g23) and g23["ip"].sum() >= 15 else np.nan
+                    break
+            rows.append({
+                "mlbam_id": int(mid),
+                "recent_level": rec_lvl,
+                "recent_fip_latest": round(f_cur, 1) if pd.notna(f_cur) else np.nan,
+                "recent_fip_delta_1y": round(f_cur - f_prev, 1) if pd.notna(f_cur) and pd.notna(f_prev) else np.nan,
+            })
         return pd.DataFrame(rows)
 
     def _bat_recent_df(df_u):
         rows = []
         for mid, g in df_u.groupby("mlbam_id"):
-            ga = g[g["level"] == "AAA"]
-            g25 = ga[ga["season"] == 2025]
-            g23 = ga[ga["season"].isin([2023, 2024])]
-            o25 = float(np.average(g25["ops_plus"], weights=g25["pa"])) if len(g25) and g25["pa"].sum() >= 40 else np.nan
-            o23 = float(np.average(g23["ops_plus"], weights=g23["pa"])) if len(g23) and g23["pa"].sum() >= 40 else np.nan
-            m25 = g[(g["season"] == 2025) & (g["level"] == "MLB")]
-            m25_pa = int(m25["pa"].sum()) if len(m25) else 0
-            m25_k = round(float(np.average(m25["k_pct"], weights=m25["pa"])) * 100, 1) if m25_pa >= 30 else np.nan
-            rows.append({"mlbam_id": int(mid), "aaa_ops_2025": round(o25, 1) if pd.notna(o25) else np.nan,
-                         "aaa_ops_delta_1y": round(o25 - o23, 1) if pd.notna(o25) and pd.notna(o23) else np.nan,
-                         "mlb_2025_pa": m25_pa, "mlb_2025_k_pct": m25_k})
+            rec_lvl, o_cur, o_prev = "", np.nan, np.nan
+            for lv in ("AAA", "MLB"):
+                gl = g[g["level"] == lv]
+                g1 = gl[gl["season"] == stat_year]
+                if len(g1) and g1["pa"].sum() >= 40:
+                    g23 = gl[gl["season"].isin([stat_year - 2, stat_year - 1])]
+                    rec_lvl = lv
+                    o_cur = float(np.average(g1["ops_plus"], weights=g1["pa"]))
+                    o_prev = float(np.average(g23["ops_plus"], weights=g23["pa"])) if len(g23) and g23["pa"].sum() >= 40 else np.nan
+                    break
+            rows.append({
+                "mlbam_id": int(mid),
+                "recent_level": rec_lvl,
+                "recent_ops_latest": round(o_cur, 1) if pd.notna(o_cur) else np.nan,
+                "recent_ops_delta_1y": round(o_cur - o_prev, 1) if pd.notna(o_cur) and pd.notna(o_prev) else np.nan,
+            })
         return pd.DataFrame(rows)
 
-    pit_rec_df = _pit_recent_df(us_p_2325)
-    bat_rec_df = _bat_recent_df(us_b_2325)
+    pit_rec_df = _pit_recent_df(us_p_3y)
+    bat_rec_df = _bat_recent_df(us_b_3y)
 
     # 순수 선발 투수(선발 비중 80%↑ & 8선발↑)는 공식 IP/GS로 하향 편향 보정 + KBO 실전 체력 등급 재산정
     if stam_df is not None and len(stam_df) > 0:
         stam_df = stam_df.copy()
-        pure_st = (stam_df["gs_2025"] >= 8) & (stam_df["g_2025"] > 0) & ((stam_df["gs_2025"] / stam_df["g_2025"]) >= 0.80)
-        stam_df.loc[pure_st, "ip_per_start"] = (stam_df.loc[pure_st, "ip_2025"] / stam_df.loc[pure_st, "gs_2025"]).round(2)
+        if "ip_latest" not in stam_df.columns and "ip_2025" in stam_df.columns:
+            stam_df = stam_df.rename(columns={"ip_2025": "ip_latest", "gs_2025": "gs_latest", "g_2025": "g_latest"})
+        pure_st = (stam_df["gs_latest"] >= 8) & (stam_df["g_latest"] > 0) & ((stam_df["gs_latest"] / stam_df["g_latest"]) >= 0.80)
+        stam_df.loc[pure_st, "ip_per_start"] = (stam_df.loc[pure_st, "ip_latest"] / stam_df.loc[pure_st, "gs_latest"]).round(2)
 
         def _grade(row):
             ip_s = row["ip_per_start"]
             pc_s = row["pitches_per_start"]
-            ip25 = row["ip_2025"]
-            gs25 = int(row["gs_2025"]) if pd.notna(row.get("gs_2025")) else 0
-            g25 = int(row["g_2025"]) if pd.notna(row.get("g_2025")) else 0
-            gs_ratio = gs25 / g25 if g25 > 0 else 0.0
-            if gs25 == 0:
-                return "불펜 전환 (25년 0선발 · 과거 선발)"
-            if gs25 < 8 and gs_ratio < 0.50:
+            ip_cur = row["ip_latest"]
+            gs_cur = int(row["gs_latest"]) if pd.notna(row.get("gs_latest")) else 0
+            g_cur = int(row["g_latest"]) if pd.notna(row.get("g_latest")) else 0
+            gs_ratio = gs_cur / g_cur if g_cur > 0 else 0.0
+            if gs_cur == 0:
+                return f"불펜 전환 ({yr_s}년 0선발 · 과거 선발)"
+            if gs_cur < 8 and gs_ratio < 0.50:
                 return "선발 전환·스윙맨 (미국 4.3↓)"
-            if pd.notna(ip_s) and ip_s >= 5.0 and gs25 >= 8 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip25) and ip25 >= 115)):
+            if pd.notna(ip_s) and ip_s >= 5.0 and gs_cur >= 8 and ((pd.notna(pc_s) and pc_s >= 78) or (pd.notna(ip_cur) and ip_cur >= 115)):
                 return "이닝이터 (미국 5.0+)"
-            if pd.notna(ip_s) and ip_s >= 4.3 and gs25 >= 8:
+            if pd.notna(ip_s) and ip_s >= 4.3 and gs_cur >= 8:
                 return "선발 적합 (미국 4.3~5.0)"
             if pd.notna(ip_s):
                 return "선발 전환·스윙맨 (미국 4.3↓)"
@@ -534,14 +604,15 @@ def main():
     pb, pb_sd = T.predict_from_fit(bundle["pit"]["bb_pct"], cand_p)
     pkbb, _ = T.predict_from_fit(bundle["pit"]["k_bb_pct"], cand_p)
 
-    kbo_era_2025 = float(kbo_p_env.loc[kbo_p_env["season"] == 2025, "lg_era"].iloc[0])
+    ref_era_yr = stat_year if (kbo_p_env["season"] == stat_year).any() else int(kbo_p_env["season"].max())
+    kbo_era_ref = float(kbo_p_env.loc[kbo_p_env["season"] == ref_era_yr, "lg_era"].iloc[0])
     cand_p["pred_kbo_fip_minus"] = np.round(fip_p, 1)
     cand_p["fip_minus_lo90"] = np.round(fip_p - 1.645 * fip_sd, 1)
     cand_p["fip_minus_hi90"] = np.round(fip_p + 1.645 * fip_sd, 1)
     cand_p["fip_pi90_width"] = np.round(cand_p["fip_minus_hi90"] - cand_p["fip_minus_lo90"], 1)
     cand_p["prob_kbo_above_avg"] = np.round(norm.cdf((100.0 - fip_p) / np.maximum(fip_sd, 1e-6)) * 100, 1)
     cand_p["prob_kbo_ace"] = np.round(norm.cdf((85.0 - fip_p) / np.maximum(fip_sd, 1e-6)) * 100, 1)
-    cand_p["pred_kbo_fip_2025eq"] = np.round(kbo_era_2025 * fip_p / 100.0, 2)
+    cand_p[f"pred_kbo_fip_{ref_era_yr}eq"] = np.round(kbo_era_ref * fip_p / 100.0, 2)
     cand_p["pred_fip_minus_m2"] = np.round(fip_m2, 1)
     cand_p["pred_kbo_k_pct"] = np.round(pk * 100, 1)
     cand_p["k_pct_lo90"] = np.round((pk - 1.645 * pk_sd) * 100, 1)
@@ -574,11 +645,21 @@ def main():
         cand_p.loc[has_fb, "primary_fb_type"] = cand_p.loc[has_fb, "mlbam_id"].map(fb_trk["pitch_name_ko"])
         cand_p.loc[has_fb, "fb_velo_mph"] = cand_p.loc[has_fb, "mlbam_id"].map(fb_trk["avg_speed_mph"])
         cand_p.loc[has_fb, "fb_velo_kmh"] = cand_p.loc[has_fb, "mlbam_id"].map(fb_trk["avg_speed_kmh"])
+        # 싱커/커터 주력 투수라도 포심(FF/FA) 15%↑ 병행 시 포심 IVB 신호를 정확히 포착하도록 별도 컬럼 추출
+        ff_trk = (
+            ars_trk_df[ars_trk_df["pitch_type"].isin(["FF", "FA"])]
+            .sort_values(["mlbam_id", "usage_pct"], ascending=[True, False])
+            .drop_duplicates("mlbam_id")
+            .set_index("mlbam_id")
+        )
+        cand_p["ff_usage_pct"] = cand_p["mlbam_id"].map(ff_trk["usage_pct"])
+        cand_p["ff_ivb_in"] = cand_p["mlbam_id"].map(ff_trk["ivb_in"])
+    cand_p = _apply_kbo_signed(cand_p)
     cand_p = cand_p.merge(pit_rec_df, on="mlbam_id", how="left")
-    p_pi90 = [_pit_pi90_assessment(row) for _, row in cand_p.iterrows()]
+    p_pi90 = [_pit_pi90_assessment(row, stat_year=stat_year) for _, row in cand_p.iterrows()]
     cand_p["pi90_signal"] = [x[0] for x in p_pi90]
     cand_p["pi90_detail"] = [x[1] for x in p_pi90]
-    p_notes = [_pit_scouting_notes(row) for _, row in cand_p.iterrows()]
+    p_notes = [_pit_scouting_notes(row, stat_year=stat_year) for _, row in cand_p.iterrows()]
     cand_p["scouting_pros"] = [x[0] for x in p_notes]
     cand_p["scouting_cons"] = [x[1] for x in p_notes]
     cand_p["improvement_plan"] = [x[2] for x in p_notes]
@@ -614,12 +695,13 @@ def main():
         lambda r: f"{r['player_name_ko']}({int(r['debut_season'])}, OPS+{r['kbo_ops_plus']:.0f}, K {r['kbo_k_pct']*100:.0f}%)",
     )
     cand_b = _merge_profiles(cand_b, prof_df, is_pitcher=False)
+    cand_b = _apply_kbo_signed(cand_b)
     if b_trk_df is not None and len(b_trk_df) > 0:
         cand_b = cand_b.merge(b_trk_df, on="mlbam_id", how="left")
     if b_fld_df is not None and len(b_fld_df) > 0:
         cand_b = cand_b.merge(b_fld_df, on="mlbam_id", how="left")
     cand_b = cand_b.merge(bat_rec_df, on="mlbam_id", how="left")
-    b_pi90 = [_bat_pi90_assessment(row) for _, row in cand_b.iterrows()]
+    b_pi90 = [_bat_pi90_assessment(row, stat_year=stat_year) for _, row in cand_b.iterrows()]
     cand_b["pi90_signal"] = [x[0] for x in b_pi90]
     cand_b["pi90_detail"] = [x[1] for x in b_pi90]
     b_notes = [_bat_scouting_notes(row) for _, row in cand_b.iterrows()]
@@ -665,8 +747,8 @@ def main():
     )
 
     # 4) 저장 (UTF-8-SIG: Excel·Tableau 한글 호환)
-    cand_p.to_csv(os.path.join(EXPORTS_DIR, "board_2026_pitchers.csv"), index=False, encoding="utf-8-sig")
-    cand_b.to_csv(os.path.join(EXPORTS_DIR, "board_2026_batters.csv"), index=False, encoding="utf-8-sig")
+    cand_p.to_csv(os.path.join(EXPORTS_DIR, f"board_{target_yr}_pitchers.csv"), index=False, encoding="utf-8-sig")
+    cand_b.to_csv(os.path.join(EXPORTS_DIR, f"board_{target_yr}_batters.csv"), index=False, encoding="utf-8-sig")
     hist_p_exp.to_csv(os.path.join(EXPORTS_DIR, "historical_foreign_pitchers.csv"), index=False, encoding="utf-8-sig")
     hist_b_exp.to_csv(os.path.join(EXPORTS_DIR, "historical_foreign_batters.csv"), index=False, encoding="utf-8-sig")
     pd.concat([kbo_b_env, us_b_env], ignore_index=True).to_csv(
@@ -679,18 +761,18 @@ def main():
             "total_tracked_pitches": "total_pitches",
         })
         ars_exp = ars_use.merge(cand_p[["mlbam_id", "name_en", "roster_tier"]], on="mlbam_id", how="inner")
-        ars_exp.to_csv(os.path.join(EXPORTS_DIR, "pitcher_arsenal_2026.csv"), index=False, encoding="utf-8-sig")
+        ars_exp.to_csv(os.path.join(EXPORTS_DIR, f"pitcher_arsenal_{target_yr}.csv"), index=False, encoding="utf-8-sig")
     elif ars_df is not None and len(ars_df) > 0:
         ars_exp = ars_df.merge(cand_p[["mlbam_id", "name_en", "roster_tier"]], on="mlbam_id", how="inner")
-        ars_exp.to_csv(os.path.join(EXPORTS_DIR, "pitcher_arsenal_2026.csv"), index=False, encoding="utf-8-sig")
+        ars_exp.to_csv(os.path.join(EXPORTS_DIR, f"pitcher_arsenal_{target_yr}.csv"), index=False, encoding="utf-8-sig")
     print(f"스카우팅 보드 및 Tableau 마트 저장 완료 ({EXPORTS_DIR}/):")
-    print(f"  - 2026 투수 후보 {len(cand_p)}명 (비40인 {int((cand_p['is_40man'] == 0).sum())}명) / 타자 후보 {len(cand_b)}명 (비40인 {int((cand_b['is_40man'] == 0).sum())}명)")
+    print(f"  - {target_yr} 투수 후보 {len(cand_p)}명 (비40인 {int((cand_p['is_40man'] == 0).sum())}명) / 타자 후보 {len(cand_b)}명 (비40인 {int((cand_b['is_40man'] == 0).sum())}명)")
     real_p = cand_p[cand_p["roster_tier"].isin(["FA·방출·비MLB", "마이너 계약(4A)"])]
-    print("\n=== 2026 현실적 KBO 투수 영입 후보 Top 10 (FA·마이너 4A, 40인 로스터 제외) ===")
+    print(f"\n=== {target_yr} 현실적 KBO 투수 영입 후보 Top 10 (FA·마이너 4A, 40인/고액 베테랑 제외) ===")
     print(real_p[["rank", "name_en", "hand_ko", "debut_age", "roster_tier", "pred_kbo_fip_minus",
                   "fb_velo_kmh", "arsenal_summary"]].head(10).to_string(index=False))
     real_b = cand_b[cand_b["roster_tier"].isin(["FA·방출·비MLB", "마이너 계약(4A)"])]
-    print("\n=== 2026 현실적 KBO 타자 영입 후보 Top 10 (FA·마이너 4A, 40인 로스터 제외) ===")
+    print(f"\n=== {target_yr} 현실적 KBO 타자 영입 후보 Top 10 (FA·마이너 4A, 40인/고액 베테랑 제외) ===")
     print(real_b[["rank_us_ops_plus", "name_en", "hand_ko", "debut_age", "roster_tier", "pre_ops_plus",
                   "pred_kbo_k_pct", "pred_kbo_bb_pct"]].head(10).to_string(index=False))
 

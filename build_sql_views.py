@@ -24,7 +24,9 @@ def main():
     # 뷰 검증 요약
     views = [
         "v_kbo_bat_env", "v_kbo_pit_env", "v_us_bat_env", "v_us_pit_env",
-        "v_panel_batters", "v_panel_pitchers", "v_candidates_2026_bat", "v_candidates_2026_pit",
+        "v_panel_batters", "v_panel_pitchers",
+        "v_candidates_2026_bat", "v_candidates_2026_pit",
+        "v_candidates_2027_bat", "v_candidates_2027_pit",
     ]
     print("\n=== SQL 뷰 행 수 확인 ===")
     for v in views:

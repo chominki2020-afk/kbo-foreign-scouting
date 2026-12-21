@@ -183,19 +183,31 @@ def fetch_savant(kind, start_year, end_year):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", type=int, default=2012)
-    ap.add_argument("--end", type=int, default=2025)
+    ap.add_argument("--end", type=int, default=2026)
+    ap.add_argument("--append-year", type=int, default=None, help="기존 CSV를 유지하고 지정 연도 1시즌만 추가/갱신")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     os.makedirs(DATA_DIR, exist_ok=True)
 
+    def _save_or_append(path, new_df, yr_only):
+        if yr_only is not None and os.path.exists(path):
+            prev = pd.read_csv(path, low_memory=False)
+            prev = prev[prev["season"] != yr_only]
+            out = pd.concat([prev, new_df], ignore_index=True)
+        else:
+            out = new_df
+        out.to_csv(path, index=False, encoding="utf-8-sig")
+        print(f"저장: {path} (총 {len(out):,}행)")
+
+    s_yr = a.append_year if a.append_year is not None else a.start
+    e_yr = a.append_year if a.append_year is not None else a.end
+
     for grp, fname in (("hitting", "mlb_milb_batting.csv"), ("pitching", "mlb_milb_pitching.csv")):
         path = os.path.join(DATA_DIR, fname)
-        if a.force or not os.path.exists(path):
-            fetch_statsapi_group(grp, a.start, a.end).to_csv(path, index=False, encoding="utf-8-sig")
-            print(f"저장: {path}")
+        if a.append_year is not None or a.force or not os.path.exists(path):
+            _save_or_append(path, fetch_statsapi_group(grp, s_yr, e_yr), a.append_year)
 
     for kind, fname in (("batter", "savant_batting.csv"), ("pitcher", "savant_pitching.csv")):
         path = os.path.join(DATA_DIR, fname)
-        if a.force or not os.path.exists(path):
-            fetch_savant(kind, max(2015, a.start), a.end).to_csv(path, index=False, encoding="utf-8-sig")
-            print(f"저장: {path}")
+        if a.append_year is not None or a.force or not os.path.exists(path):
+            _save_or_append(path, fetch_savant(kind, max(2015, s_yr), e_yr), a.append_year)

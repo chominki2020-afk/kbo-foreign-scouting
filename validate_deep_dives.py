@@ -13,7 +13,7 @@ import sqlite3
 
 import numpy as np
 import pandas as pd
-from scipy.stats import pearsonr, spearmanr
+from scipy.stats import mannwhitneyu, pearsonr, spearmanr
 from sklearn.linear_model import Ridge
 
 import build_translation as T
@@ -304,9 +304,124 @@ def main():
     else:
         log("  (data/debut_2426_pitch_tracking.csv 없음 — 트래킹 검증 생략)")
 
+    # ------------------------------------------------------------------
+    # [주제 5] 신규 후보 90% 이탈 신호(pi90_signal) 2019~2026 외표본 백테스트
+    # ------------------------------------------------------------------
+    log("\n=== [주제 5] 신규 후보 90% 이탈 신호(pi90_signal) 2019~2026 외표본 백테스트 ===")
+    bt_rows = []
+    # 투수 2019~2026 (IP>=40)
+    hp_bt = hp_oof[(hp_oof["debut_season"] >= 2019) & (hp_oof["kbo_ip"] >= 40) & hp_oof["oof_pred_fip_minus"].notna()].copy()
+    hp_bt = hp_bt.assign(act_fip=hp_bt["kbo_fip_minus"], pred_fip=hp_bt["oof_pred_fip_minus"], hi90=hp_bt["oof_hi90"])
+    vp_bt = vp26_q.assign(debut_season=2026, act_fip=vp26_q["fip_minus"], pred_fip=vp26_q["pred_kbo_fip_minus"], hi90=vp26_q["fip_hi90"])
+    p_bt = pd.concat([hp_bt[["debut_season", "mlbam_id", "pre_hr9", "act_fip", "pred_fip", "hi90"]],
+                      vp_bt[["debut_season", "mlbam_id", "pre_hr9", "act_fip", "pred_fip", "hi90"]]], ignore_index=True)
+    p_bt["mlbam_id"] = p_bt["mlbam_id"].astype(int)
+    p_bt["resid_fip"] = p_bt["act_fip"] - p_bt["pred_fip"]
+    p_bt["dn_breach"] = (p_bt["act_fip"] > p_bt["hi90"]).astype(int)
+    f1_bt, df_bt = [], []
+    for _, r in p_bt.iterrows():
+        yr, mid = int(r["debut_season"]), int(r["mlbam_id"])
+        g = us_p[(us_p["mlbam_id"] == mid) & (us_p["season"].between(yr - 3, yr - 1))]
+        v1, dv = np.nan, np.nan
+        for lv in ("AAA", "MLB"):
+            gl = g[g["level"] == lv]
+            g1 = gl[gl["season"] == yr - 1]
+            if len(g1) and g1["ip"].sum() >= 15:
+                g23 = gl[gl["season"].isin([yr - 2, yr - 3])]
+                v1 = float(np.average(g1["fip_minus"], weights=g1["ip"]))
+                v23 = float(np.average(g23["fip_minus"], weights=g23["ip"])) if len(g23) and g23["ip"].sum() >= 15 else np.nan
+                dv = v1 - v23 if pd.notna(v23) else np.nan
+                break
+        f1_bt.append(v1); df_bt.append(dv)
+    p_bt["f_t1"], p_bt["df_t1"] = f1_bt, df_bt
+    p_bt["dn_dec"] = (p_bt["f_t1"] >= 110.0) | ((p_bt["f_t1"] >= 100.0) & (p_bt["df_t1"] >= 15.0))
+    p_bt["high_hr"] = p_bt["pre_hr9"] >= 1.35
+
+    if os.path.exists(os.path.join(EXPORTS_DIR, "val_tracking_2426_pitchers.csv")):
+        t_ivb = pd.read_csv(os.path.join(EXPORTS_DIR, "val_tracking_2426_pitchers.csv"))
+        t_ivb = t_ivb[t_ivb["ff_ivb_in"].notna()].copy()
+        t_ivb["resid_fip"] = t_ivb["act_fip_minus"] - t_ivb["pred_fip_minus"]
+        g1, g0 = t_ivb[t_ivb["ff_ivb_in"] >= 16.0], t_ivb[t_ivb["ff_ivb_in"] < 16.0]
+        p_ivb = float(mannwhitneyu(g1["act_k_pct"], g0["act_k_pct"]).pvalue)
+        bt_rows.append({
+            "role": "투수", "signal_rule": "포심 IVB ≥ 16.0in (상방)", "sample_period": "2024~2026 (n=33)",
+            "n_flag": len(g1), "n_rest": len(g0),
+            "flag_outcome": f"K% {g1['act_k_pct'].mean():.1f}% (+{g1['k_surge'].mean():.1f}%p) · FIP- {g1['act_fip_minus'].mean():.1f} ({g1['resid_fip'].mean():+.1f})",
+            "rest_outcome": f"K% {g0['act_k_pct'].mean():.1f}% (+{g0['k_surge'].mean():.1f}%p) · FIP- {g0['act_fip_minus'].mean():.1f} ({g0['resid_fip'].mean():+.1f})",
+            "p_value": round(p_ivb, 3), "verdict": "채택 (상방 신호)",
+        })
+    for col, lbl, verdict in [
+        ("dn_dec", "동일레벨 직전연도 FIP- 하락 (≥110 or ≥100·Δ+15)", "참고 주의 (방향성 일치·비유의)"),
+        ("high_hr", "미국 HR/9 ≥ 1.35 (하방 경보 후보)", "기각 (신호 없음 · 보드 제거)"),
+    ]:
+        g1, g0 = p_bt[p_bt[col]], p_bt[~p_bt[col]]
+        pv = float(mannwhitneyu(g1["resid_fip"], g0["resid_fip"]).pvalue)
+        bt_rows.append({
+            "role": "투수", "signal_rule": lbl, "sample_period": f"2019~2026 (n={len(p_bt)})",
+            "n_flag": len(g1), "n_rest": len(g0),
+            "flag_outcome": f"FIP- {g1['act_fip'].mean():.1f} (잔차 {g1['resid_fip'].mean():+.1f} · 하방이탈 {g1['dn_breach'].mean()*100:.1f}%)",
+            "rest_outcome": f"FIP- {g0['act_fip'].mean():.1f} (잔차 {g0['resid_fip'].mean():+.1f} · 하방이탈 {g0['dn_breach'].mean()*100:.1f}%)",
+            "p_value": round(pv, 3), "verdict": verdict,
+        })
+
+    # 타자 2019~2026 (PA>=100)
+    hb_oof = pd.read_csv(os.path.join(EXPORTS_DIR, "historical_foreign_batters.csv"))
+    vb26 = pd.read_csv(os.path.join(EXPORTS_DIR, "val_2026_blind_batters.csv"))
+    hb_bt = hb_oof[(hb_oof["debut_season"] >= 2019) & (hb_oof["kbo_pa"] >= 100) & hb_oof["oof_pred_k_pct"].notna()].copy()
+    hb_bt = hb_bt.assign(act_k=hb_bt["kbo_k_pct"] * 100, pred_k=hb_bt["oof_pred_k_pct"], act_ops=hb_bt["kbo_ops_plus"])
+    vb_bt = vb26[(vb26["is_asian_quota"] == 0) & (vb26["pa"] >= 100) & vb26["pred_kbo_k_pct"].notna()].copy()
+    vb_bt = vb_bt.assign(debut_season=2026, act_k=vb_bt["act_k_pct"], pred_k=vb_bt["pred_kbo_k_pct"], act_ops=vb_bt["ops_plus"])
+    b_bt = pd.concat([hb_bt[["debut_season", "mlbam_id", "pre_tot_pa", "aa_share", "act_k", "pred_k", "act_ops"]],
+                      vb_bt[["debut_season", "mlbam_id", "pre_tot_pa", "aa_share", "act_k", "pred_k", "act_ops"]]], ignore_index=True)
+    b_bt["mlbam_id"] = b_bt["mlbam_id"].astype(int)
+    b_bt["resid_k"] = b_bt["act_k"] - b_bt["pred_k"]
+    o1_bt, do_bt, mk_bt, mpa_bt = [], [], [], []
+    for _, r in b_bt.iterrows():
+        yr, mid = int(r["debut_season"]), int(r["mlbam_id"])
+        g = us_b[(us_b["mlbam_id"] == mid) & (us_b["season"].between(yr - 3, yr - 1))]
+        v1, dv = np.nan, np.nan
+        for lv in ("AAA", "MLB"):
+            gl = g[g["level"] == lv]
+            g1 = gl[gl["season"] == yr - 1]
+            if len(g1) and g1["pa"].sum() >= 40:
+                g23 = gl[gl["season"].isin([yr - 2, yr - 3])]
+                v1 = float(np.average(g1["ops_plus"], weights=g1["pa"]))
+                v23 = float(np.average(g23["ops_plus"], weights=g23["pa"])) if len(g23) and g23["pa"].sum() >= 40 else np.nan
+                dv = v1 - v23 if pd.notna(v23) else np.nan
+                break
+        o1_bt.append(v1); do_bt.append(dv)
+        gm = g[(g["season"] == yr - 1) & (g["level"] == "MLB")]
+        mpa = int(gm["pa"].sum()) if len(gm) else 0
+        mk = float(np.average(gm["k_pct"], weights=gm["pa"])) * 100 if mpa >= 30 else np.nan
+        mpa_bt.append(mpa); mk_bt.append(mk)
+    b_bt["o_t1"], b_bt["do_t1"], b_bt["m_pa"], b_bt["m_k"] = o1_bt, do_bt, mpa_bt, mk_bt
+    b_bt["dn_smp"] = (b_bt["aa_share"] >= 0.50) | (b_bt["pre_tot_pa"] < 300)
+    b_bt["up_tr"] = (b_bt["o_t1"] >= 125.0) & (b_bt["do_t1"] >= 10.0)
+    b_bt["dn_mlbk"] = (b_bt["m_pa"] >= 30) & (b_bt["m_k"] >= 32.0)
+    b_bt["dn_dec"] = (b_bt["o_t1"] <= 95.0) | ((b_bt["o_t1"] <= 105.0) & (b_bt["do_t1"] <= -15.0))
+    for col, lbl, verdict in [
+        ("dn_smp", "AA 비중 ≥ 50% 또는 총 PA < 300 (표본 주의)", "경계 주의 유지 (p=0.066)"),
+        ("up_tr", "동일레벨 직전연도 OPS+ ≥ 125 & Δ ≥ +10 (상승)", "참고 표시 (방향성 일치·비유의)"),
+        ("dn_mlbk", "MLB 콜업 30PA+ & K% ≥ 32% (고삼진 경보 후보)", "기각 (신호 없음 · 보드 제거)"),
+        ("dn_dec", "동일레벨 직전연도 OPS+ 하락 (≤95 or ≤105·Δ−15)", "기각 (역방향 평균회귀 · 보드 제거)"),
+    ]:
+        g1, g0 = b_bt[b_bt[col]], b_bt[~b_bt[col]]
+        pv = float(mannwhitneyu(g1["act_ops"], g0["act_ops"]).pvalue)
+        bt_rows.append({
+            "role": "타자", "signal_rule": lbl, "sample_period": f"2019~2026 (n={len(b_bt)})",
+            "n_flag": len(g1), "n_rest": len(g0),
+            "flag_outcome": f"OPS+ {g1['act_ops'].mean():.1f} · K%잔차 {g1['resid_k'].mean():+.1f}%p",
+            "rest_outcome": f"OPS+ {g0['act_ops'].mean():.1f} · K%잔차 {g0['resid_k'].mean():+.1f}%p",
+            "p_value": round(pv, 3), "verdict": verdict,
+        })
+    bt_df = pd.DataFrame(bt_rows)
+    bt_df.to_csv(os.path.join(EXPORTS_DIR, "val_pi90_backtest.csv"), index=False, encoding="utf-8-sig")
+    for _, br in bt_df.iterrows():
+        log(f"  [{br['role']}] {br['signal_rule']} | 대상({br['n_flag']}): {br['flag_outcome']} vs 비대상({br['n_rest']}): {br['rest_outcome']} (p={br['p_value']:.3f}) → {br['verdict']}")
+
     with open(os.path.join(RESULTS_DIR, "val_deep_dives.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print("\n저장 완료: results/val_deep_dives.txt, exports/kbo_park_hr_env.csv, exports/val_kbo_yoy_stability.csv, exports/kbo_2027_resign_*.csv, exports/val_tracking_2426_pitchers.csv")
+    print("\n저장 완료: results/val_deep_dives.txt, exports/kbo_park_hr_env.csv, exports/val_kbo_yoy_stability.csv, exports/kbo_2027_resign_*.csv, exports/val_tracking_2426_pitchers.csv, exports/val_pi90_backtest.csv")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KBO 2027 Foreign Scouting — Tableau Public 대시보드 3종 미리보기</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f0f4f8;
+    --ink: #10243e;
+    --ink-muted: #52627a;
+    --border: #d8e1ec;
+    --accent: #1d4ed8;
+    --accent-soft: #e8f0fe;
+    --emerald: #0f766e;
+    --amber: #b45309;
+    --crimson: #b91c1c;
+    --radius: 8px;
+    --gap: 14px;
+    --pad: 16px;
+    --font: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  [data-density="compact"] { --gap: 10px; --pad: 12px; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .shell {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 16px 18px 28px;
+  }
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .title-wrap h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .title-wrap p {
+    margin: 3px 0 0;
+    color: var(--ink-muted);
+    font-size: 12px;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    padding: 8px 14px;
+    min-height: 36px;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  .tab-btn:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .tweak-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .tweak-group select {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 12px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .filter-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: var(--gap);
+  }
+  .filter-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    max-width: 100%;
+  }
+  .filter-item select {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: inherit;
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--ink);
+    max-width: 100%;
+  }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    min-width: 0;
+  }
+  .kpi .k-label { font-size: 11px; color: var(--ink-muted); }
+  .kpi .k-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .kpi .k-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--gap);
+    align-items: start;
+  }
+  .grid-2-eq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: start;
+  }
+  .stack { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--pad);
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-bottom: 10px;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    word-break: keep-all;
+  }
+  .card-head .caption {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .svg-wrap { width: 100%; overflow: hidden; }
+  svg { display: block; width: 100%; height: auto; }
+  .tbl-wrap { width: 100%; overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    font-weight: 600;
+    font-size: 11px;
+  }
+  td.num, th.num { text-align: right; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover { background: var(--accent-soft); }
+  tr.clickable.selected { background: var(--accent-soft); font-weight: 600; }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .pill-fa { background: #dcfce7; color: #166534; }
+  .pill-4a { background: #dbeafe; color: #1e40af; }
+  .pill-up { background: #fef3c7; color: #92400e; }
+  .pill-ok { background: #e2e8f0; color: #334155; }
+  .pill-rej { background: #fee2e2; color: #991b1b; }
+  .detail-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .detail-box .full { grid-column: 1 / -1; white-space: normal; }
+  .detail-box strong { color: var(--ink-muted); font-size: 11px; display: block; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .shell { padding: 12px; }
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .detail-box { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="title-wrap">
+      <h1>KBO 2027 Foreign Scouting — Tableau Public 대시보드 3종 미리보기</h1>
+      <p>실제 마트(<code>kbo_scouting_tableau.xlsx</code>) 기반 · 선수 클릭 시 Tableau 필터 액션과 동일하게 구종·상세 연동</p>
+    </div>
+    <div class="controls-bar">
+      <label class="tweak-group">강조색
+        <select id="accentSelect" aria-label="강조색 선택">
+          <option value="#1d4ed8">코발트 블루</option>
+          <option value="#0f766e">에메랄드</option>
+          <option value="#b45309">앰버</option>
+        </select>
+      </label>
+      <label class="tweak-group">밀도
+        <select id="densitySelect" aria-label="레이아웃 밀도">
+          <option value="normal">표준</option>
+          <option value="compact">조밀</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="대시보드 탭">
+    <button class="tab-btn" role="tab" id="tab-d1" aria-selected="true" data-panel="d1">1. 2027 투수 보드 &amp; 무브먼트 맵</button>
+    <button class="tab-btn" role="tab" id="tab-d2" aria-selected="false" data-panel="d2">2. 2027 타자 보드 &amp; 타구 프로파일</button>
+    <button class="tab-btn" role="tab" id="tab-d3" aria-selected="false" data-panel="d3">3. PCL·IL 환경 &amp; 2026 블라인드 검증</button>
+  </nav>
+
+  <!-- DASHBOARD 1 -->
+  <section id="d1" class="panel active" role="tabpanel" aria-labelledby="tab-d1">
+    <div class="filter-strip">
+      <label class="filter-item">로스터 티어
+        <select id="pTierFilter">
+          <option value="ALL">현실적 후보 전체 (FA·4A)</option>
+          <option value="FA·방출·비MLB">FA·방출·비MLB</option>
+          <option value="마이너 계약(4A)">마이너 계약(4A)</option>
+        </select>
+      </label>
+      <label class="filter-item">투구손
+        <select id="pHandFilter">
+          <option value="ALL">전체</option>
+          <option value="우완">우완</option>
+          <option value="좌완">좌완</option>
+        </select>
+      </label>
+      <label class="filter-item">90% 이탈 신호
+        <select id="pSigFilter">
+          <option value="ALL">전체</option>
+          <option value="상방 잠재">상방 잠재 (포심 IVB≥16in)</option>
+          <option value="구간 안정">구간 안정</option>
+        </select>
+      </label>
+    </div>
+    <div class="kpi-strip" id="pKpis"></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>P2. 2027 투수 현실적 후보 Top 18 — 예상 FIP- [90% 구간]</h2>
+          <span class="caption">행 클릭 → 우측 구종 맵·상세 연동 (Filter Action)</span>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#0f766e"></i>FA·방출·비MLB</span>
+          <span><i class="dot" style="background:#1d4ed8"></i>마이너 계약(4A)</span>
+          <span><i class="dot" style="background:#b45309"></i>선택 선수</span>
+        </div>
+        <div class="svg-wrap" id="pRankingSvg"></div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="arsTitle">P3. 구종 무브먼트 맵 (HB vs IVB, 인치)</h2>
+            <span class="caption">주황 점선 = 포심 IVB 16in 검증 상방선</span>
+          </div>
+          <div class="svg-wrap" id="pArsenalSvg"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>P4. 선택 투수 스카우팅 &amp; 구종 상세</h2>
+            <span class="caption" id="pDetailBadge"></span>
+          </div>
+          <div class="tbl-wrap" id="pArsenalTbl"></div>
+          <div class="detail-box" id="pDetailMeta"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD 2 -->
+  <section id="d2" class="panel" role="tabpanel" aria-labelledby="tab-d2">
+    <div class="filter-strip">
+      <label class="filter-item">로스터 티어
+        <select id="bTierFilter">
+          <option value="ALL">현실적 후보 전체 (FA·4A)</option>
+          <option value="FA·방출·비MLB">FA·방출·비MLB</option>
+          <option value="마이너 계약(4A)">마이너 계약(4A)</option>
+        </select>
+      </label>
+      <label class="filter-item">수비 포지션
+        <select id="bPosFilter">
+          <option value="ALL">전체 포지션</option>
+          <option value="1루수 (1B)">1루수 (1B)</option>
+          <option value="코너 외야 (LF/RF)">코너 외야 (LF/RF)</option>
+          <option value="중견수 (CF)">중견수 (CF)</option>
+          <option value="내야 (2B/3B/SS)">내야 (2B/3B/SS)</option>
+        </select>
+      </label>
+    </div>
+    <div class="kpi-strip" id="bKpis"></div>
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <h2>B1. 예상 KBO K%(반전) × BB% 사분면</h2>
+          <span class="caption">우상단 = 저삼진·고볼넷 핵심 타깃 (점 크기 = 보정 OPS+)</span>
+        </div>
+        <div class="svg-wrap" id="bQuadSvg"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>B2. 평균 타구속도(km/h) × HardHit%</h2>
+          <span class="caption">2026 AAA·MLB 실제 트래킹 (색상 = 타구 방향 유형)</span>
+        </div>
+        <div class="svg-wrap" id="bEvSvg"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top: var(--gap);">
+      <div class="card-head">
+        <h2>B3. 2027 타자 현실적 후보 상위 목록</h2>
+        <span class="caption">보정 OPS+ 기준 정렬 · 0~1 비율 정규화 적용</span>
+      </div>
+      <div class="tbl-wrap" id="bTable"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD 3 -->
+  <section id="d3" class="panel" role="tabpanel" aria-labelledby="tab-d3">
+    <div class="kpi-strip">
+      <div class="kpi"><div class="k-label">PCL vs IL 최근 OPS 격차</div><div class="k-val">+36 pt</div><div class="k-sub">2023~2026 평균 0.803 vs 0.767</div></div>
+      <div class="kpi"><div class="k-label">2026 투수 블라인드 r / RMSE</div><div class="k-val">+0.483 / 18.7</div><div class="k-sub">기준선 20.3 대비 개선 (40IP+)</div></div>
+      <div class="kpi"><div class="k-label">2026 타자 보정 OPS+ 순위 ρ</div><div class="k-val">+0.690</div><div class="k-sub">BB% 90% 구간 적중 100%</div></div>
+      <div class="kpi"><div class="k-label">90% 이탈 신호 백테스트</div><div class="k-val">1 채택 · 3 기각</div><div class="k-sub">포심 IVB≥16in (p=0.033)만 채택</div></div>
+    </div>
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-head">
+          <h2>V1. 2019~2026 리그별 평균 OPS 환경 추이</h2>
+          <span class="caption">PCL 고지대 거품 → SQL 리그 보정 근거</span>
+        </div>
+        <div class="svg-wrap" id="vEnvSvg"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>V2. 2026 투수 완전 블라인드 검증 (예측 vs 실제 FIP-)</h2>
+          <span class="caption">점선 = 완전 일치(y=x) · 40IP+ 13명</span>
+        </div>
+        <div class="svg-wrap" id="vValSvg"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top: var(--gap);">
+      <div class="card-head">
+        <h2>V3. 2019~2026 외표본 90% 이탈 신호 백테스트 채택·기각표</h2>
+        <span class="caption">통계적으로 유의하지 않은 오탐 3종은 보드에서 제거</span>
+      </div>
+      <div class="tbl-wrap" id="vPi90Tbl"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = {"counts": {"pit_total": 435, "pit_real": 173, "pit_fa": 79, "bat_total": 642, "bat_real": 306, "bat_fa": 154, "ars_rows": 2356}, "pitchers": [{"realistic_rank": 1.0, "rank": 47, "mlbam_id": 687762, "name_en": "Blake Wehunt", "hand_ko": "우완", "debut_age": 26, "roster_tier": "마이너 계약(4A)", "current_org": "Boston Red Sox · Worcester Red Sox (Triple-A)", "pred_kbo_fip_minus": 77.4, "fip_minus_lo90": 51.9, "fip_minus_hi90": 103.0, "prob_kbo_above_avg": 0.927, "prob_kbo_ace": 0.686, "pred_kbo_k_pct": 0.253, "pred_kbo_bb_pct": 0.082, "fb_velo_kmh": 150.6, "ff_ivb_in": 12.4, "fb_spin_rpm": 2203, "ip_per_start": 4.36, "stamina_grade": "선발 적합 (미국 4.3~5.0)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "싱커 49%(151km) · 체인지업 15%(136km) · 커브 12%(130km) · 커터 10%(142km)", "kbo_comps": "알드레드(2024, FIP-78, ERA 4.53) / 보니야(2018, FIP-98, ERA 5.30) / 어윈(2015, FIP-116, ERA 8.68)", "scouting_pros": "높은 탈삼진 능력(예상 KBO K% 25.3%) · 강한 암사이드 무브(싱커 HB +16.3in, 땅볼 유도 특화) · 결정구 구위 우수(슬라이더 헛스윙률 38.5%) · 풍부한 구종(8%↑ 실전 구종 5개)", "scouting_cons": "최근 3년 MLB 등판 없음(마이너 표본 한정)"}, {"realistic_rank": 2.0, "rank": 73, "mlbam_id": 686844, "name_en": "Ben Wereski", "hand_ko": "좌완", "debut_age": 29, "roster_tier": "마이너 계약(4A)", "current_org": "Cincinnati Reds · Louisville Bats (Triple-A)", "pred_kbo_fip_minus": 79.4, "fip_minus_lo90": 53.9, "fip_minus_hi90": 104.9, "prob_kbo_above_avg": 0.908, "prob_kbo_ace": 0.641, "pred_kbo_k_pct": 0.25, "pred_kbo_bb_pct": 0.086, "fb_velo_kmh": 146.9, "ff_ivb_in": 14.7, "fb_spin_rpm": 2269, "ip_per_start": 5.42, "stamina_grade": "이닝이터 (미국 5.0+)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "포심 33%(147km) · 커터 21%(139km) · 슬라이더 13%(136km) · 싱커 12%(147km)", "kbo_comps": "브랜든(2022, FIP-103, ERA 3.60) / 로젠버그(2025, FIP-77, ERA 3.23) / 맥과이어(2019, FIP-120, ERA 5.05)", "scouting_pros": "높은 탈삼진 능력(예상 KBO K% 25.0%) · 결정구 구위 우수(슬라이더 헛스윙률 36.2%) · 선발 이닝 소화력 우수(미국 5.42이닝/선발 · 평균 86구) · 풍부한 구종(8%↑ 실전 구종 6개)", "scouting_cons": "후반 구속 저하 뚜렷(70구+ 직구 -2.0km/h) · 피홈런 위험(미국 HR/9 1.66) · 최근 3년 MLB 등판 없음(마이너 표본 한정)"}, {"realistic_rank": 3.0, "rank": 91, "mlbam_id": 805990, "name_en": "Grant Kipp", "hand_ko": "우완", "debut_age": 27, "roster_tier": "마이너 계약(4A)", "current_org": "Chicago Cubs · Iowa Cubs (Triple-A)", "pred_kbo_fip_minus": 80.4, "fip_minus_lo90": 54.9, "fip_minus_hi90": 105.9, "prob_kbo_above_avg": 0.897, "prob_kbo_ace": 0.617, "pred_kbo_k_pct": 0.253, "pred_kbo_bb_pct": 0.091, "fb_velo_kmh": 148.8, "ff_ivb_in": 11.3, "fb_spin_rpm": 2417, "ip_per_start": 3.94, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "포심 34%(149km) · 커브 27%(129km) · 슬라이더 22%(141km) · 싱커 10%(146km)", "kbo_comps": "라미레즈(2022, FIP-115, ERA 4.13) / 라일리(2025, FIP-77, ERA 3.45) / 브랜든(2022, FIP-103, ERA 3.60)", "scouting_pros": "높은 탈삼진 능력(예상 KBO K% 25.3%) · 고회전 직구(포심 2,417 RPM) · 풍부한 구종(8%↑ 실전 구종 4개)", "scouting_cons": "선발 전환·이닝 리스크(미국 3.94이닝/선발, 평균 76구 · 대체선발/스윙맨) · 후반 구속 저하 뚜렷(70구+ 직구 -3.4km/h) · 포심 수직 무브 평범(IVB +11.3in, 높은 존 장타 주의) · 최근 3년 MLB 등판 없음(마이너 표본 한정)"}, {"realistic_rank": 4.0, "rank": 133, "mlbam_id": 694312, "name_en": "Logan Workman", "hand_ko": "우완", "debut_age": 28, "roster_tier": "마이너 계약(4A)", "current_org": "Tampa Bay Rays · Durham Bulls (Triple-A)", "pred_kbo_fip_minus": 82.9, "fip_minus_lo90": 57.6, "fip_minus_hi90": 108.2, "prob_kbo_above_avg": 0.867, "prob_kbo_ace": 0.554, "pred_kbo_k_pct": 0.228, "pred_kbo_bb_pct": 0.08, "fb_velo_kmh": 150.2, "ff_ivb_in": 16.1, "fb_spin_rpm": 2249, "ip_per_start": 4.23, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "⬆️ 상방 잠재(포심 하이IVB)", "kbo_signed_group": "미입단", "arsenal_summary": "포심 45%(150km) · 슬라이더 33%(140km) · 체인지업 21%(135km)", "kbo_comps": "브랜든(2022, FIP-103, ERA 3.60) / 로젠버그(2025, FIP-77, ERA 3.23) / 프랑코(2021, FIP-118, ERA 5.40)", "scouting_pros": "전반적 지표 균형(예상 KBO FIP- 82.9)", "scouting_cons": "선발 전환·이닝 리스크(미국 4.23이닝/선발, 평균 79구 · 대체선발/스윙맨) · 후반 구속 저하 뚜렷(70구+ 직구 -2.3km/h) · 최근 3년 MLB 등판 없음(마이너 표본 한정)"}, {"realistic_rank": 4.0, "rank": 134, "mlbam_id": 680573, "name_en": "Simeon Woods Richardson", "hand_ko": "우완", "debut_age": 26, "roster_tier": "마이너 계약(4A)", "current_org": "Milwaukee Brewers · Milwaukee Brewers (Major League Baseball)", "pred_kbo_fip_minus": 82.9, "fip_minus_lo90": 57.2, "fip_minus_hi90": 108.6, "prob_kbo_above_avg": 0.864, "prob_kbo_ace": 0.554, "pred_kbo_k_pct": 0.239, "pred_kbo_bb_pct": 0.088, "fb_velo_kmh": 148.7, "ff_ivb_in": 18.0, "fb_spin_rpm": 2196, "ip_per_start": 4.07, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "⬆️🔎 양면(하이IVB·26년 하락)", "kbo_signed_group": "미입단", "arsenal_summary": "포심 47%(148km) · 슬라이더 33%(134km) · 스플리터 12%(139km) · 커브 8%(124km)", "kbo_comps": "와이드너(2023, FIP-89, ERA 4.54) / 수아레즈(2021, FIP-61, ERA 2.18) / 바리아(2024, FIP-80, ERA 5.15)", "scouting_pros": "우수한 수직 무브먼트(포심 IVB +18.0in, 하이존 공략 유리) · 풍부한 구종(8%↑ 실전 구종 4개)", "scouting_cons": "선발 전환·이닝 리스크(미국 4.07이닝/선발, 평균 72구 · 대체선발/스윙맨) · 피홈런 위험(미국 HR/9 1.38)"}, {"realistic_rank": 6.0, "rank": 137, "mlbam_id": 675627, "name_en": "Michael Grove", "hand_ko": "우완", "debut_age": 30, "roster_tier": "FA·방출·비MLB", "current_org": "FA (자유계약)", "pred_kbo_fip_minus": 83.0, "fip_minus_lo90": 57.4, "fip_minus_hi90": 108.5, "prob_kbo_above_avg": 0.864, "prob_kbo_ace": 0.552, "pred_kbo_k_pct": 0.226, "pred_kbo_bb_pct": 0.078, "fb_velo_kmh": 150.7, "ff_ivb_in": 17.6, "fb_spin_rpm": 2255, "ip_per_start": 1.67, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "⬆️ 상방 잠재(포심 하이IVB)", "kbo_signed_group": "미입단", "arsenal_summary": "슬라이더 36%(135km) · 싱커 25%(151km) · 커터 18%(145km) · 포심 16%(151km)", "kbo_comps": "가라비토(2025, FIP-91, ERA 2.64) / 화이트(2025, FIP-80, ERA 2.87) / 듀브론트(2018, FIP-96, ERA 4.92)", "scouting_pros": "안정적 제구(예상 KBO BB% 7.8%) · 결정구 구위 우수(슬라이더 헛스윙률 51.2%) · 풍부한 구종(8%↑ 실전 구종 4개) · 이적료 부담 적은 즉시 협상 가능 자원", "scouting_cons": "선발 전환·이닝 리스크(미국 1.67이닝/선발, 평균 28구 · 대체선발/스윙맨)"}, {"realistic_rank": 7.0, "rank": 139, "mlbam_id": 660761, "name_en": "José Suarez", "hand_ko": "좌완", "debut_age": 29, "roster_tier": "FA·방출·비MLB", "current_org": "비MLB/윈터리그 (Navegantes del Magallanes) · KBO 2027 입단 (호세 수아레즈)", "pred_kbo_fip_minus": 83.3, "fip_minus_lo90": 58.0, "fip_minus_hi90": 108.6, "prob_kbo_above_avg": 0.861, "prob_kbo_ace": 0.544, "pred_kbo_k_pct": 0.227, "pred_kbo_bb_pct": 0.08, "fb_velo_kmh": 149.2, "ff_ivb_in": 16.5, "fb_spin_rpm": 2367, "ip_per_start": 2.5, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "⬆️ 상방 잠재(포심 하이IVB)", "kbo_signed_group": "KBO 2027 입단", "arsenal_summary": "포심 36%(149km) · 슬라이더 26%(132km) · 체인지업 24%(133km) · 싱커 10%(147km)", "kbo_comps": "화이트(2025, FIP-80, ERA 2.87) / 가라비토(2025, FIP-91, ERA 2.64) / 앤더슨(2023, FIP-92, ERA 3.76)", "scouting_pros": "고회전 직구(포심 2,367 RPM) · 우수한 수직 무브먼트(포심 IVB +16.5in, 하이존 공략 유리) · 결정구 구위 우수(체인지업 헛스윙률 36.8%) · 풍부한 구종(8%↑ 실전 구종 4개)", "scouting_cons": "선발 전환·이닝 리스크(미국 2.50이닝/선발, 평균 41구 · 대체선발/스윙맨)"}, {"realistic_rank": 7.0, "rank": 140, "mlbam_id": 687238, "name_en": "Trace Bright", "hand_ko": "우완", "debut_age": 26, "roster_tier": "마이너 계약(4A)", "current_org": "Baltimore Orioles · Norfolk Tides (Triple-A)", "pred_kbo_fip_minus": 83.3, "fip_minus_lo90": 57.7, "fip_minus_hi90": 108.8, "prob_kbo_above_avg": 0.859, "prob_kbo_ace": 0.545, "pred_kbo_k_pct": 0.248, "pred_kbo_bb_pct": 0.097, "fb_velo_kmh": 149.2, "ff_ivb_in": 17.7, "fb_spin_rpm": 2320, "ip_per_start": 4.73, "stamina_grade": "선발 적합 (미국 4.3~5.0)", "pi90_signal": "⬆️🔎 양면(하이IVB·26년 하락)", "kbo_signed_group": "미입단", "arsenal_summary": "포심 44%(149km) · 커터 25%(143km) · 커브 17%(126km) · 체인지업 11%(137km)", "kbo_comps": "로니(2022, FIP-147, ERA 5.89) / 라일리(2025, FIP-77, ERA 3.45) / 맥키니(2023, FIP-148, ERA 6.52)", "scouting_pros": "높은 탈삼진 능력(예상 KBO K% 24.8%) · 우수한 수직 무브먼트(포심 IVB +17.7in, 하이존 공략 유리) · 풍부한 구종(8%↑ 실전 구종 4개)", "scouting_cons": "후반 구속 저하 뚜렷(70구+ 직구 -2.2km/h) · 제구 불안(예상 KBO BB% 9.7%) · 피홈런 위험(미국 HR/9 1.36) · 최근 3년 MLB 등판 없음(마이너 표본 한정)"}, {"realistic_rank": 7.0, "rank": 141, "mlbam_id": 687830, "name_en": "Sawyer Gipson-Long", "hand_ko": "우완", "debut_age": 29, "roster_tier": "마이너 계약(4A)", "current_org": "Detroit Tigers · Toledo Mud Hens (Triple-A)", "pred_kbo_fip_minus": 83.3, "fip_minus_lo90": 58.0, "fip_minus_hi90": 108.6, "prob_kbo_above_avg": 0.862, "prob_kbo_ace": 0.544, "pred_kbo_k_pct": 0.229, "pred_kbo_bb_pct": 0.081, "fb_velo_kmh": 147.6, "ff_ivb_in": 13.0, "fb_spin_rpm": 2157, "ip_per_start": 4.15, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "🔎 참고 주의(26년 하락)", "kbo_signed_group": "미입단", "arsenal_summary": "포심 30%(148km) · 슬라이더 25%(131km) · 싱커 17%(146km) · 체인지업 16%(136km)", "kbo_comps": "모리만도(2022, FIP-72, ERA 1.67) / 데이비슨(2025, FIP-89, ERA 3.65) / 채드벨(2019, FIP-99, ERA 3.50)", "scouting_pros": "결정구 구위 우수(슬라이더 헛스윙률 46.3%) · 풍부한 구종(8%↑ 실전 구종 5개)", "scouting_cons": "선발 전환·이닝 리스크(미국 4.15이닝/선발, 평균 67구 · 대체선발/스윙맨) · 후반 구속 저하 뚜렷(70구+ 직구 -1.9km/h) · 피홈런 위험(미국 HR/9 1.37)"}, {"realistic_rank": 10.0, "rank": 148, "mlbam_id": 663362, "name_en": "Matt Waldron", "hand_ko": "우완", "debut_age": 30, "roster_tier": "마이너 계약(4A)", "current_org": "Washington Nationals · Washington Nationals (Major League Baseball)", "pred_kbo_fip_minus": 83.5, "fip_minus_lo90": 58.2, "fip_minus_hi90": 108.9, "prob_kbo_above_avg": 0.858, "prob_kbo_ace": 0.538, "pred_kbo_k_pct": 0.214, "pred_kbo_bb_pct": 0.07, "fb_velo_kmh": 148.2, "ff_ivb_in": 13.5, "fb_spin_rpm": 2054, "ip_per_start": 3.53, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "너클볼 26%(132km) · 포심 24%(148km) · 싱커 20%(148km) · 커터 16%(142km)", "kbo_comps": "라이트(2020, FIP-90, ERA 4.68) / 멩덴(2021, FIP-88, ERA 3.60) / 세든(2015, FIP-106, ERA 4.99)", "scouting_pros": "안정적 제구(예상 KBO BB% 7.0%) · 풍부한 구종(8%↑ 실전 구종 5개) · PCL 극단적 타고투저 극복(PCL 100%)", "scouting_cons": "선발 전환·이닝 리스크(미국 3.53이닝/선발, 평균 54구 · 대체선발/스윙맨)"}, {"realistic_rank": 11.0, "rank": 162, "mlbam_id": 677337, "name_en": "Pete Hansen", "hand_ko": "좌완", "debut_age": 26, "roster_tier": "마이너 계약(4A)", "current_org": "St. Louis Cardinals · Memphis Redbirds (Triple-A)", "pred_kbo_fip_minus": 84.1, "fip_minus_lo90": 58.8, "fip_minus_hi90": 109.5, "prob_kbo_above_avg": 0.848, "prob_kbo_ace": 0.522, "pred_kbo_k_pct": 0.215, "pred_kbo_bb_pct": 0.073, "fb_velo_kmh": 143.8, "ff_ivb_in": 12.6, "fb_spin_rpm": 2408, "ip_per_start": 4.03, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "포심 44%(144km) · 슬라이더 31%(129km) · 커브 16%(126km) · 체인지업 7%(137km)", "kbo_comps": "왕웨이중(2018, FIP-89, ERA 4.26) / 후라도(2023, FIP-75, ERA 2.65) / 켈리(2015, FIP-85, ERA 4.13)", "scouting_pros": "안정적 제구(예상 KBO BB% 7.3%) · 고회전 직구(포심 2,408 RPM) · 좌완 선발 희소성", "scouting_cons": "선발 전환·이닝 리스크(미국 4.03이닝/선발, 평균 67구 · 대체선발/스윙맨) · 직구 구속 열세(포심 평균 143.8km/h) · 최근 3년 MLB 등판 없음(마이너 표본 한정)"}, {"realistic_rank": 11.0, "rank": 165, "mlbam_id": 687721, "name_en": "Cameron Weston", "hand_ko": "우완", "debut_age": 26, "roster_tier": "마이너 계약(4A)", "current_org": "Miami Marlins · Miami Marlins (Major League Baseball)", "pred_kbo_fip_minus": 84.1, "fip_minus_lo90": 58.7, "fip_minus_hi90": 109.5, "prob_kbo_above_avg": 0.848, "prob_kbo_ace": 0.523, "pred_kbo_k_pct": 0.238, "pred_kbo_bb_pct": 0.091, "fb_velo_kmh": 147.7, "ff_ivb_in": 9.4, "fb_spin_rpm": 2171, "ip_per_start": 2.52, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "스위퍼 31%(124km) · 싱커 30%(148km) · 슬라이더 17%(134km) · 포크볼 16%(127km)", "kbo_comps": "로니(2022, FIP-147, ERA 5.89) / 알드레드(2024, FIP-78, ERA 4.53) / 발라조빅(2024, FIP-73, ERA 4.26)", "scouting_pros": "강한 암사이드 무브(싱커 HB +18.3in, 땅볼 유도 특화) · 결정구 구위 우수(포크볼 헛스윙률 42.9%) · 풍부한 구종(8%↑ 실전 구종 4개)", "scouting_cons": "선발 전환·이닝 리스크(미국 2.52이닝/선발, 평균 53구 · 대체선발/스윙맨)"}, {"realistic_rank": 13.0, "rank": 168, "mlbam_id": 672021, "name_en": "Eric Cerantola", "hand_ko": "우완", "debut_age": 27, "roster_tier": "마이너 계약(4A)", "current_org": "San Francisco Giants · Sacramento River Cats (Triple-A)", "pred_kbo_fip_minus": 84.3, "fip_minus_lo90": 58.4, "fip_minus_hi90": 110.2, "prob_kbo_above_avg": 0.841, "prob_kbo_ace": 0.518, "pred_kbo_k_pct": 0.254, "pred_kbo_bb_pct": 0.105, "fb_velo_kmh": 153.0, "ff_ivb_in": 15.9, "fb_spin_rpm": 2146, "ip_per_start": 0.33, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "슬라이더 49%(136km) · 포심 42%(153km) · 커터 9%(145km)", "kbo_comps": "라미레즈(2022, FIP-115, ERA 4.13) / 샘슨(2018, FIP-83, ERA 4.68) / 라일리(2025, FIP-77, ERA 3.45)", "scouting_pros": "높은 탈삼진 능력(예상 KBO K% 25.4%) · 강속구 보유(포심 평균 153.0km/h · 2,146 RPM) · 결정구 구위 우수(슬라이더 헛스윙률 51.4%) · PCL 극단적 타고투저 극복(PCL 45%)", "scouting_cons": "선발 전환·이닝 리스크(미국 0.33이닝/선발, 평균 27구 · 대체선발/스윙맨) · 제구 불안(예상 KBO BB% 10.5%)"}, {"realistic_rank": 14.0, "rank": 178, "mlbam_id": 663559, "name_en": "Bailey Falter", "hand_ko": "좌완", "debut_age": 30, "roster_tier": "마이너 계약(4A)", "current_org": "Los Angeles Angels · Salt Lake Bees (Triple-A)", "pred_kbo_fip_minus": 85.2, "fip_minus_lo90": 59.8, "fip_minus_hi90": 110.6, "prob_kbo_above_avg": 0.832, "prob_kbo_ace": 0.495, "pred_kbo_k_pct": 0.221, "pred_kbo_bb_pct": 0.081, "fb_velo_kmh": 148.6, "ff_ivb_in": 17.0, "fb_spin_rpm": 2073, "ip_per_start": 3.2, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "⬆️ 상방 잠재(포심 하이IVB)", "kbo_signed_group": "미입단", "arsenal_summary": "포심 53%(149km) · 슬라이더 24%(135km) · 스플리터 9%(138km) · 싱커 8%(148km)", "kbo_comps": "프리드릭(2019, FIP-86, ERA 2.75) / 멩덴(2021, FIP-88, ERA 3.60) / 수아레즈(2021, FIP-61, ERA 2.18)", "scouting_pros": "우수한 수직 무브먼트(포심 IVB +17.0in, 하이존 공략 유리) · 후반 구속 유지력 우수(70구+ Δ+1.7km/h) · 좌완 선발 희소성", "scouting_cons": "선발 전환·이닝 리스크(미국 3.20이닝/선발, 평균 59구 · 대체선발/스윙맨)"}, {"realistic_rank": 15.0, "rank": 180, "mlbam_id": 605154, "name_en": "John Brebbia", "hand_ko": "우완", "debut_age": 37, "roster_tier": "FA·방출·비MLB", "current_org": "FA (자유계약)", "pred_kbo_fip_minus": 85.3, "fip_minus_lo90": 59.1, "fip_minus_hi90": 111.5, "prob_kbo_above_avg": 0.822, "prob_kbo_ace": 0.492, "pred_kbo_k_pct": 0.208, "pred_kbo_bb_pct": 0.072, "fb_velo_kmh": 148.6, "ff_ivb_in": 17.3, "fb_spin_rpm": 2270, "ip_per_start": 1.5, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "⬆️ 상방 잠재(포심 하이IVB)", "kbo_signed_group": "미입단", "arsenal_summary": "포심 40%(149km) · 슬라이더 36%(136km) · 스위퍼 14%(127km) · 체인지업 5%(140km)", "kbo_comps": "놀린(2022, FIP-75, ERA 2.47) / 엘리아스(2023, FIP-98, ERA 3.70) / 윌커슨(2023, FIP-65, ERA 2.26)", "scouting_pros": "안정적 제구(예상 KBO BB% 7.2%) · 우수한 수직 무브먼트(포심 IVB +17.3in, 하이존 공략 유리) · 결정구 구위 우수(스위퍼 헛스윙률 46.4%) · 이적료 부담 적은 즉시 협상 가능 자원", "scouting_cons": "선발 전환·이닝 리스크(미국 1.50이닝/선발, 평균 29구 · 대체선발/스윙맨) · 피홈런 위험(미국 HR/9 1.50) · 나이·체력 부담(37세)"}, {"realistic_rank": 15.0, "rank": 181, "mlbam_id": 669145, "name_en": "Bruce Zimmermann", "hand_ko": "좌완", "debut_age": 32, "roster_tier": "마이너 계약(4A)", "current_org": "Colorado Rockies · Albuquerque Isotopes (Triple-A) · KBO 2026 입단 (한화 · 짐머맨)", "pred_kbo_fip_minus": 85.3, "fip_minus_lo90": 59.9, "fip_minus_hi90": 110.8, "prob_kbo_above_avg": 0.829, "prob_kbo_ace": 0.491, "pred_kbo_k_pct": 0.2, "pred_kbo_bb_pct": 0.065, "fb_velo_kmh": 144.6, "ff_ivb_in": 15.4, "fb_spin_rpm": 2434, "ip_per_start": 5.58, "stamina_grade": "이닝이터 (미국 5.0+)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "KBO 2026 입단", "arsenal_summary": "슬라이더 25%(133km) · 스플리터 21%(134km) · 포심 20%(145km) · 싱커 13%(143km)", "kbo_comps": "루친스키(2019, FIP-94, ERA 3.05) / 해커(2015, FIP-77, ERA 3.13) / 가뇽(2020, FIP-77, ERA 4.34)", "scouting_pros": "안정적 제구(예상 KBO BB% 6.5%) · 고회전 직구(포심 2,434 RPM) · 결정구 구위 우수(슬라이더 헛스윙률 39.8%) · 선발 이닝 소화력 우수(미국 5.58이닝/선발 · 평균 81구)", "scouting_cons": "직구 구속 열세(포심 평균 144.6km/h) · 나이·체력 부담(32세)"}, {"realistic_rank": 17.0, "rank": 185, "mlbam_id": 680232, "name_en": "Jackson Wolf", "hand_ko": "좌완", "debut_age": 28, "roster_tier": "마이너 계약(4A)", "current_org": "Detroit Tigers · Toledo Mud Hens (Triple-A)", "pred_kbo_fip_minus": 85.4, "fip_minus_lo90": 60.1, "fip_minus_hi90": 110.6, "prob_kbo_above_avg": 0.83, "prob_kbo_ace": 0.491, "pred_kbo_k_pct": 0.222, "pred_kbo_bb_pct": 0.083, "fb_velo_kmh": 144.8, "ff_ivb_in": 9.6, "fb_spin_rpm": 2191, "ip_per_start": 4.52, "stamina_grade": "선발 적합 (미국 4.3~5.0)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "포심 27%(145km) · 커터 21%(135km) · 싱커 19%(146km) · 슬라이더 11%(124km)", "kbo_comps": "라미레즈(2022, FIP-115, ERA 4.13) / 알드레드(2024, FIP-78, ERA 4.53) / 브랜든(2022, FIP-103, ERA 3.60)", "scouting_pros": "결정구 구위 우수(스위퍼 헛스윙률 49.4%) · 풍부한 구종(8%↑ 실전 구종 5개) · 좌완 선발 희소성 · PCL 극단적 타고투저 극복(PCL 61%)", "scouting_cons": "직구 구속 열세(포심 평균 144.8km/h) · 포심 수직 무브 평범(IVB +9.6in, 높은 존 장타 주의) · 최근 3년 MLB 등판 없음(마이너 표본 한정)"}, {"realistic_rank": 17.0, "rank": 186, "mlbam_id": 681810, "name_en": "Austin Warren", "hand_ko": "우완", "debut_age": 31, "roster_tier": "마이너 계약(4A)", "current_org": "New York Mets · New York Mets (Major League Baseball)", "pred_kbo_fip_minus": 85.4, "fip_minus_lo90": 59.9, "fip_minus_hi90": 110.9, "prob_kbo_above_avg": 0.827, "prob_kbo_ace": 0.49, "pred_kbo_k_pct": 0.224, "pred_kbo_bb_pct": 0.085, "fb_velo_kmh": 151.4, "ff_ivb_in": 14.7, "fb_spin_rpm": 2268, "ip_per_start": 1.0, "stamina_grade": "선발 전환·스윙맨 (미국 4.3↓)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단", "arsenal_summary": "스위퍼 46%(136km) · 싱커 30%(152km) · 포심 11%(152km) · 커브 6%(135km)", "kbo_comps": "화이트(2025, FIP-80, ERA 2.87) / 듀브론트(2018, FIP-96, ERA 4.92) / 스탁(2022, FIP-99, ERA 3.60)", "scouting_pros": "강속구 보유(싱커 평균 151.4km/h · 2,268 RPM) · 강한 암사이드 무브(싱커 HB +18.3in, 땅볼 유도 특화)", "scouting_cons": "선발 전환·이닝 리스크(미국 1.00이닝/선발, 평균 26구 · 대체선발/스윙맨)"}], "arsenal": [{"mlbam_id": 605154, "name_en": "John Brebbia", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.398, "avg_speed_kmh": 148.6, "ivb_in": 17.3, "hb_arm_in": 8.2, "avg_spin_rpm": 2270.0, "whiff_pct": 0.193}, {"mlbam_id": 605154, "name_en": "John Brebbia", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.374, "avg_speed_kmh": 135.9, "ivb_in": 5.5, "hb_arm_in": -6.8, "avg_spin_rpm": 2506.0, "whiff_pct": 0.233}, {"mlbam_id": 605154, "name_en": "John Brebbia", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.13, "avg_speed_kmh": 127.3, "ivb_in": 6.7, "hb_arm_in": -14.1, "avg_spin_rpm": 2502.0, "whiff_pct": 0.464}, {"mlbam_id": 605154, "name_en": "John Brebbia", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.052, "avg_speed_kmh": 140.0, "ivb_in": 8.1, "hb_arm_in": 14.9, "avg_spin_rpm": 1954.0, "whiff_pct": 0.182}, {"mlbam_id": 605154, "name_en": "John Brebbia", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.031, "avg_speed_kmh": 136.6, "ivb_in": 15.8, "hb_arm_in": -1.6, "avg_spin_rpm": 2416.0, "whiff_pct": 0.267}, {"mlbam_id": 605154, "name_en": "John Brebbia", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.015, "avg_speed_kmh": 147.6, "ivb_in": 13.4, "hb_arm_in": 14.5, "avg_spin_rpm": 2179.0, "whiff_pct": null}, {"mlbam_id": 660761, "name_en": "José Suarez", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.363, "avg_speed_kmh": 149.2, "ivb_in": 16.5, "hb_arm_in": 7.9, "avg_spin_rpm": 2367.0, "whiff_pct": 0.212}, {"mlbam_id": 660761, "name_en": "José Suarez", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.262, "avg_speed_kmh": 131.5, "ivb_in": -1.4, "hb_arm_in": -5.9, "avg_spin_rpm": 2838.0, "whiff_pct": 0.288}, {"mlbam_id": 660761, "name_en": "José Suarez", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.24, "avg_speed_kmh": 133.4, "ivb_in": 2.9, "hb_arm_in": 13.3, "avg_spin_rpm": 1605.0, "whiff_pct": 0.368}, {"mlbam_id": 660761, "name_en": "José Suarez", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.097, "avg_speed_kmh": 147.3, "ivb_in": 10.8, "hb_arm_in": 15.1, "avg_spin_rpm": 2195.0, "whiff_pct": 0.096}, {"mlbam_id": 660761, "name_en": "José Suarez", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.03, "avg_speed_kmh": 125.8, "ivb_in": 0.9, "hb_arm_in": -11.9, "avg_spin_rpm": 2838.0, "whiff_pct": null}, {"mlbam_id": 660761, "name_en": "José Suarez", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.007, "avg_speed_kmh": 140.9, "ivb_in": 11.0, "hb_arm_in": 0.8, "avg_spin_rpm": 2475.0, "whiff_pct": null}, {"mlbam_id": 660761, "name_en": "José Suarez", "pitch_type": "UN", "pitch_name_ko": "UN", "usage_pct": 0.001, "avg_speed_kmh": 75.6, "ivb_in": 14.9, "hb_arm_in": 3.5, "avg_spin_rpm": 961.0, "whiff_pct": null}, {"mlbam_id": 663362, "name_en": "Matt Waldron", "pitch_type": "KN", "pitch_name_ko": "너클볼", "usage_pct": 0.288, "avg_speed_kmh": 130.4, "ivb_in": -2.0, "hb_arm_in": 2.4, "avg_spin_rpm": 320.0, "whiff_pct": 0.201}, {"mlbam_id": 663362, "name_en": "Matt Waldron", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.2, "avg_speed_kmh": 148.2, "ivb_in": 13.5, "hb_arm_in": 8.0, "avg_spin_rpm": 2054.0, "whiff_pct": 0.206}, {"mlbam_id": 663362, "name_en": "Matt Waldron", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.191, "avg_speed_kmh": 141.7, "ivb_in": 7.8, "hb_arm_in": -2.2, "avg_spin_rpm": 2131.0, "whiff_pct": 0.216}, {"mlbam_id": 663362, "name_en": "Matt Waldron", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.175, "avg_speed_kmh": 147.4, "ivb_in": 8.6, "hb_arm_in": 15.1, "avg_spin_rpm": 2005.0, "whiff_pct": 0.154}, {"mlbam_id": 663362, "name_en": "Matt Waldron", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.145, "avg_speed_kmh": 130.1, "ivb_in": 4.0, "hb_arm_in": -13.0, "avg_spin_rpm": 2232.0, "whiff_pct": 0.105}, {"mlbam_id": 663559, "name_en": "Bailey Falter", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.532, "avg_speed_kmh": 148.6, "ivb_in": 17.0, "hb_arm_in": 4.6, "avg_spin_rpm": 2073.0, "whiff_pct": 0.204}, {"mlbam_id": 663559, "name_en": "Bailey Falter", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.241, "avg_speed_kmh": 135.1, "ivb_in": 4.0, "hb_arm_in": -4.6, "avg_spin_rpm": 2102.0, "whiff_pct": 0.315}, {"mlbam_id": 663559, "name_en": "Bailey Falter", "pitch_type": "FS", "pitch_name_ko": "스플리터", "usage_pct": 0.089, "avg_speed_kmh": 137.7, "ivb_in": 6.3, "hb_arm_in": 11.2, "avg_spin_rpm": 1413.0, "whiff_pct": 0.282}, {"mlbam_id": 663559, "name_en": "Bailey Falter", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.071, "avg_speed_kmh": 124.5, "ivb_in": -3.4, "hb_arm_in": -3.2, "avg_spin_rpm": 1893.0, "whiff_pct": 0.258}, {"mlbam_id": 663559, "name_en": "Bailey Falter", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.066, "avg_speed_kmh": 148.2, "ivb_in": 17.6, "hb_arm_in": 7.4, "avg_spin_rpm": 2018.0, "whiff_pct": 0.412}, {"mlbam_id": 669145, "name_en": "Bruce Zimmermann", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.246, "avg_speed_kmh": 133.2, "ivb_in": -2.8, "hb_arm_in": 0.9, "avg_spin_rpm": 2507.0, "whiff_pct": 0.398}, {"mlbam_id": 669145, "name_en": "Bruce Zimmermann", "pitch_type": "FS", "pitch_name_ko": "스플리터", "usage_pct": 0.205, "avg_speed_kmh": 133.7, "ivb_in": 2.4, "hb_arm_in": 11.7, "avg_spin_rpm": 1728.0, "whiff_pct": 0.359}, {"mlbam_id": 669145, "name_en": "Bruce Zimmermann", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.2, "avg_speed_kmh": 144.6, "ivb_in": 15.4, "hb_arm_in": 8.1, "avg_spin_rpm": 2434.0, "whiff_pct": 0.152}, {"mlbam_id": 669145, "name_en": "Bruce Zimmermann", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.137, "avg_speed_kmh": 143.4, "ivb_in": 6.8, "hb_arm_in": 14.9, "avg_spin_rpm": 2357.0, "whiff_pct": 0.183}, {"mlbam_id": 669145, "name_en": "Bruce Zimmermann", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.111, "avg_speed_kmh": 138.0, "ivb_in": 7.0, "hb_arm_in": 1.5, "avg_spin_rpm": 2382.0, "whiff_pct": 0.179}, {"mlbam_id": 669145, "name_en": "Bruce Zimmermann", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.101, "avg_speed_kmh": 128.6, "ivb_in": -7.3, "hb_arm_in": -7.4, "avg_spin_rpm": 2422.0, "whiff_pct": 0.333}, {"mlbam_id": 669145, "name_en": "Bruce Zimmermann", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.001, "avg_speed_kmh": 132.0, "ivb_in": -7.7, "hb_arm_in": -3.5, "avg_spin_rpm": 2812.0, "whiff_pct": null}, {"mlbam_id": 672021, "name_en": "Eric Cerantola", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.478, "avg_speed_kmh": 135.6, "ivb_in": -2.1, "hb_arm_in": -0.5, "avg_spin_rpm": 2452.0, "whiff_pct": 0.514}, {"mlbam_id": 672021, "name_en": "Eric Cerantola", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.415, "avg_speed_kmh": 153.0, "ivb_in": 15.9, "hb_arm_in": 7.1, "avg_spin_rpm": 2146.0, "whiff_pct": 0.172}, {"mlbam_id": 672021, "name_en": "Eric Cerantola", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.108, "avg_speed_kmh": 144.9, "ivb_in": 10.1, "hb_arm_in": -0.2, "avg_spin_rpm": 2211.0, "whiff_pct": 0.19}, {"mlbam_id": 675627, "name_en": "Michael Grove", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.361, "avg_speed_kmh": 135.6, "ivb_in": -1.6, "hb_arm_in": -4.7, "avg_spin_rpm": 2337.0, "whiff_pct": 0.512}, {"mlbam_id": 675627, "name_en": "Michael Grove", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.241, "avg_speed_kmh": 150.7, "ivb_in": 15.4, "hb_arm_in": 10.2, "avg_spin_rpm": 2255.0, "whiff_pct": 0.152}, {"mlbam_id": 675627, "name_en": "Michael Grove", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.18, "avg_speed_kmh": 145.2, "ivb_in": 12.5, "hb_arm_in": -3.8, "avg_spin_rpm": 2392.0, "whiff_pct": 0.167}, {"mlbam_id": 675627, "name_en": "Michael Grove", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.167, "avg_speed_kmh": 151.3, "ivb_in": 17.6, "hb_arm_in": 3.2, "avg_spin_rpm": 2304.0, "whiff_pct": 0.067}, {"mlbam_id": 675627, "name_en": "Michael Grove", "pitch_type": "KC", "pitch_name_ko": "너클커브", "usage_pct": 0.051, "avg_speed_kmh": 123.8, "ivb_in": -14.4, "hb_arm_in": -9.9, "avg_spin_rpm": 2487.0, "whiff_pct": 0.333}, {"mlbam_id": 677337, "name_en": "Pete Hansen", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.441, "avg_speed_kmh": 143.8, "ivb_in": 12.6, "hb_arm_in": -1.6, "avg_spin_rpm": 2408.0, "whiff_pct": 0.148}, {"mlbam_id": 677337, "name_en": "Pete Hansen", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.312, "avg_speed_kmh": 129.2, "ivb_in": -2.8, "hb_arm_in": -9.6, "avg_spin_rpm": 2598.0, "whiff_pct": 0.35}, {"mlbam_id": 677337, "name_en": "Pete Hansen", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.157, "avg_speed_kmh": 125.6, "ivb_in": -10.2, "hb_arm_in": -6.1, "avg_spin_rpm": 2649.0, "whiff_pct": 0.254}, {"mlbam_id": 677337, "name_en": "Pete Hansen", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.071, "avg_speed_kmh": 136.9, "ivb_in": 9.2, "hb_arm_in": 6.9, "avg_spin_rpm": 2095.0, "whiff_pct": 0.305}, {"mlbam_id": 677337, "name_en": "Pete Hansen", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.02, "avg_speed_kmh": 144.4, "ivb_in": 13.2, "hb_arm_in": 9.8, "avg_spin_rpm": 2386.0, "whiff_pct": 0.158}, {"mlbam_id": 680232, "name_en": "Jackson Wolf", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.274, "avg_speed_kmh": 144.8, "ivb_in": 9.6, "hb_arm_in": 8.8, "avg_spin_rpm": 2191.0, "whiff_pct": 0.2}, {"mlbam_id": 680232, "name_en": "Jackson Wolf", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.209, "avg_speed_kmh": 134.7, "ivb_in": 5.7, "hb_arm_in": -3.0, "avg_spin_rpm": 2302.0, "whiff_pct": 0.238}, {"mlbam_id": 680232, "name_en": "Jackson Wolf", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.187, "avg_speed_kmh": 145.7, "ivb_in": 4.3, "hb_arm_in": 15.1, "avg_spin_rpm": 2194.0, "whiff_pct": 0.103}, {"mlbam_id": 680232, "name_en": "Jackson Wolf", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.109, "avg_speed_kmh": 123.6, "ivb_in": 0.3, "hb_arm_in": -9.9, "avg_spin_rpm": 2360.0, "whiff_pct": 0.356}, {"mlbam_id": 680232, "name_en": "Jackson Wolf", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.094, "avg_speed_kmh": 126.7, "ivb_in": 4.6, "hb_arm_in": -9.2, "avg_spin_rpm": 2433.0, "whiff_pct": 0.494}, {"mlbam_id": 680232, "name_en": "Jackson Wolf", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.074, "avg_speed_kmh": 122.0, "ivb_in": -1.4, "hb_arm_in": -11.3, "avg_spin_rpm": 2402.0, "whiff_pct": 0.4}, {"mlbam_id": 680232, "name_en": "Jackson Wolf", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.053, "avg_speed_kmh": 138.6, "ivb_in": 0.9, "hb_arm_in": 14.4, "avg_spin_rpm": 1888.0, "whiff_pct": 0.351}, {"mlbam_id": 680573, "name_en": "Simeon Woods Richardson", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.446, "avg_speed_kmh": 148.7, "ivb_in": 18.0, "hb_arm_in": 5.1, "avg_spin_rpm": 2196.0, "whiff_pct": 0.186}, {"mlbam_id": 680573, "name_en": "Simeon Woods Richardson", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.255, "avg_speed_kmh": 136.8, "ivb_in": 4.7, "hb_arm_in": -4.0, "avg_spin_rpm": 2252.0, "whiff_pct": 0.238}, {"mlbam_id": 680573, "name_en": "Simeon Woods Richardson", "pitch_type": "FS", "pitch_name_ko": "스플리터", "usage_pct": 0.207, "avg_speed_kmh": 139.6, "ivb_in": 6.8, "hb_arm_in": 10.8, "avg_spin_rpm": 1102.0, "whiff_pct": 0.212}, {"mlbam_id": 680573, "name_en": "Simeon Woods Richardson", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.092, "avg_speed_kmh": 123.8, "ivb_in": -12.7, "hb_arm_in": -6.6, "avg_spin_rpm": 2570.0, "whiff_pct": 0.212}, {"mlbam_id": 680573, "name_en": "Simeon Woods Richardson", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.001, "avg_speed_kmh": 147.6, "ivb_in": 18.0, "hb_arm_in": 10.6, "avg_spin_rpm": 2164.0, "whiff_pct": null}, {"mlbam_id": 681810, "name_en": "Austin Warren", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.456, "avg_speed_kmh": 136.5, "ivb_in": -1.3, "hb_arm_in": -15.3, "avg_spin_rpm": 2754.0, "whiff_pct": 0.288}, {"mlbam_id": 681810, "name_en": "Austin Warren", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.286, "avg_speed_kmh": 151.4, "ivb_in": 6.2, "hb_arm_in": 18.3, "avg_spin_rpm": 2268.0, "whiff_pct": 0.121}, {"mlbam_id": 681810, "name_en": "Austin Warren", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.148, "avg_speed_kmh": 151.3, "ivb_in": 14.7, "hb_arm_in": 11.6, "avg_spin_rpm": 2388.0, "whiff_pct": 0.493}, {"mlbam_id": 681810, "name_en": "Austin Warren", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.066, "avg_speed_kmh": 135.4, "ivb_in": -7.4, "hb_arm_in": -9.2, "avg_spin_rpm": 2751.0, "whiff_pct": 0.205}, {"mlbam_id": 681810, "name_en": "Austin Warren", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.027, "avg_speed_kmh": 140.0, "ivb_in": 0.7, "hb_arm_in": 16.5, "avg_spin_rpm": 1839.0, "whiff_pct": 0.294}, {"mlbam_id": 681810, "name_en": "Austin Warren", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.016, "avg_speed_kmh": 143.0, "ivb_in": 6.0, "hb_arm_in": 0.0, "avg_spin_rpm": 2479.0, "whiff_pct": null}, {"mlbam_id": 686844, "name_en": "Ben Wereski", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.332, "avg_speed_kmh": 146.9, "ivb_in": 14.7, "hb_arm_in": 11.3, "avg_spin_rpm": 2269.0, "whiff_pct": 0.143}, {"mlbam_id": 686844, "name_en": "Ben Wereski", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.209, "avg_speed_kmh": 139.4, "ivb_in": 7.7, "hb_arm_in": -3.0, "avg_spin_rpm": 2328.0, "whiff_pct": 0.278}, {"mlbam_id": 686844, "name_en": "Ben Wereski", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.132, "avg_speed_kmh": 135.7, "ivb_in": 4.9, "hb_arm_in": -5.5, "avg_spin_rpm": 2244.0, "whiff_pct": 0.362}, {"mlbam_id": 686844, "name_en": "Ben Wereski", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.125, "avg_speed_kmh": 146.7, "ivb_in": 14.5, "hb_arm_in": 12.1, "avg_spin_rpm": 2233.0, "whiff_pct": 0.216}, {"mlbam_id": 686844, "name_en": "Ben Wereski", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.101, "avg_speed_kmh": 129.1, "ivb_in": 0.8, "hb_arm_in": -13.8, "avg_spin_rpm": 2471.0, "whiff_pct": 0.324}, {"mlbam_id": 686844, "name_en": "Ben Wereski", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.1, "avg_speed_kmh": 135.3, "ivb_in": 6.4, "hb_arm_in": 8.5, "avg_spin_rpm": 1344.0, "whiff_pct": 0.324}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.445, "avg_speed_kmh": 149.2, "ivb_in": 17.7, "hb_arm_in": 8.5, "avg_spin_rpm": 2320.0, "whiff_pct": 0.166}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.247, "avg_speed_kmh": 143.1, "ivb_in": 9.6, "hb_arm_in": -3.7, "avg_spin_rpm": 2417.0, "whiff_pct": 0.26}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.167, "avg_speed_kmh": 126.5, "ivb_in": -13.2, "hb_arm_in": -11.1, "avg_spin_rpm": 2893.0, "whiff_pct": 0.3}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.113, "avg_speed_kmh": 136.9, "ivb_in": 7.7, "hb_arm_in": 12.2, "avg_spin_rpm": 1387.0, "whiff_pct": 0.343}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "FO", "pitch_name_ko": "포크볼", "usage_pct": 0.023, "avg_speed_kmh": 136.7, "ivb_in": 3.9, "hb_arm_in": 6.6, "avg_spin_rpm": 1054.0, "whiff_pct": 0.188}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "FS", "pitch_name_ko": "스플리터", "usage_pct": 0.002, "avg_speed_kmh": 136.8, "ivb_in": 4.8, "hb_arm_in": 10.6, "avg_spin_rpm": 659.0, "whiff_pct": null}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.002, "avg_speed_kmh": 136.6, "ivb_in": 0.9, "hb_arm_in": -3.1, "avg_spin_rpm": 2158.0, "whiff_pct": null}, {"mlbam_id": 687238, "name_en": "Trace Bright", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.001, "avg_speed_kmh": 145.2, "ivb_in": 13.3, "hb_arm_in": 14.6, "avg_spin_rpm": 1974.0, "whiff_pct": null}, {"mlbam_id": 687721, "name_en": "Cameron Weston", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.311, "avg_speed_kmh": 124.0, "ivb_in": 3.0, "hb_arm_in": -13.9, "avg_spin_rpm": 2322.0, "whiff_pct": 0.395}, {"mlbam_id": 687721, "name_en": "Cameron Weston", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.298, "avg_speed_kmh": 147.7, "ivb_in": 2.7, "hb_arm_in": 18.3, "avg_spin_rpm": 2171.0, "whiff_pct": 0.164}, {"mlbam_id": 687721, "name_en": "Cameron Weston", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.173, "avg_speed_kmh": 134.1, "ivb_in": 4.1, "hb_arm_in": -2.6, "avg_spin_rpm": 2267.0, "whiff_pct": 0.145}, {"mlbam_id": 687721, "name_en": "Cameron Weston", "pitch_type": "FO", "pitch_name_ko": "포크볼", "usage_pct": 0.158, "avg_speed_kmh": 127.1, "ivb_in": -3.2, "hb_arm_in": 7.4, "avg_spin_rpm": 818.0, "whiff_pct": 0.429}, {"mlbam_id": 687721, "name_en": "Cameron Weston", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.059, "avg_speed_kmh": 131.1, "ivb_in": -1.5, "hb_arm_in": 19.4, "avg_spin_rpm": 2346.0, "whiff_pct": 0.571}, {"mlbam_id": 687721, "name_en": "Cameron Weston", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.001, "avg_speed_kmh": 147.6, "ivb_in": 9.4, "hb_arm_in": 12.5, "avg_spin_rpm": 2152.0, "whiff_pct": null}, {"mlbam_id": 687762, "name_en": "Blake Wehunt", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.487, "avg_speed_kmh": 150.6, "ivb_in": 9.4, "hb_arm_in": 16.3, "avg_spin_rpm": 2203.0, "whiff_pct": 0.15}, {"mlbam_id": 687762, "name_en": "Blake Wehunt", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.148, "avg_speed_kmh": 135.7, "ivb_in": 2.6, "hb_arm_in": 16.1, "avg_spin_rpm": 2022.0, "whiff_pct": 0.326}, {"mlbam_id": 687762, "name_en": "Blake Wehunt", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.118, "avg_speed_kmh": 130.3, "ivb_in": -8.5, "hb_arm_in": -12.2, "avg_spin_rpm": 2292.0, "whiff_pct": 0.167}, {"mlbam_id": 687762, "name_en": "Blake Wehunt", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.101, "avg_speed_kmh": 141.5, "ivb_in": 4.1, "hb_arm_in": -0.3, "avg_spin_rpm": 2253.0, "whiff_pct": 0.147}, {"mlbam_id": 687762, "name_en": "Blake Wehunt", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.092, "avg_speed_kmh": 133.8, "ivb_in": -2.7, "hb_arm_in": -12.4, "avg_spin_rpm": 2346.0, "whiff_pct": 0.385}, {"mlbam_id": 687762, "name_en": "Blake Wehunt", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.051, "avg_speed_kmh": 151.1, "ivb_in": 12.4, "hb_arm_in": 14.6, "avg_spin_rpm": 2272.0, "whiff_pct": null}, {"mlbam_id": 687762, "name_en": "Blake Wehunt", "pitch_type": "FS", "pitch_name_ko": "스플리터", "usage_pct": 0.004, "avg_speed_kmh": 132.9, "ivb_in": 2.9, "hb_arm_in": 8.8, "avg_spin_rpm": 724.0, "whiff_pct": null}, {"mlbam_id": 687830, "name_en": "Sawyer Gipson-Long", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.3, "avg_speed_kmh": 147.6, "ivb_in": 13.0, "hb_arm_in": 10.6, "avg_spin_rpm": 2157.0, "whiff_pct": 0.112}, {"mlbam_id": 687830, "name_en": "Sawyer Gipson-Long", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.256, "avg_speed_kmh": 131.2, "ivb_in": -1.8, "hb_arm_in": -7.6, "avg_spin_rpm": 2535.0, "whiff_pct": 0.463}, {"mlbam_id": 687830, "name_en": "Sawyer Gipson-Long", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.173, "avg_speed_kmh": 146.4, "ivb_in": 5.0, "hb_arm_in": 15.0, "avg_spin_rpm": 2111.0, "whiff_pct": 0.134}, {"mlbam_id": 687830, "name_en": "Sawyer Gipson-Long", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.156, "avg_speed_kmh": 135.5, "ivb_in": 0.8, "hb_arm_in": 13.3, "avg_spin_rpm": 1357.0, "whiff_pct": 0.428}, {"mlbam_id": 687830, "name_en": "Sawyer Gipson-Long", "pitch_type": "FC", "pitch_name_ko": "커터", "usage_pct": 0.116, "avg_speed_kmh": 139.7, "ivb_in": 7.9, "hb_arm_in": -2.5, "avg_spin_rpm": 2440.0, "whiff_pct": 0.219}, {"mlbam_id": 694312, "name_en": "Logan Workman", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.454, "avg_speed_kmh": 150.2, "ivb_in": 16.1, "hb_arm_in": 10.4, "avg_spin_rpm": 2249.0, "whiff_pct": 0.232}, {"mlbam_id": 694312, "name_en": "Logan Workman", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.333, "avg_speed_kmh": 139.7, "ivb_in": 4.7, "hb_arm_in": -4.5, "avg_spin_rpm": 2372.0, "whiff_pct": 0.293}, {"mlbam_id": 694312, "name_en": "Logan Workman", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.213, "avg_speed_kmh": 134.7, "ivb_in": 8.2, "hb_arm_in": 16.8, "avg_spin_rpm": 2211.0, "whiff_pct": 0.323}, {"mlbam_id": 694312, "name_en": "Logan Workman", "pitch_type": "FS", "pitch_name_ko": "스플리터", "usage_pct": 0.001, "avg_speed_kmh": 139.5, "ivb_in": 7.8, "hb_arm_in": 10.0, "avg_spin_rpm": 1124.0, "whiff_pct": null}, {"mlbam_id": 805990, "name_en": "Grant Kipp", "pitch_type": "FF", "pitch_name_ko": "포심", "usage_pct": 0.336, "avg_speed_kmh": 148.8, "ivb_in": 11.3, "hb_arm_in": 5.1, "avg_spin_rpm": 2417.0, "whiff_pct": 0.289}, {"mlbam_id": 805990, "name_en": "Grant Kipp", "pitch_type": "CU", "pitch_name_ko": "커브", "usage_pct": 0.269, "avg_speed_kmh": 129.2, "ivb_in": -7.3, "hb_arm_in": -15.4, "avg_spin_rpm": 2759.0, "whiff_pct": 0.257}, {"mlbam_id": 805990, "name_en": "Grant Kipp", "pitch_type": "SL", "pitch_name_ko": "슬라이더", "usage_pct": 0.215, "avg_speed_kmh": 141.1, "ivb_in": 4.1, "hb_arm_in": -2.4, "avg_spin_rpm": 2502.0, "whiff_pct": 0.25}, {"mlbam_id": 805990, "name_en": "Grant Kipp", "pitch_type": "SI", "pitch_name_ko": "싱커", "usage_pct": 0.098, "avg_speed_kmh": 145.6, "ivb_in": 6.4, "hb_arm_in": 14.1, "avg_spin_rpm": 2158.0, "whiff_pct": 0.185}, {"mlbam_id": 805990, "name_en": "Grant Kipp", "pitch_type": "ST", "pitch_name_ko": "스위퍼", "usage_pct": 0.045, "avg_speed_kmh": 128.5, "ivb_in": -5.3, "hb_arm_in": -17.4, "avg_spin_rpm": 2864.0, "whiff_pct": null}, {"mlbam_id": 805990, "name_en": "Grant Kipp", "pitch_type": "CH", "pitch_name_ko": "체인지업", "usage_pct": 0.037, "avg_speed_kmh": 140.6, "ivb_in": 3.7, "hb_arm_in": 13.6, "avg_spin_rpm": 1829.0, "whiff_pct": null}], "batters": [{"realistic_rank": 1.0, "mlbam_id": 689196, "name_en": "Owen Ayers", "hand_ko": "스위치", "debut_age": 26, "primary_pos": "C", "pos_group": "포수 (C)", "roster_tier": "마이너 계약(4A)", "current_org": "Chicago Cubs · Iowa Cubs (Triple-A)", "pre_ops_plus": 133.9, "pred_kbo_k_pct": 0.182, "pred_kbo_bb_pct": 0.114, "prob_k_under22": 0.815, "avg_ev_kmh": 141.6, "hard_hit_pct": 0.4, "barrel_pct": 0.046, "pull_pct": 0.346, "cent_pct": 0.277, "oppo_pct": 0.377, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 2.0, "mlbam_id": 621550, "name_en": "Patrick Wisdom", "hand_ko": "우타", "debut_age": 35, "primary_pos": "3B", "pos_group": "3루수 (3B)", "roster_tier": "FA·방출·비MLB", "current_org": "비소속/FA", "pre_ops_plus": 132.6, "pred_kbo_k_pct": 0.255, "pred_kbo_bb_pct": 0.089, "prob_k_under22": 0.213, "avg_ev_kmh": 149.0, "hard_hit_pct": 0.512, "barrel_pct": 0.196, "pull_pct": 0.439, "cent_pct": 0.289, "oppo_pct": 0.272, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "🔎 강타·상승 참고(EV·추세)", "kbo_signed_group": "미입단"}, {"realistic_rank": 3.0, "mlbam_id": 678173, "name_en": "David McCabe", "hand_ko": "스위치", "debut_age": 27, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "마이너 계약(4A)", "current_org": "Atlanta Braves · Gwinnett Stripers (Triple-A)", "pre_ops_plus": 130.0, "pred_kbo_k_pct": 0.188, "pred_kbo_bb_pct": 0.103, "prob_k_under22": 0.771, "avg_ev_kmh": 146.3, "hard_hit_pct": 0.471, "barrel_pct": 0.103, "pull_pct": 0.373, "cent_pct": 0.343, "oppo_pct": 0.284, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "🔎⚠️ 양면(강타·AA소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 4.0, "mlbam_id": 694359, "name_en": "Niko Kavadas", "hand_ko": "좌타", "debut_age": 28, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "마이너 계약(4A)", "current_org": "Los Angeles Angels · Salt Lake Bees (Triple-A)", "pre_ops_plus": 129.2, "pred_kbo_k_pct": 0.258, "pred_kbo_bb_pct": 0.116, "prob_k_under22": 0.189, "avg_ev_kmh": 143.9, "hard_hit_pct": 0.426, "barrel_pct": 0.11, "pull_pct": 0.458, "cent_pct": 0.29, "oppo_pct": 0.252, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "🔎 강타·상승 참고(EV·추세)", "kbo_signed_group": "미입단"}, {"realistic_rank": 5.0, "mlbam_id": 693459, "name_en": "Kyler Fedko", "hand_ko": "우타", "debut_age": 27, "primary_pos": "CF", "pos_group": "중견수 (CF)", "roster_tier": "마이너 계약(4A)", "current_org": "Pittsburgh Pirates · Indianapolis Indians (Triple-A)", "pre_ops_plus": 128.3, "pred_kbo_k_pct": 0.176, "pred_kbo_bb_pct": 0.103, "prob_k_under22": 0.848, "avg_ev_kmh": 142.6, "hard_hit_pct": 0.418, "barrel_pct": 0.096, "pull_pct": 0.462, "cent_pct": 0.341, "oppo_pct": 0.197, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "🔎⚠️ 양면(강타·AA소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 6.0, "mlbam_id": 542208, "name_en": "Carlos Pérez", "hand_ko": "우타", "debut_age": 36, "primary_pos": "C", "pos_group": "포수 (C)", "roster_tier": "마이너 계약(4A)", "current_org": "Athletics · Las Vegas Aviators (Triple-A)", "pre_ops_plus": 128.2, "pred_kbo_k_pct": 0.158, "pred_kbo_bb_pct": 0.092, "prob_k_under22": 0.913, "avg_ev_kmh": 136.7, "hard_hit_pct": 0.309, "barrel_pct": 0.046, "pull_pct": 0.57, "cent_pct": 0.238, "oppo_pct": 0.192, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 7.0, "mlbam_id": 663662, "name_en": "Daz Cameron", "hand_ko": "우타", "debut_age": 30, "primary_pos": "CF", "pos_group": "중견수 (CF)", "roster_tier": "FA·방출·비MLB", "current_org": "KBO 2026 입단 (두산 · 카메론)", "pre_ops_plus": 127.5, "pred_kbo_k_pct": 0.188, "pred_kbo_bb_pct": 0.095, "prob_k_under22": 0.778, "avg_ev_kmh": 141.3, "hard_hit_pct": 0.423, "barrel_pct": 0.058, "pull_pct": 0.356, "cent_pct": 0.327, "oppo_pct": 0.317, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "KBO 2026 입단"}, {"realistic_rank": 8.0, "mlbam_id": 689531, "name_en": "Brett Squires", "hand_ko": "좌타", "debut_age": 27, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "마이너 계약(4A)", "current_org": "Kansas City Royals · Omaha Storm Chasers (Triple-A)", "pre_ops_plus": 127.3, "pred_kbo_k_pct": 0.207, "pred_kbo_bb_pct": 0.091, "prob_k_under22": 0.618, "avg_ev_kmh": 142.9, "hard_hit_pct": 0.427, "barrel_pct": 0.116, "pull_pct": 0.461, "cent_pct": 0.258, "oppo_pct": 0.281, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 9.0, "mlbam_id": 622569, "name_en": "Pablo Reyes", "hand_ko": "우타", "debut_age": 33, "primary_pos": "3B", "pos_group": "3루수 (3B)", "roster_tier": "FA·방출·비MLB", "current_org": "비MLB/윈터리그 (Gigantes del Cibao)", "pre_ops_plus": 125.6, "pred_kbo_k_pct": 0.135, "pred_kbo_bb_pct": 0.098, "prob_k_under22": 0.975, "avg_ev_kmh": 135.4, "hard_hit_pct": 0.357, "barrel_pct": 0.033, "pull_pct": 0.411, "cent_pct": 0.345, "oppo_pct": 0.243, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 9.0, "mlbam_id": 681400, "name_en": "Danny Serretti", "hand_ko": "스위치", "debut_age": 27, "primary_pos": "2B", "pos_group": "센터 내야 (2B/SS)", "roster_tier": "마이너 계약(4A)", "current_org": "Boston Red Sox · Portland Sea Dogs (Double-A)", "pre_ops_plus": 125.6, "pred_kbo_k_pct": 0.174, "pred_kbo_bb_pct": 0.116, "prob_k_under22": 0.863, "avg_ev_kmh": 137.6, "hard_hit_pct": 0.314, "barrel_pct": 0.058, "pull_pct": 0.407, "cent_pct": 0.302, "oppo_pct": 0.291, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 11.0, "mlbam_id": 805704, "name_en": "Keaton Anthony", "hand_ko": "우타", "debut_age": 26, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "마이너 계약(4A)", "current_org": "Philadelphia Phillies · Lehigh Valley IronPigs (Triple-A)", "pre_ops_plus": 124.5, "pred_kbo_k_pct": 0.141, "pred_kbo_bb_pct": 0.089, "prob_k_under22": 0.966, "avg_ev_kmh": 141.5, "hard_hit_pct": 0.386, "barrel_pct": 0.076, "pull_pct": 0.375, "cent_pct": 0.359, "oppo_pct": 0.267, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 12.0, "mlbam_id": 680636, "name_en": "Ramon Mendoza", "hand_ko": "우타", "debut_age": 26, "primary_pos": "3B", "pos_group": "3루수 (3B)", "roster_tier": "마이너 계약(4A)", "current_org": "St. Louis Cardinals · Memphis Redbirds (Triple-A)", "pre_ops_plus": 123.0, "pred_kbo_k_pct": 0.152, "pred_kbo_bb_pct": 0.101, "prob_k_under22": 0.944, "avg_ev_kmh": 137.5, "hard_hit_pct": 0.288, "barrel_pct": 0.038, "pull_pct": 0.383, "cent_pct": 0.313, "oppo_pct": 0.304, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 13.0, "mlbam_id": 669256, "name_en": "Nick Solak", "hand_ko": "우타", "debut_age": 32, "primary_pos": "RF", "pos_group": "코너 외야 (LF/RF)", "roster_tier": "FA·방출·비MLB", "current_org": "비MLB/윈터리그 (Naranjeros de Hermosillo)", "pre_ops_plus": 122.5, "pred_kbo_k_pct": 0.122, "pred_kbo_bb_pct": 0.084, "prob_k_under22": 0.988, "avg_ev_kmh": 139.4, "hard_hit_pct": 0.34, "barrel_pct": 0.04, "pull_pct": 0.404, "cent_pct": 0.283, "oppo_pct": 0.313, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 14.0, "mlbam_id": 693306, "name_en": "Aaron Sabato", "hand_ko": "우타", "debut_age": 28, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "FA·방출·비MLB", "current_org": "FA (자유계약)", "pre_ops_plus": 121.7, "pred_kbo_k_pct": 0.221, "pred_kbo_bb_pct": 0.086, "prob_k_under22": 0.491, "avg_ev_kmh": 144.1, "hard_hit_pct": 0.416, "barrel_pct": 0.086, "pull_pct": 0.521, "cent_pct": 0.264, "oppo_pct": 0.215, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "🔎 강타·상승 참고(EV·추세)", "kbo_signed_group": "미입단"}, {"realistic_rank": 15.0, "mlbam_id": 670242, "name_en": "Matt Wallner", "hand_ko": "좌타", "debut_age": 29, "primary_pos": "RF", "pos_group": "코너 외야 (LF/RF)", "roster_tier": "FA·방출·비MLB", "current_org": "FA (자유계약)", "pre_ops_plus": 119.9, "pred_kbo_k_pct": 0.24, "pred_kbo_bb_pct": 0.098, "prob_k_under22": 0.321, "avg_ev_kmh": 142.4, "hard_hit_pct": 0.405, "barrel_pct": 0.086, "pull_pct": 0.535, "cent_pct": 0.246, "oppo_pct": 0.219, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 16.0, "mlbam_id": 656976, "name_en": "Pavin Smith", "hand_ko": "좌타", "debut_age": 31, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "마이너 계약(4A)", "current_org": "Cincinnati Reds · Louisville Bats (Triple-A)", "pre_ops_plus": 118.9, "pred_kbo_k_pct": 0.197, "pred_kbo_bb_pct": 0.113, "prob_k_under22": 0.708, "avg_ev_kmh": 141.9, "hard_hit_pct": 0.404, "barrel_pct": 0.048, "pull_pct": 0.479, "cent_pct": 0.261, "oppo_pct": 0.261, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 17.0, "mlbam_id": 682988, "name_en": "Tyler Locklear", "hand_ko": "우타", "debut_age": 26, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "FA·방출·비MLB", "current_org": "방출 (FA)", "pre_ops_plus": 118.7, "pred_kbo_k_pct": 0.191, "pred_kbo_bb_pct": 0.096, "prob_k_under22": 0.753, "avg_ev_kmh": 142.8, "hard_hit_pct": 0.434, "barrel_pct": 0.083, "pull_pct": 0.36, "cent_pct": 0.294, "oppo_pct": 0.346, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 18.0, "mlbam_id": 670276, "name_en": "Cal Stevenson", "hand_ko": "좌타", "debut_age": 30, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "마이너 계약(4A)", "current_org": "San Diego Padres · El Paso Chihuahuas (Triple-A)", "pre_ops_plus": 118.0, "pred_kbo_k_pct": 0.187, "pred_kbo_bb_pct": 0.124, "prob_k_under22": 0.783, "avg_ev_kmh": 141.3, "hard_hit_pct": 0.391, "barrel_pct": 0.056, "pull_pct": 0.486, "cent_pct": 0.296, "oppo_pct": 0.218, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "🔎 강타·상승 참고(EV·추세)", "kbo_signed_group": "미입단"}, {"realistic_rank": 18.0, "mlbam_id": 657675, "name_en": "Rudy Martin Jr.", "hand_ko": "좌타", "debut_age": 31, "primary_pos": "LF", "pos_group": "코너 외야 (LF/RF)", "roster_tier": "마이너 계약(4A)", "current_org": "Toronto Blue Jays · Buffalo Bisons (Triple-A)", "pre_ops_plus": 118.0, "pred_kbo_k_pct": 0.177, "pred_kbo_bb_pct": 0.106, "prob_k_under22": 0.841, "avg_ev_kmh": 138.3, "hard_hit_pct": 0.443, "barrel_pct": 0.019, "pull_pct": 0.34, "cent_pct": 0.321, "oppo_pct": 0.34, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 20.0, "mlbam_id": 671284, "name_en": "Tim Elko", "hand_ko": "우타", "debut_age": 28, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "FA·방출·비MLB", "current_org": "FA (자유계약)", "pre_ops_plus": 117.2, "pred_kbo_k_pct": 0.262, "pred_kbo_bb_pct": 0.084, "prob_k_under22": 0.168, "avg_ev_kmh": 146.6, "hard_hit_pct": 0.5, "barrel_pct": 0.125, "pull_pct": 0.5, "cent_pct": 0.344, "oppo_pct": 0.156, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "🔎 강타·상승 참고(EV·추세)", "kbo_signed_group": "미입단"}, {"realistic_rank": 21.0, "mlbam_id": 687799, "name_en": "Cade Marlowe", "hand_ko": "좌타", "debut_age": 30, "primary_pos": "CF", "pos_group": "중견수 (CF)", "roster_tier": "마이너 계약(4A)", "current_org": "Colorado Rockies · Albuquerque Isotopes (Triple-A)", "pre_ops_plus": 116.9, "pred_kbo_k_pct": 0.214, "pred_kbo_bb_pct": 0.095, "prob_k_under22": 0.561, "avg_ev_kmh": 136.5, "hard_hit_pct": 0.294, "barrel_pct": 0.037, "pull_pct": 0.451, "cent_pct": 0.327, "oppo_pct": 0.223, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "🔎 강타·상승 참고(EV·추세)", "kbo_signed_group": "미입단"}, {"realistic_rank": 22.0, "mlbam_id": 671286, "name_en": "Johnathan Rodríguez", "hand_ko": "우타", "debut_age": 27, "primary_pos": "RF", "pos_group": "코너 외야 (LF/RF)", "roster_tier": "마이너 계약(4A)", "current_org": "Philadelphia Phillies · Lehigh Valley IronPigs (Triple-A)", "pre_ops_plus": 116.8, "pred_kbo_k_pct": 0.196, "pred_kbo_bb_pct": 0.102, "prob_k_under22": 0.719, "avg_ev_kmh": 148.3, "hard_hit_pct": 0.477, "barrel_pct": 0.072, "pull_pct": 0.344, "cent_pct": 0.294, "oppo_pct": 0.362, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 23.0, "mlbam_id": 641820, "name_en": "Trey Mancini", "hand_ko": "우타", "debut_age": 35, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "FA·방출·비MLB", "current_org": "비소속/FA", "pre_ops_plus": 116.7, "pred_kbo_k_pct": 0.199, "pred_kbo_bb_pct": 0.09, "prob_k_under22": 0.685, "avg_ev_kmh": 144.0, "hard_hit_pct": 0.404, "barrel_pct": 0.079, "pull_pct": 0.517, "cent_pct": 0.291, "oppo_pct": 0.192, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 24.0, "mlbam_id": 683610, "name_en": "Leandro Pineda", "hand_ko": "좌타", "debut_age": 25, "primary_pos": "RF", "pos_group": "코너 외야 (LF/RF)", "roster_tier": "FA·방출·비MLB", "current_org": "비MLB/윈터리그 (Navegantes del Magallanes)", "pre_ops_plus": 116.6, "pred_kbo_k_pct": 0.152, "pred_kbo_bb_pct": 0.1, "prob_k_under22": 0.942, "avg_ev_kmh": 144.5, "hard_hit_pct": 0.419, "barrel_pct": 0.111, "pull_pct": 0.59, "cent_pct": 0.214, "oppo_pct": 0.197, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 25.0, "mlbam_id": 668800, "name_en": "Andrew Knizner", "hand_ko": "우타", "debut_age": 32, "primary_pos": "C", "pos_group": "포수 (C)", "roster_tier": "FA·방출·비MLB", "current_org": "FA (자유계약)", "pre_ops_plus": 116.4, "pred_kbo_k_pct": 0.135, "pred_kbo_bb_pct": 0.092, "prob_k_under22": 0.976, "avg_ev_kmh": 144.7, "hard_hit_pct": 0.439, "barrel_pct": 0.059, "pull_pct": 0.425, "cent_pct": 0.348, "oppo_pct": 0.226, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "🔎 강타·상승 참고(EV·추세)", "kbo_signed_group": "미입단"}, {"realistic_rank": 26.0, "mlbam_id": 687724, "name_en": "Jake Holton", "hand_ko": "우타", "debut_age": 29, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "FA·방출·비MLB", "current_org": "비소속/FA", "pre_ops_plus": 115.8, "pred_kbo_k_pct": 0.186, "pred_kbo_bb_pct": 0.105, "prob_k_under22": 0.79, "avg_ev_kmh": 139.7, "hard_hit_pct": 0.342, "barrel_pct": 0.052, "pull_pct": 0.415, "cent_pct": 0.285, "oppo_pct": 0.301, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 27.0, "mlbam_id": 822966, "name_en": "John Taylor", "hand_ko": "좌타", "debut_age": 26, "primary_pos": "2B", "pos_group": "센터 내야 (2B/SS)", "roster_tier": "마이너 계약(4A)", "current_org": "Texas Rangers · Round Rock Express (Triple-A)", "pre_ops_plus": 115.5, "pred_kbo_k_pct": 0.18, "pred_kbo_bb_pct": 0.116, "prob_k_under22": 0.827, "avg_ev_kmh": 139.7, "hard_hit_pct": 0.355, "barrel_pct": 0.035, "pull_pct": 0.403, "cent_pct": 0.273, "oppo_pct": 0.325, "spray_type": "밀어치기·스프레이형 (Oppo)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 28.0, "mlbam_id": 814436, "name_en": "Ryan Galanie", "hand_ko": "우타", "debut_age": 27, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "마이너 계약(4A)", "current_org": "Chicago White Sox · Charlotte Knights (Triple-A)", "pre_ops_plus": 115.4, "pred_kbo_k_pct": 0.164, "pred_kbo_bb_pct": 0.083, "prob_k_under22": 0.908, "avg_ev_kmh": 138.9, "hard_hit_pct": 0.322, "barrel_pct": 0.067, "pull_pct": 0.496, "cent_pct": 0.245, "oppo_pct": 0.259, "spray_type": "당겨치기형 (Pull)", "pi90_signal": "⚠️ 표본·레벨 주의(AA·소표본)", "kbo_signed_group": "미입단"}, {"realistic_rank": 29.0, "mlbam_id": 656413, "name_en": "Stuart Fairchild", "hand_ko": "우타", "debut_age": 31, "primary_pos": "CF", "pos_group": "중견수 (CF)", "roster_tier": "FA·방출·비MLB", "current_org": "FA (자유계약)", "pre_ops_plus": 114.1, "pred_kbo_k_pct": 0.187, "pred_kbo_bb_pct": 0.099, "prob_k_under22": 0.786, "avg_ev_kmh": 135.3, "hard_hit_pct": 0.357, "barrel_pct": 0.081, "pull_pct": 0.459, "cent_pct": 0.3, "oppo_pct": 0.241, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}, {"realistic_rank": 30.0, "mlbam_id": 669899, "name_en": "Ryan Ward", "hand_ko": "좌타", "debut_age": 29, "primary_pos": "1B", "pos_group": "1루수 (1B)", "roster_tier": "FA·방출·비MLB", "current_org": "방출 (FA)", "pre_ops_plus": 112.7, "pred_kbo_k_pct": 0.176, "pred_kbo_bb_pct": 0.098, "prob_k_under22": 0.854, "avg_ev_kmh": 145.9, "hard_hit_pct": 0.427, "barrel_pct": 0.075, "pull_pct": 0.435, "cent_pct": 0.31, "oppo_pct": 0.255, "spray_type": "전방향 스프레이형 (Balanced)", "pi90_signal": "✅ 구간 안정", "kbo_signed_group": "미입단"}], "env": [{"season": 2019, "league_group": "IL", "lg_ops": 0.7875, "lg_era": 4.903}, {"season": 2021, "league_group": "IL", "lg_ops": 0.7454, "lg_era": 4.539}, {"season": 2022, "league_group": "IL", "lg_ops": 0.7514, "lg_era": 4.676}, {"season": 2023, "league_group": "IL", "lg_ops": 0.7938, "lg_era": 5.179}, {"season": 2024, "league_group": "IL", "lg_ops": 0.7641, "lg_era": 4.866}, {"season": 2025, "league_group": "IL", "lg_ops": 0.7511, "lg_era": 4.671}, {"season": 2026, "league_group": "IL", "lg_ops": 0.7596, "lg_era": 4.845}, {"season": 2019, "league_group": "KBO", "lg_ops": 0.7216, "lg_era": 4.168}, {"season": 2020, "league_group": "KBO", "lg_ops": 0.758, "lg_era": 4.75}, {"season": 2021, "league_group": "KBO", "lg_ops": 0.7295, "lg_era": 4.443}, {"season": 2022, "league_group": "KBO", "lg_ops": 0.7125, "lg_era": 4.069}, {"season": 2023, "league_group": "KBO", "lg_ops": 0.7123, "lg_era": 4.14}, {"season": 2024, "league_group": "KBO", "lg_ops": 0.7717, "lg_era": 4.929}, {"season": 2025, "league_group": "KBO", "lg_ops": 0.7272, "lg_era": 4.323}, {"season": 2019, "league_group": "MLB", "lg_ops": 0.7575, "lg_era": 4.504}, {"season": 2020, "league_group": "MLB", "lg_ops": 0.7395, "lg_era": 4.453}, {"season": 2021, "league_group": "MLB", "lg_ops": 0.7279, "lg_era": 4.265}, {"season": 2022, "league_group": "MLB", "lg_ops": 0.7064, "lg_era": 3.968}, {"season": 2023, "league_group": "MLB", "lg_ops": 0.7343, "lg_era": 4.332}, {"season": 2024, "league_group": "MLB", "lg_ops": 0.7113, "lg_era": 4.079}, {"season": 2025, "league_group": "MLB", "lg_ops": 0.719, "lg_era": 4.158}, {"season": 2026, "league_group": "MLB", "lg_ops": 0.7189, "lg_era": 4.178}, {"season": 2019, "league_group": "PCL", "lg_ops": 0.8322, "lg_era": 5.477}, {"season": 2021, "league_group": "PCL", "lg_ops": 0.8061, "lg_era": 5.361}, {"season": 2022, "league_group": "PCL", "lg_ops": 0.8015, "lg_era": 5.328}, {"season": 2023, "league_group": "PCL", "lg_ops": 0.8234, "lg_era": 5.697}, {"season": 2024, "league_group": "PCL", "lg_ops": 0.7971, "lg_era": 5.201}, {"season": 2025, "league_group": "PCL", "lg_ops": 0.8003, "lg_era": 5.43}, {"season": 2026, "league_group": "PCL", "lg_ops": 0.7922, "lg_era": 5.295}], "val26_pit": [{"player_name_ko": "로드리게스", "name_en": "Elvin Rodríguez", "team_name": "롯데", "ip": 159.6667, "pred_kbo_fip_minus": 91.2, "fip_minus": 93.2, "fip_lo90": 65.8, "fip_hi90": 116.5, "fip_in90": true, "pcl_share": 0.5017}, {"player_name_ko": "화이트", "name_en": "Owen White", "team_name": "한화", "ip": 138.0, "pred_kbo_fip_minus": 93.1, "fip_minus": 85.0, "fip_lo90": 67.7, "fip_hi90": 118.5, "fip_in90": true, "pcl_share": 0.6513}, {"player_name_ko": "테일러", "name_en": "Curtis Taylor", "team_name": "NC", "ip": 124.3333, "pred_kbo_fip_minus": 88.2, "fip_minus": 99.2, "fip_lo90": 62.9, "fip_hi90": 113.5, "fip_in90": true, "pcl_share": 0.0}, {"player_name_ko": "사우어", "name_en": "Matt Sauer", "team_name": "KT", "ip": 101.3333, "pred_kbo_fip_minus": 87.0, "fip_minus": 107.9, "fip_lo90": 61.8, "fip_hi90": 112.2, "fip_in90": true, "pcl_share": 0.9091}, {"player_name_ko": "아빌라", "name_en": "Pedro Avila", "team_name": "SSG", "ip": 93.6667, "pred_kbo_fip_minus": 87.0, "fip_minus": 57.5, "fip_lo90": 61.6, "fip_hi90": 112.4, "fip_in90": false, "pcl_share": 1.0}, {"player_name_ko": "오러클린", "name_en": "Jack O'Loughlin", "team_name": "삼성", "ip": 83.3333, "pred_kbo_fip_minus": 95.9, "fip_minus": 95.2, "fip_lo90": 70.5, "fip_hi90": 121.3, "fip_in90": true, "pcl_share": 0.5698}, {"player_name_ko": "베니지아노", "name_en": "Anthony Veneziano", "team_name": "SSG", "ip": 79.6667, "pred_kbo_fip_minus": 92.2, "fip_minus": 121.9, "fip_lo90": 67.0, "fip_hi90": 117.5, "fip_in90": false, "pcl_share": 0.0}, {"player_name_ko": "페덱", "name_en": "Chris Paddack", "team_name": "삼성", "ip": 76.3333, "pred_kbo_fip_minus": 80.6, "fip_minus": 65.2, "fip_lo90": 55.0, "fip_hi90": 106.2, "fip_in90": true, "pcl_share": 0.0}, {"player_name_ko": "에르난데스", "name_en": "Wilkel Hernandez", "team_name": "한화", "ip": 71.3333, "pred_kbo_fip_minus": 89.1, "fip_minus": 106.5, "fip_lo90": 63.8, "fip_hi90": 114.4, "fip_in90": true, "pcl_share": 0.0}, {"player_name_ko": "보쉴리", "name_en": "Caleb Boushley", "team_name": "KT", "ip": 62.6667, "pred_kbo_fip_minus": 90.2, "fip_minus": 67.9, "fip_lo90": 64.9, "fip_hi90": 115.5, "fip_in90": true, "pcl_share": 0.0}, {"player_name_ko": "카라스코", "name_en": "Carlos Carrasco", "team_name": "LG", "ip": 60.0, "pred_kbo_fip_minus": 85.2, "fip_minus": 71.8, "fip_lo90": 58.7, "fip_hi90": 111.7, "fip_in90": true, "pcl_share": 0.0}, {"player_name_ko": "대니엘", "name_en": "Davis Daniel", "team_name": "KT", "ip": 55.0, "pred_kbo_fip_minus": 86.9, "fip_minus": 56.2, "fip_lo90": 61.7, "fip_hi90": 112.1, "fip_in90": false, "pcl_share": 0.5464}, {"player_name_ko": "해치", "name_en": "Thomas Hatch", "team_name": "SSG", "ip": 40.3333, "pred_kbo_fip_minus": 89.1, "fip_minus": 90.8, "fip_lo90": 63.8, "fip_hi90": 114.3, "fip_in90": true, "pcl_share": 0.0}], "val26_bat": [{"player_name_ko": "힐리어드", "name_en": "Sam Hilliard", "team_name": "KT", "pa": 639, "ops": 0.967, "ops_plus": 154.7, "pre_ops_plus": 125.8, "pred_kbo_k_pct": 0.239, "act_k_pct": 0.274, "k_in90": true}, {"player_name_ko": "카스트로", "name_en": "Harold Castro", "team_name": "KIA", "pa": 431, "ops": 0.928, "ops_plus": 144.6, "pre_ops_plus": 121.7, "pred_kbo_k_pct": 0.16, "act_k_pct": 0.146, "k_in90": true}, {"player_name_ko": "카메론", "name_en": "Daz Cameron", "team_name": "두산", "pa": 314, "ops": 0.833, "ops_plus": 121.0, "pre_ops_plus": 119.5, "pred_kbo_k_pct": 0.189, "act_k_pct": 0.169, "k_in90": true}, {"player_name_ko": "히우라", "name_en": "Keston Hiura", "team_name": "키움", "pa": 313, "ops": 0.811, "ops_plus": 115.1, "pre_ops_plus": 121.4, "pred_kbo_k_pct": 0.237, "act_k_pct": 0.297, "k_in90": true}, {"player_name_ko": "블레인", "name_en": "Blaine Crim", "team_name": "NC", "pa": 264, "ops": 0.75, "ops_plus": 98.9, "pre_ops_plus": 112.6, "pred_kbo_k_pct": 0.166, "act_k_pct": 0.239, "k_in90": false}, {"player_name_ko": "세베리노", "name_en": "Yunior Severino", "team_name": "두산", "pa": 176, "ops": 0.874, "ops_plus": 132.0, "pre_ops_plus": 107.2, "pred_kbo_k_pct": 0.24, "act_k_pct": 0.233, "k_in90": true}, {"player_name_ko": "브룩스", "name_en": "Trenton Brooks", "team_name": "키움", "pa": 161, "ops": 0.545, "ops_plus": 46.7, "pre_ops_plus": 112.5, "pred_kbo_k_pct": 0.142, "act_k_pct": 0.149, "k_in90": true}, {"player_name_ko": "데일", "name_en": "Jarryd Dale", "team_name": "KIA", "pa": 135, "ops": 0.644, "ops_plus": 72.9, "pre_ops_plus": 36.0, "pred_kbo_k_pct": 0.234, "act_k_pct": 0.104, "k_in90": false}], "pi90": [{"role": "투수", "signal_rule": "포심 IVB ≥ 16.0in (상방)", "sample_period": "2024~2026 (n=33)", "n_flag": 14, "flag_outcome": "K% 24.6% (+3.7%p) · FIP- 79.3 (-9.2)", "rest_outcome": "K% 21.5% (+1.2%p) · FIP- 86.5 (-3.4)", "p_value": 0.033, "verdict": "채택 (상방 신호)"}, {"role": "투수", "signal_rule": "동일레벨 직전연도 FIP- 하락 (≥110 or ≥100·Δ+15)", "sample_period": "2019~2026 (n=100)", "n_flag": 26, "flag_outcome": "FIP- 91.9 (잔차 +1.4 · 하방이탈 11.5%)", "rest_outcome": "FIP- 86.2 (잔차 -3.5 · 하방이탈 5.4%)", "p_value": 0.434, "verdict": "참고 주의 (방향성 일치·비유의)"}, {"role": "투수", "signal_rule": "미국 HR/9 ≥ 1.35 (하방 경보 후보)", "sample_period": "2019~2026 (n=100)", "n_flag": 40, "flag_outcome": "FIP- 86.9 (잔차 -1.4 · 하방이탈 7.5%)", "rest_outcome": "FIP- 88.2 (잔차 -2.8 · 하방이탈 6.7%)", "p_value": 0.749, "verdict": "기각 (신호 없음 · 보드 제거)"}, {"role": "타자", "signal_rule": "AA 비중 ≥ 50% 또는 총 PA < 300 (표본 주의)", "sample_period": "2019~2026 (n=54)", "n_flag": 4, "flag_outcome": "OPS+ 94.7 · K%잔차 -3.0%p", "rest_outcome": "OPS+ 118.6 · K%잔차 -0.5%p", "p_value": 0.066, "verdict": "경계 주의 유지 (p=0.066)"}, {"role": "타자", "signal_rule": "동일레벨 직전연도 OPS+ ≥ 125 & Δ ≥ +10 (상승)", "sample_period": "2019~2026 (n=54)", "n_flag": 10, "flag_outcome": "OPS+ 127.5 · K%잔차 +0.6%p", "rest_outcome": "OPS+ 114.4 · K%잔차 -1.0%p", "p_value": 0.242, "verdict": "참고 표시 (방향성 일치·비유의)"}, {"role": "타자", "signal_rule": "MLB 콜업 30PA+ & K% ≥ 32% (고삼진 경보 후보)", "sample_period": "2019~2026 (n=54)", "n_flag": 13, "flag_outcome": "OPS+ 118.4 · K%잔차 +0.0%p", "rest_outcome": "OPS+ 116.4 · K%잔차 -0.9%p", "p_value": 0.935, "verdict": "기각 (신호 없음 · 보드 제거)"}, {"role": "타자", "signal_rule": "동일레벨 직전연도 OPS+ 하락 (≤95 or ≤105·Δ−15)", "sample_period": "2019~2026 (n=54)", "n_flag": 14, "flag_outcome": "OPS+ 124.4 · K%잔차 -3.6%p", "rest_outcome": "OPS+ 114.2 · K%잔차 +0.4%p", "p_value": 0.319, "verdict": "기각 (역방향 평균회귀 · 보드 제거)"}]};
+
+const PITCH_COLORS = {
+  "포심": "#b91c1c", "싱커": "#d97706", "커터": "#9333ea",
+  "슬라이더": "#1d4ed8", "스위퍼": "#0284c7", "커브": "#0f766e",
+  "체인지업": "#15803d", "스플리터": "#4d7c0f", "너클커브": "#0d9488"
+};
+const LEAGUE_COLORS = { "PCL": "#d97706", "IL": "#1d4ed8", "KBO": "#0f766e", "MLB": "#64748b" };
+
+let selectedPitcherId = DATA.pitchers[0]?.mlbam_id ?? null;
+
+function pct(v) { return v == null ? "-" : (v * 100).toFixed(1) + "%"; }
+function num(v, d=1) { return v == null ? "-" : Number(v).toFixed(d); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+
+function filteredPitchers() {
+  const tier = document.getElementById("pTierFilter").value;
+  const hand = document.getElementById("pHandFilter").value;
+  const sig = document.getElementById("pSigFilter").value;
+  return DATA.pitchers.filter(p => {
+    if (tier !== "ALL" && p.roster_tier !== tier) return false;
+    if (hand !== "ALL" && p.hand_ko !== hand) return false;
+    if (sig !== "ALL" && !(p.pi90_signal || "").includes(sig)) return false;
+    return true;
+  });
+}
+
+function renderD1() {
+  const list = filteredPitchers();
+  if (list.length && !list.some(p => p.mlbam_id === selectedPitcherId)) {
+    selectedPitcherId = list[0].mlbam_id;
+  }
+  const avgFip = list.length ? list.reduce((a,b) => a + b.pred_kbo_fip_minus, 0) / list.length : 0;
+  const avgVelo = list.length ? list.reduce((a,b) => a + (b.fb_velo_kmh || 0), 0) / list.length : 0;
+  const upCnt = list.filter(p => (p.pi90_signal || "").includes("상방 잠재")).length;
+  document.getElementById("pKpis").innerHTML = `
+    <div class="kpi"><div class="k-label">현실적 투수 후보 (FA·4A)</div><div class="k-val">${DATA.counts.pit_real}명</div><div class="k-sub">전체 435명 중 · FA/방출 ${DATA.counts.pit_fa}명</div></div>
+    <div class="kpi"><div class="k-label">필터 Top 목록 평균 FIP-</div><div class="k-val">${list.length ? avgFip.toFixed(1) : "-"}</div><div class="k-sub">표시 ${list.length}명 (낮을수록 우수)</div></div>
+    <div class="kpi"><div class="k-label">평균 직구 구속</div><div class="k-val">${list.length ? avgVelo.toFixed(1) + " km/h" : "-"}</div><div class="k-sub">2026 AAA·MLB 트래킹</div></div>
+    <div class="kpi"><div class="k-label">포심 하이IVB 상방 신호</div><div class="k-val">${upCnt}명</div><div class="k-sub">IVB ≥ 16in 검증 그룹</div></div>
+  `;
+
+  // P2 Ranking Dumbbell Chart SVG
+  const rowH = 26, topM = 24, botM = 28, leftM = 192, rightM = 86;
+  const W = 710, H = Math.max(160, topM + botM + list.length * rowH);
+  const xMin = 40, xMax = 120;
+  const sx = v => leftM + ((v - xMin) / (xMax - xMin)) * (W - leftM - rightM);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2027 투수 예상 FIP- 90% 구간 차트">`;
+  [50, 70, 85, 100, 115].forEach(t => {
+    const x = sx(t);
+    const dash = t === 85 ? 'stroke="#0f766e" stroke-dasharray="4 3"' : t === 100 ? 'stroke="#64748b" stroke-dasharray="4 3"' : 'stroke="#e5ecf4"';
+    svg += `<line x1="${x}" y1="${topM - 6}" x2="${x}" y2="${H - botM}" ${dash} stroke-width="1" />`;
+    svg += `<text x="${x}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#52627a">${t}${t===85?'(에이스)':t===100?'(평균)':''}</text>`;
+  });
+  list.forEach((p, idx) => {
+    const y = topM + idx * rowH + rowH / 2;
+    const isSel = p.mlbam_id === selectedPitcherId;
+    const col = isSel ? "#b45309" : (p.roster_tier === "FA·방출·비MLB" ? "#0f766e" : "#1d4ed8");
+    const bg = isSel ? "#fef3c7" : (idx % 2 === 0 ? "#ffffff" : "#f8fafc");
+    svg += `<g class="p-row" data-id="${p.mlbam_id}" style="cursor:pointer">`;
+    svg += `<rect x="0" y="${y - rowH/2}" width="${W}" height="${rowH}" fill="${bg}" />`;
+    svg += `<text x="${leftM - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" font-weight="${isSel?700:500}" fill="#10243e">#${Math.round(p.realistic_rank)} ${esc(p.name_en)}</text>`;
+    svg += `<line x1="${sx(p.fip_minus_lo90)}" y1="${y}" x2="${sx(p.fip_minus_hi90)}" y2="${y}" stroke="${col}" stroke-width="${isSel?3.5:2.2}" stroke-opacity="0.55" />`;
+    svg += `<circle cx="${sx(p.pred_kbo_fip_minus)}" cy="${y}" r="${isSel?6:4.5}" fill="${col}" />`;
+    svg += `<text x="${sx(p.fip_minus_hi90) + 6}" y="${y + 4}" font-size="10.5" fill="#334155">${p.pred_kbo_fip_minus.toFixed(1)} (${pct(p.prob_kbo_above_avg)})</text>`;
+    svg += `</g>`;
+  });
+  svg += `</svg>`;
+  const rWrap = document.getElementById("pRankingSvg");
+  rWrap.innerHTML = svg;
+  rWrap.querySelectorAll(".p-row").forEach(el => {
+    el.addEventListener("click", () => {
+      selectedPitcherId = Number(el.dataset.id);
+      renderD1();
+    });
+  });
+
+  renderPitcherDetail(list.find(p => p.mlbam_id === selectedPitcherId) || list[0]);
+}
+
+function renderPitcherDetail(p) {
+  if (!p) {
+    document.getElementById("pArsenalSvg").innerHTML = `<p style="color:#52627a">조건에 맞는 투수가 없습니다.</p>`;
+    document.getElementById("pArsenalTbl").innerHTML = "";
+    document.getElementById("pDetailMeta").innerHTML = "";
+    return;
+  }
+  const pitches = DATA.arsenal.filter(a => a.mlbam_id === p.mlbam_id).sort((a,b) => b.usage_pct - a.usage_pct);
+  document.getElementById("arsTitle").textContent = `P3. ${p.name_en} 구종 무브먼트 맵 (HB vs IVB)`;
+  document.getElementById("pDetailBadge").textContent = `${p.hand_ko} · ${Math.round(p.debut_age)}세 · ${p.roster_tier}`;
+
+  const W = 480, H = 260, padL = 44, padR = 20, padT = 18, padB = 34;
+  const sx = v => padL + ((v + 22) / 44) * (W - padL - padR);
+  const sy = v => padT + ((24 - v) / 42) * (H - padT - padB);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(p.name_en)} 구종 무브먼트 맵">`;
+  svg += `<rect x="${padL}" y="${padT}" width="${W - padL - padR}" height="${H - padT - padB}" fill="#fafcff" stroke="#d8e1ec" />`;
+  svg += `<line x1="${sx(0)}" y1="${padT}" x2="${sx(0)}" y2="${H-padB}" stroke="#94a3b8" stroke-dasharray="3 3" />`;
+  svg += `<line x1="${padL}" y1="${sy(0)}" x2="${W-padR}" y2="${sy(0)}" stroke="#94a3b8" stroke-dasharray="3 3" />`;
+  svg += `<line x1="${padL}" y1="${sy(16)}" x2="${W-padR}" y2="${sy(16)}" stroke="#d97706" stroke-dasharray="4 3" stroke-width="1.3" />`;
+  svg += `<text x="${W-padR-4}" y="${sy(16)-4}" text-anchor="end" font-size="9.5" fill="#b45309">포심 IVB 16in</text>`;
+  [-20,-10,0,10,20].forEach(x => svg += `<text x="${sx(x)}" y="${H-16}" text-anchor="middle" font-size="9.5" fill="#52627a">${x}</text>`);
+  [-15,-5,5,15,24].forEach(y => svg += `<text x="${padL-6}" y="${sy(y)+3}" text-anchor="end" font-size="9.5" fill="#52627a">${y}</text>`);
+  svg += `<text x="${(padL+W-padR)/2}" y="${H-3}" text-anchor="middle" font-size="10" fill="#52627a">수평 무브먼트 HB (in, 팔쪽 +)</text>`;
+
+  const placedLabels = [];
+  pitches.forEach(pt => {
+    const cx = sx(Math.max(-21, Math.min(21, pt.hb_arm_in)));
+    const cy = sy(Math.max(-17, Math.min(23, pt.ivb_in)));
+    const r = Math.max(5, Math.min(18, 4 + pt.usage_pct * 26));
+    const col = PITCH_COLORS[pt.pitch_name_ko] || "#334155";
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.78" stroke="#ffffff" stroke-width="1.5" />`;
+    if (pt.usage_pct >= 0.03) {
+      let lx = cx, ly = cy - r - 4;
+      let anchor = "middle";
+      if (lx > W - padR - 44) { anchor = "end"; lx = Math.min(W - padR - 4, cx + r); }
+      if (lx < padL + 44) { anchor = "start"; lx = Math.max(padL + 4, cx - r); }
+      for (const prev of placedLabels) {
+        if (Math.abs(lx - prev.x) < 72 && Math.abs(ly - prev.y) < 14) {
+          ly = cy + r + 12;
+        }
+      }
+      placedLabels.push({x: lx, y: ly});
+      svg += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="10" font-weight="600" fill="#10243e">${esc(pt.pitch_name_ko)} ${num(pt.avg_speed_kmh,0)}km</text>`;
+    }
+  });
+  svg += `</svg>`;
+  document.getElementById("pArsenalSvg").innerHTML = svg;
+
+  document.getElementById("pArsenalTbl").innerHTML = `
+    <table>
+      <thead><tr><th>구종</th><th class="num">구사율</th><th class="num">구속(km/h)</th><th class="num">RPM</th><th class="num">IVB</th><th class="num">HB</th><th class="num">Whiff%</th></tr></thead>
+      <tbody>${pitches.map(pt => `
+        <tr>
+          <td>${esc(pt.pitch_name_ko)}</td>
+          <td class="num">${pct(pt.usage_pct)}</td>
+          <td class="num">${num(pt.avg_speed_kmh,1)}</td>
+          <td class="num">${pt.avg_spin_rpm ? Math.round(pt.avg_spin_rpm) : "-"}</td>
+          <td class="num">${num(pt.ivb_in,1)}</td>
+          <td class="num">${num(pt.hb_arm_in,1)}</td>
+          <td class="num">${pct(pt.whiff_pct)}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`;
+  document.getElementById("pDetailMeta").innerHTML = `
+    <div><strong>예상 FIP- [90% 구간]</strong>${num(p.pred_kbo_fip_minus,1)} [${num(p.fip_minus_lo90,0)}~${num(p.fip_minus_hi90,0)}]</div>
+    <div><strong>90% 이탈 신호</strong>${esc(p.pi90_signal)}</div>
+    <div class="full"><strong>강점</strong>${esc(p.scouting_pros)}</div>
+    <div class="full"><strong>유사 KBO 외인</strong>${esc(p.kbo_comps)}</div>`;
+}
+
+function renderD2() {
+  const tier = document.getElementById("bTierFilter").value;
+  const pos = document.getElementById("bPosFilter").value;
+  const list = DATA.batters.filter(b => {
+    if (tier !== "ALL" && b.roster_tier !== tier) return false;
+    if (pos !== "ALL" && b.pos_group !== pos) return false;
+    return true;
+  });
+  const avgK = list.length ? list.reduce((a,b) => a + b.pred_kbo_k_pct, 0) / list.length : 0;
+  const avgEv = list.length ? list.reduce((a,b) => a + (b.avg_ev_kmh || 0), 0) / list.length : 0;
+  const avgOps = list.length ? list.reduce((a,b) => a + b.pre_ops_plus, 0) / list.length : 0;
+  document.getElementById("bKpis").innerHTML = `
+    <div class="kpi"><div class="k-label">현실적 타자 후보 (FA·4A)</div><div class="k-val">${DATA.counts.bat_real}명</div><div class="k-sub">전체 642명 중 · FA/방출 ${DATA.counts.bat_fa}명</div></div>
+    <div class="kpi"><div class="k-label">필터 상위 평균 보정 OPS+</div><div class="k-val">${list.length ? avgOps.toFixed(1) : "-"}</div><div class="k-sub">표시 ${list.length}명</div></div>
+    <div class="kpi"><div class="k-label">평균 예상 KBO K%</div><div class="k-val">${list.length ? pct(avgK) : "-"}</div><div class="k-sub">낮을수록 안정 컨택</div></div>
+    <div class="kpi"><div class="k-label">평균 타구속도</div><div class="k-val">${list.length ? avgEv.toFixed(1) + " km/h" : "-"}</div><div class="k-sub">2026 AAA·MLB 트래킹</div></div>`;
+
+  // B1 Quadrant SVG (Reversed X = K%, Y = BB%)
+  const W = 540, H = 280, pL = 46, pR = 20, pT = 18, pB = 36;
+  const sx = k => pL + ((0.30 - k) / 0.20) * (W - pL - pR);
+  const sy = bb => pT + ((0.16 - bb) / 0.12) * (H - pT - pB);
+  const posCol = {"1루수 (1B)":"#1d4ed8","코너 외야 (LF/RF)":"#0f766e","중견수 (CF)":"#d97706","내야 (2B/3B/SS)":"#7c3aed"};
+
+  let svg1 = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="타자 K% vs BB% 사분면">`;
+  svg1 += `<rect x="${pL}" y="${pT}" width="${W-pL-pR}" height="${H-pT-pB}" fill="#fafcff" stroke="#d8e1ec"/>`;
+  svg1 += `<rect x="${sx(0.22)}" y="${pT}" width="${W-pR-sx(0.22)}" height="${sy(0.09)-pT}" fill="#dcfce7" fill-opacity="0.35"/>`;
+  svg1 += `<line x1="${sx(0.22)}" y1="${pT}" x2="${sx(0.22)}" y2="${H-pB}" stroke="#64748b" stroke-dasharray="4 3"/>`;
+  svg1 += `<line x1="${pL}" y1="${sy(0.09)}" x2="${W-pR}" y2="${sy(0.09)}" stroke="#64748b" stroke-dasharray="4 3"/>`;
+  svg1 += `<text x="${W-pR-6}" y="${pT+14}" text-anchor="end" font-size="10" font-weight="600" fill="#166534">핵심 타깃 (K≤22% · BB≥9%)</text>`;
+  [0.28,0.24,0.20,0.16,0.12].forEach(k => svg1 += `<text x="${sx(k)}" y="${H-16}" text-anchor="middle" font-size="9.5" fill="#52627a">${Math.round(k*100)}%</text>`);
+  [0.06,0.09,0.12,0.15].forEach(bb => svg1 += `<text x="${pL-6}" y="${sy(bb)+3}" text-anchor="end" font-size="9.5" fill="#52627a">${Math.round(bb*100)}%</text>`);
+  svg1 += `<text x="${(pL+W-pR)/2}" y="${H-3}" text-anchor="middle" font-size="10" fill="#52627a">예상 KBO K% (오른쪽일수록 저삼진)</text>`;
+  const b1Placed = [];
+  list.forEach((b, i) => {
+    const cx = sx(Math.max(0.11, Math.min(0.29, b.pred_kbo_k_pct)));
+    const cy = sy(Math.max(0.045, Math.min(0.155, b.pred_kbo_bb_pct)));
+    const r = Math.max(4.5, Math.min(10, (b.pre_ops_plus - 105) / 4));
+    const col = posCol[b.pos_group] || "#475569";
+    svg1 += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.78" stroke="#fff" stroke-width="1"/>`;
+    if (i < 8) {
+      let lx = cx + r + 4, ly = cy + 3;
+      if (!b1Placed.some(p => Math.abs(p.x - lx) < 64 && Math.abs(p.y - ly) < 13)) {
+        b1Placed.push({x: lx, y: ly});
+        svg1 += `<text x="${lx}" y="${ly}" font-size="9.5" fill="#10243e">${esc(b.name_en)}</text>`;
+      }
+    }
+  });
+  svg1 += `</svg>`;
+  document.getElementById("bQuadSvg").innerHTML = svg1;
+
+  // B2 EV vs HardHit%
+  const sx2 = ev => pL + ((ev - 132) / 22) * (W - pL - pR);
+  const sy2 = hh => pT + ((0.62 - hh) / 0.36) * (H - pT - pB);
+  const spCol = {"당겨치기형 (Pull)":"#b91c1c","전방향 스프레이형 (Balanced)":"#1d4ed8","밀어치기·스프레이형 (Oppo)":"#0f766e"};
+  let svg2 = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="타자 평균 타구속도 vs HardHit%">`;
+  svg2 += `<rect x="${pL}" y="${pT}" width="${W-pL-pR}" height="${H-pT-pB}" fill="#fafcff" stroke="#d8e1ec"/>`;
+  [135,140,145,150].forEach(ev => svg2 += `<text x="${sx2(ev)}" y="${H-16}" text-anchor="middle" font-size="9.5" fill="#52627a">${ev}</text>`);
+  [0.30,0.40,0.50,0.60].forEach(hh => svg2 += `<text x="${pL-6}" y="${sy2(hh)+3}" text-anchor="end" font-size="9.5" fill="#52627a">${Math.round(hh*100)}%</text>`);
+  svg2 += `<text x="${(pL+W-pR)/2}" y="${H-3}" text-anchor="middle" font-size="10" fill="#52627a">평균 타구속도 EV (km/h)</text>`;
+  const b2Placed = [];
+  list.forEach((b, i) => {
+    if (!b.avg_ev_kmh || !b.hard_hit_pct) return;
+    const cx = sx2(Math.max(133, Math.min(153, b.avg_ev_kmh)));
+    const cy = sy2(Math.max(0.27, Math.min(0.61, b.hard_hit_pct)));
+    const r = 4.5 + (b.barrel_pct || 0) * 22;
+    const col = spCol[b.spray_type] || "#475569";
+    svg2 += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.75" stroke="#fff" stroke-width="1"/>`;
+    if (i < 8) {
+      let lx = cx + r + 4, ly = cy + 3;
+      if (!b2Placed.some(p => Math.abs(p.x - lx) < 68 && Math.abs(p.y - ly) < 13)) {
+        b2Placed.push({x: lx, y: ly});
+        svg2 += `<text x="${lx}" y="${ly}" font-size="9.5" fill="#10243e">${esc(b.name_en)}</text>`;
+      }
+    }
+  });
+  svg2 += `</svg>`;
+  document.getElementById("bEvSvg").innerHTML = svg2;
+
+  document.getElementById("bTable").innerHTML = `
+    <table>
+      <thead><tr><th class="num">#</th><th>선수</th><th>포지션</th><th>로스터</th><th class="num">보정OPS+</th><th class="num">예상K%</th><th class="num">예상BB%</th><th class="num">평균EV</th><th class="num">HardHit%</th><th class="num">Pull%</th><th>90% 신호</th></tr></thead>
+      <tbody>${list.slice(0, 12).map(b => `
+        <tr>
+          <td class="num">${Math.round(b.realistic_rank)}</td>
+          <td><strong>${esc(b.name_en)}</strong> (${esc(b.hand_ko)})</td>
+          <td>${esc(b.primary_pos)}</td>
+          <td><span class="pill ${b.roster_tier==='FA·방출·비MLB'?'pill-fa':'pill-4a'}">${esc(b.roster_tier)}</span></td>
+          <td class="num">${num(b.pre_ops_plus,1)}</td>
+          <td class="num">${pct(b.pred_kbo_k_pct)}</td>
+          <td class="num">${pct(b.pred_kbo_bb_pct)}</td>
+          <td class="num">${num(b.avg_ev_kmh,1)}</td>
+          <td class="num">${pct(b.hard_hit_pct)}</td>
+          <td class="num">${pct(b.pull_pct)}</td>
+          <td>${esc(b.pi90_signal)}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>`;
+}
+
+function renderD3() {
+  // V1 League Env OPS Trend
+  const W = 540, H = 260, pL = 46, pR = 54, pT = 18, pB = 34;
+  const sx = yr => pL + ((yr - 2019) / 7) * (W - pL - pR);
+  const sy = ops => pT + ((0.88 - ops) / 0.19) * (H - pT - pB);
+  let svg1 = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2019-2026 리그별 평균 OPS 추이">`;
+  svg1 += `<rect x="${pL}" y="${pT}" width="${W-pL-pR}" height="${H-pT-pB}" fill="#fafcff" stroke="#d8e1ec"/>`;
+  [0.70,0.75,0.80,0.85].forEach(o => {
+    svg1 += `<line x1="${pL}" y1="${sy(o)}" x2="${W-pR}" y2="${sy(o)}" stroke="#edf2f7"/>`;
+    svg1 += `<text x="${pL-6}" y="${sy(o)+3}" text-anchor="end" font-size="9.5" fill="#52627a">${o.toFixed(2)}</text>`;
+  });
+  for (let yr=2019; yr<=2026; yr++) svg1 += `<text x="${sx(yr)}" y="${H-14}" text-anchor="middle" font-size="9.5" fill="#52627a">${yr}</text>`;
+
+  ["PCL","IL","KBO","MLB"].forEach(lg => {
+    const pts = DATA.env.filter(e => e.league_group === lg && e.lg_ops > 0).sort((a,b)=>a.season-b.season);
+    if (!pts.length) return;
+    const col = LEAGUE_COLORS[lg];
+    const d = pts.map((p,i) => `${i===0?'M':'L'}${sx(p.season)},${sy(p.lg_ops)}`).join(" ");
+    svg1 += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${lg==='PCL'?2.8:2}"/>`;
+    pts.forEach(p => svg1 += `<circle cx="${sx(p.season)}" cy="${sy(p.lg_ops)}" r="3" fill="${col}"/>`);
+    const last = pts[pts.length-1];
+    svg1 += `<text x="${sx(last.season)+6}" y="${sy(last.lg_ops)+3}" font-size="10" font-weight="700" fill="${col}">${lg}</text>`;
+  });
+  svg1 += `</svg>`;
+  document.getElementById("vEnvSvg").innerHTML = svg1;
+
+  // V2 2026 Blind Validation Predicted vs Actual FIP-
+  const sx2 = v => pL + ((v - 50) / 80) * (W - pL - pR);
+  const sy2 = v => pT + ((130 - v) / 80) * (H - pT - pB);
+  let svg2 = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="2026 투수 블라인드 예측 vs 실제 FIP-">`;
+  svg2 += `<rect x="${pL}" y="${pT}" width="${W-pL-pR}" height="${H-pT-pB}" fill="#fafcff" stroke="#d8e1ec"/>`;
+  svg2 += `<line x1="${sx2(50)}" y1="${sy2(50)}" x2="${sx2(130)}" y2="${sy2(130)}" stroke="#94a3b8" stroke-dasharray="4 3"/>`;
+  [60,80,100,120].forEach(v => {
+    svg2 += `<text x="${sx2(v)}" y="${H-16}" text-anchor="middle" font-size="9.5" fill="#52627a">${v}</text>`;
+    svg2 += `<text x="${pL-6}" y="${sy2(v)+3}" text-anchor="end" font-size="9.5" fill="#52627a">${v}</text>`;
+  });
+  svg2 += `<text x="${(pL+W-pR)/2}" y="${H-3}" text-anchor="middle" font-size="10" fill="#52627a">예측 KBO FIP- (2025 동결 모델)</text>`;
+  const v2Placed = [];
+  DATA.val26_pit.forEach(v => {
+    const cx = sx2(v.pred_kbo_fip_minus), cy = sy2(v.fip_minus);
+    const col = v.fip_in90 ? "#0f766e" : "#b91c1c";
+    const r = 4 + Math.sqrt(v.ip) / 3;
+    svg2 += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" fill-opacity="0.78" stroke="#fff"/>`;
+    let lx = cx + r + 3, ly = cy + 3, anchor = "start";
+    if (v2Placed.some(p => Math.abs(p.x - lx) < 42 && Math.abs(p.y - ly) < 12)) {
+      lx = cx - r - 3;
+      anchor = "end";
+    }
+    if (v2Placed.some(p => Math.abs(p.x - lx) < 42 && Math.abs(p.y - ly) < 12)) {
+      ly = cy - r - 4;
+      anchor = "middle";
+      lx = cx;
+    }
+    v2Placed.push({x: lx, y: ly});
+    svg2 += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-size="9.5" fill="#10243e">${esc(v.player_name_ko)}</text>`;
+  });
+  svg2 += `</svg>`;
+  document.getElementById("vValSvg").innerHTML = svg2;
+
+  document.getElementById("vPi90Tbl").innerHTML = `
+    <table>
+      <thead><tr><th>구분</th><th>이탈 신호 규칙</th><th>검증 기간</th><th class="num">p-value</th><th>판정</th><th>신호 그룹 실적</th></tr></thead>
+      <tbody>${DATA.pi90.map(r => {
+        const cls = r.verdict.includes("채택") ? "pill-fa" : r.verdict.includes("기각") ? "pill-rej" : "pill-up";
+        return `<tr>
+          <td>${esc(r.role)}</td>
+          <td>${esc(r.signal_rule)}</td>
+          <td>${esc(r.sample_period)}</td>
+          <td class="num">${num(r.p_value,3)}</td>
+          <td><span class="pill ${cls}">${esc(r.verdict)}</span></td>
+          <td>${esc(r.flag_outcome)}</td>
+        </tr>`;
+      }).join("")}</tbody>
+    </table>`;
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.setAttribute("aria-selected", "false"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.setAttribute("aria-selected", "true");
+    document.getElementById(btn.dataset.panel).classList.add("active");
+  });
+});
+["pTierFilter","pHandFilter","pSigFilter"].forEach(id => document.getElementById(id).addEventListener("change", renderD1));
+["bTierFilter","bPosFilter"].forEach(id => document.getElementById(id).addEventListener("change", renderD2));
+document.getElementById("accentSelect").addEventListener("change", e => document.documentElement.style.setProperty("--accent", e.target.value));
+document.getElementById("densitySelect").addEventListener("change", e => document.documentElement.dataset.density = e.target.value);
+
+renderD1();
+renderD2();
+renderD3();
+</script>
+</body>
+</html>

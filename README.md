@@ -6,6 +6,7 @@
 > `baseball-ai`와 같은 검증 원칙(**시간 순서 검증 · 불확실성 구간 · 틀린 가설 기각**)으로 설계했다.
 
 **▶ 온라인 데모: [kbo-foreign-scouting.streamlit.app](https://kbo-foreign-scouting-f3zmsk2lrv78ijgrl2wkzx.streamlit.app/)** (설치 없이 브라우저에서 2027 영입 보드·지표별 상위 %·검색 하이라이트·구종 차트·40인 로스터 필터 바로 실행)
+**▶ Tableau Public 대시보드 (3탭): [KBO 2027 Foreign Scouting Board](https://public.tableau.com/shared/R9XPBZ4K7)** (투수 90% 구간 덤벨·구종 무브먼트 필터 액션 / 타자 K%·BB% 사분면·타구속도 / PCL·IL 환경 및 2026 블라인드 검증)
 
 ## 한눈에 보기
 
@@ -34,7 +35,7 @@ flowchart TD
     DB --> SQL["SQL 분석 레이어 (sql/01~03)<br/>PCL·IL 보정 · 3년 가중 · 2027 후보 뷰"]
     SQL --> M["경험적 베이즈 + 2단계 스킬 분해<br/>2019~2025 확장 / 2026 완전 블라인드"]
     M --> OUT1["Streamlit 스카우팅 보드<br/>app.py (4개 탭 · 2027 보드)"]
-    M --> OUT2["Tableau / BI 마트 CSV<br/>exports/*.csv (18종)"]
+    M --> OUT2["Tableau Public 3종 대시보드 + BI 마트<br/>tableau/kbo_scouting_tableau.xlsx · exports/*.csv"]
 ```
 
 ## SQL 분석 레이어 (`sql/`)
@@ -61,12 +62,15 @@ python pipeline.py
 
 # 테스트 실행
 python tests/test_sql_and_exports.py
+python tests/test_tableau_mart.py
 python tests/test_app.py
 ```
 
-## Tableau / BI 연계 마트 (`exports/`)
+## Tableau Public 대시보드 & BI 마트 (`tableau/`, `exports/`)
 
-Tableau Desktop·Excel에서 한글 깨짐 없이 바로 열 수 있도록 `UTF-8-SIG`로 내보낸다.
+- **라이브 대시보드 (Tableau Public 3탭)**: [KBO 2027 Foreign Scouting Board (MLB/AAA → KBO)](https://public.tableau.com/shared/R9XPBZ4K7) — `1. 2027 투수 영입 보드`(컨텍스트 필터 · 90% 구간 이중축 덤벨 · `mlbam_id` Relationship 구종 무브먼트 연동), `2. 2027 타자 영입 보드`(K% 반전×BB% 사분면 · 타구속도·HardHit%), `3. PCL·IL 환경 & 2026 검증`(리그 OPS 추이 · 2026 블라인드 회귀선 · 백테스트 채택/기각표)
+- **`tableau/kbo_scouting_tableau.xlsx`** (`tableau/build_tableau_mart.py`로 재현, `tests/test_tableau_mart.py` 검증) — 9개 시트 통합 Excel 마트(모든 `%` 비율 `0~1` 정규화 · `mlbam_id` 조인 키 정리 · 제작 가이드 `tableau/TABLEAU_BUILD_GUIDE.md` 포함)
+- 아래 `exports/*.csv` 18종은 Tableau Desktop·Excel에서 한글 깨짐 없이 바로 열 수 있도록 `UTF-8-SIG`로 함께 내보낸다.
 
 - `exports/board_2027_pitchers.csv` — **2027 투수 후보 435명** (비40인 213명; 2024~2026 미국 성적 기반, 선발·스윙맨·26년 불펜 전환 과거 선발 포함; 2단계 `FIP-` [90% 구간]·평균↑/에이스 확률·백테스트 검증 90% 이탈 신호, 실시간 40인 로스터·고액 MLB 베테랑 FA·마이너 4A·FA/KBO 기입단 구분, 2026 AAA·MLB 직구 구속·RPM·IVB/HB 무브·포심 IVB·선발 체력 `IP/GS` 91.7%·후반 구속 유지력 62.3%, 강점·단점·보완 포인트, 과거 유사 KBO 외인 Top 3)
 - `exports/pitcher_arsenal_2027.csv` — 2027 투수 후보 435명 전원(100%)의 2026 구종별 구사율·평균 구속(mph/km/h)·RPM·수직/수평 무브(IVB/HB)·익스텐션·헛스윙률 상세 테이블 (2,356행)

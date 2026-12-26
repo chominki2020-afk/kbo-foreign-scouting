@@ -6,6 +6,7 @@
 > Built under the same validation-first standards as `baseball-ai`: **strict temporal validation, honest prediction intervals, and explicit rejection of hypotheses that fail out-of-sample.**
 
 **▶ Live Demo: [kbo-foreign-scouting.streamlit.app](https://kbo-foreign-scouting-f3zmsk2lrv78ijgrl2wkzx.streamlit.app/)** (interactive 2027 scouting board, candidate-pool percentiles, search highlighting, pitch-arsenal charts, and 40-man roster filters directly in your browser)
+**▶ Tableau Public Dashboard (3 Tabs): [KBO 2027 Foreign Scouting Board](https://public.tableau.com/shared/R9XPBZ4K7)** (Pitcher 90% PI dumbbell + interactive movement map / Batter K%–BB% quadrant & exit velocity / PCL vs. IL environment & 2026 blind validation)
 
 ## At a Glance
 
@@ -34,7 +35,7 @@ flowchart TD
     DB --> SQL["SQL Feature Layer (sql/01–03)<br/>PCL/IL Norm · 3-Yr Weighted · 2027 Pool"]
     SQL --> M["Empirical Bayes + 2-Stage Skill Model<br/>2019–2025 Expanding / 2026 Full Blind"]
     M --> OUT1["Streamlit Scouting Board<br/>app.py (4 Tabs · 2027 Board)"]
-    M --> OUT2["Tableau / BI Mart CSVs<br/>exports/*.csv (18 tables)"]
+    M --> OUT2["Tableau Public (3 Dashboards) + BI Mart<br/>tableau/kbo_scouting_tableau.xlsx · exports/*.csv"]
 ```
 
 ## SQL Analytical Layer (`sql/`)
@@ -61,12 +62,15 @@ python pipeline.py
 
 # Run automated verification tests
 python tests/test_sql_and_exports.py
+python tests/test_tableau_mart.py
 python tests/test_app.py
 ```
 
-## Tableau / BI Mart Exports (`exports/`)
+## Tableau Public Dashboard & BI Mart (`tableau/`, `exports/`)
 
-Exported as `UTF-8-SIG` CSVs for zero-encoding-issue loading in Tableau Desktop and Excel:
+- **Live Dashboard (Tableau Public, 3 Tabs)**: [KBO 2027 Foreign Scouting Board (MLB/AAA → KBO)](https://public.tableau.com/shared/R9XPBZ4K7) — Tab 1 Pitcher Board (context filter, dual-axis 90% PI dumbbell, `mlbam_id` Relationship filter action to pitch movement map), Tab 2 Batter Board (reversed K% vs. BB% quadrant + Exit Velocity/HardHit%), Tab 3 PCL/IL Environment & 2026 Blind Validation.
+- **`tableau/kbo_scouting_tableau.xlsx`** (reproducible via `tableau/build_tableau_mart.py`, verified by `tests/test_tableau_mart.py`) — 9-sheet unified Excel BI mart normalizing all percentage fields to `0–1` proportions with clean `mlbam_id` relationship keys (build guide in `tableau/TABLEAU_BUILD_GUIDE.md`).
+- Individual `exports/*.csv` tables are also exported as `UTF-8-SIG` CSVs for zero-encoding-issue loading in Tableau Desktop and Excel:
 
 - `exports/board_2027_pitchers.csv` — **435 candidate pitchers for 2027** (213 non-40-man; 2024–2026 US stats covering starters, swingmen, and 2026 bullpen converts; 2-stage `FIP-` + 90% PI, above-avg/ace probabilities & backtested 90% outlier signals, live MLB 40-man / MLB Veteran FA / MiLB 4A / FA & KBO-signed tags, 2026 AAA/MLB fastball velo/RPM/IVB/HB movement, 4-seam IVB, starter stamina `IP/GS` 91.7%, late-outing velo retention 62.3%, pros/cons/improvement plans, top-3 KBO comps)
 - `exports/pitcher_arsenal_2027.csv` — 2026 pitch-type usage, velocity (mph & km/h), spin rate (RPM), IVB/HB movement, extension, and whiff% across all 435 pitcher candidates (100% coverage, 2,356 rows)
